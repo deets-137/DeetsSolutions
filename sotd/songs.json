@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-28T05:40:42Z",
+  "generated_at": "2026-11-29T21:32:11Z",
   "channel": "song-of-the-day",
-  "count": 500,
+  "count": 502,
   "songs": [
     {
       "post_id": 1,
@@ -11502,6 +11502,52 @@
       "apple_music_url": "https://music.apple.com/us/album/i-love-you-babe/6799000506?i=6799000516&uo=4",
       "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4d/64/62/4d646249-f011-e58c-c40a-362d9c31ae49/mzaf_7221559959735404069.plus.aac.p.m4a",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/63/89/d5/6389d58c-f7ef-a6ed-c34e-cc5d6bad79d0/1272270.jpg/600x600bb.jpg"
+    },
+    {
+      "post_id": 45551,
+      "posted_at": "2026-11-28T09:27:51.667000+00:00",
+      "date": "2026-11-27",
+      "day": "Fri",
+      "month": "11_2026",
+      "track_name": "Club To Your Arms",
+      "artist_name": "Rose Gray",
+      "album": "Club To Your Arms / Just Be Bodies - Single",
+      "genre": "Pop",
+      "duration": "3:11",
+      "duration_sec": 191,
+      "release_date": "2026-06-12",
+      "release_year": 2026,
+      "age_yrs": 0,
+      "service": "apple_music",
+      "resolved": "yes",
+      "author": "Deets",
+      "url": "https://music.apple.com/us/album/club-to-your-arms/6779288360?i=6779288363",
+      "apple_music_url": "https://music.apple.com/us/album/club-to-your-arms/6779288360?i=6779288363&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/40/21/77/402177e4-9700-a407-1d22-dbbc22d7f8ba/mzaf_9444335049180572366.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/9e/c8/18/9ec81843-9da8-68ff-37b8-723067f76ad8/26UMGIM69594.rgb.jpg/600x600bb.jpg"
+    },
+    {
+      "post_id": 45552,
+      "posted_at": "2026-11-29T08:06:54.801000+00:00",
+      "date": "2026-11-28",
+      "day": "Sat",
+      "month": "11_2026",
+      "track_name": "Blink Twice",
+      "artist_name": "Rose Gray",
+      "album": "Blink Twice - Single",
+      "genre": "Pop",
+      "duration": "3:20",
+      "duration_sec": 200,
+      "release_date": "2026-09-24",
+      "release_year": 2026,
+      "age_yrs": 0,
+      "service": "apple_music",
+      "resolved": "yes",
+      "author": "Deets",
+      "url": "https://music.apple.com/us/album/blink-twice/6811015899?i=6811015923",
+      "apple_music_url": "https://music.apple.com/us/album/blink-twice/6811015899?i=6811015923&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f7/31/85/f73185f1-d717-e143-8355-842073d7864a/mzaf_9297419942986397130.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/cb/6c/af/cb6cafc4-6513-9b2b-2e02-216576736ab2/26UM1IM14708.rgb.jpg/600x600bb.jpg"
     }
   ]
 }
