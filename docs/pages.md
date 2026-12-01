@@ -1,7 +1,7 @@
 ---
 status: sop
 sources: [scripts/page-inventory.js]
-updated: 2026-11-26
+updated: 2026-12-01
 ---
 # Page inventory
 

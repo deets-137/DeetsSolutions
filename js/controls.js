@@ -180,15 +180,15 @@
   var FOLDS_KEY = "deets-settings-folds";
   // The skins' tuned values (his call, 2026-09-15): Ocean (the dark
   // first-visit look, now with Black & Red) with
-  // soft edges, cards at 60% and the album light at 80 (his calls,
-  // 2026-10-11; 80 is his app's value). The CSS var() fallbacks and the sand selector mirror these, so
+  // soft edges, cards at 95% (his call, 2026-11-30; 60 before) and the
+  // album light at 80 (his calls, 2026-10-11; 80 is his app's value). The CSS var() fallbacks and the sand selector mirror these, so
   // the first frame (before this deferred script runs) already matches.
   var DEFAULTS = {
     appearanceMotion: true,    // theme/skin changes play the cover; OS reduced motion still wins
     backgroundMotion: "on",    // ambient layers: on = 30 fps, reduced = 15, off = still (storm hides)
     oceanEdges: "soft",        // Ocean: "sand" breaks the card edges into grains; "soft" is the glow
     oceanSand: 20,             // Ocean sand: 0–100 across --sand-reach-min…max
-    oceanCardOpacity: 60,      // Ocean, 0–100: how solid the sunken cards are (100 = solid)
+    oceanCardOpacity: 95,      // Ocean, 0–100: how solid the sunken cards are (100 = solid)
     oceanLight: 80,           // Ocean album light: 0 = the plain sea, 100 = neon crests (js/ocean.js)
     toasts: "all",             // "failures" = warn + error (+ questions) only
   };

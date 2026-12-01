@@ -340,7 +340,7 @@
      --ocean-card-opacity (0–100) on <html>; the fallback is the default.
      100 is the solid sunken card, lower lets the swell through (the app's
      --panel). */
-  --ocean-card:  color-mix(in srgb, color-mix(in srgb, var(--surface), black 18%) calc(var(--ocean-card-opacity, 60) * 1%), transparent);
+  --ocean-card:  color-mix(in srgb, color-mix(in srgb, var(--surface), black 18%) calc(var(--ocean-card-opacity, 95) * 1%), transparent);
   --card:        var(--ocean-card);
 
   /* look change — cards come up from beneath the surface: long, deep, unhurried */
