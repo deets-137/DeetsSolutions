@@ -1,8 +1,32 @@
 {
- "generated_at": "2026-11-23T02:00:27Z",
+ "generated_at": "2026-12-02T02:00:26Z",
  "source": "letterboxd",
- "count": 324,
+ "count": 325,
  "movies": [
+  {
+   "name": "Baththa",
+   "year": 2026,
+   "decade": "2020s",
+   "uri": "https://letterboxd.com/d33ts/film/baththa/",
+   "logged_date": "2026-12-02",
+   "watched_date": "2026-11-27",
+   "watch_count": 1,
+   "rewatch": false,
+   "rating": 4.0,
+   "liked": true,
+   "review": "On top of all the other things (great story, acting, etc), shoutout to the cinematography. The movie was dripping in style, very bold color and aesthetic choices that work well for the movie.",
+   "review_date": "2026-12-02",
+   "watches": [
+    {
+     "date": "2026-11-27",
+     "rating": 4.0,
+     "rewatch": false,
+     "review": "On top of all the other things (great story, acting, etc), shoutout to the cinematography. The movie was dripping in style, very bold color and aesthetic choices that work well for the movie."
+    }
+   ],
+   "status": "watched",
+   "poster_url": "https://image.tmdb.org/t/p/w342/7wHBYs8HHmTGe4nXLpMEAoDSK2o.jpg"
+  },
   {
    "name": "Versa",
    "year": 2025,
