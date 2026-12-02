@@ -178,7 +178,16 @@
               <p class="dm-hint" data-s="installNeeds">Apple Music subscription required.</p>
             </div>
             <div class="dm-install__actions">
-              <a class="home__cta" data-dm-install-btn hidden></a>
+              <!-- His layout (2026-12-02; DeetsMusic docs/ops/STORE.md §7): the Windows mark, a
+                   colon, then Download Directly and Windows Store side by side. The Store link opens
+                   the Store app on Windows (mode=direct); cid is the campaign tag Partner Center
+                   counts installs by. -->
+              <div class="dm-install__get">
+                <svg class="dm-install__os" viewBox="0 0 16 16" role="img" aria-label="Windows"><path d="M0 0h7.5v7.5H0zM8.5 0H16v7.5H8.5zM0 8.5h7.5V16H0zM8.5 8.5H16V16H8.5z" /></svg>
+                <span class="dm-install__colon" aria-hidden="true">:</span>
+                <a class="home__cta" data-dm-install-btn hidden></a>
+                <a class="home__cta" href="https://apps.microsoft.com/detail/xpddw9qcfv78n7?mode=direct&amp;cid=site-install" data-s="storeButton">Windows Store</a>
+              </div>
               <span class="dm-hint" data-dm-install-size></span>
             </div>
             <!-- Browser warning steps: the visitor's browser only (deetsmusic.js

@@ -3772,6 +3772,21 @@ html:has(.section-nav) { scroll-behavior: smooth; }
   align-items: flex-start;
   gap: var(--space-1);
 }
+/* His install row (2026-12-02): the Windows mark, a colon, Download Direct and Windows Store
+   side by side; it wraps under the mark on a narrow phone. */
+.dm-install__get {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.dm-install__os {
+  width: var(--icon-glyph);
+  height: var(--icon-glyph);
+  fill: var(--title);
+  flex: none;
+}
+.dm-install__colon { color: var(--title); margin-left: calc(-1 * var(--space-1)); }
 .dm-steps {
   flex-basis: 100%;
   display: flex;

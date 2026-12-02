@@ -35,10 +35,13 @@ window.DM_STRINGS = {
   installLoading: "Looking for the latest version…",
   installVersion: "V{v} · {date}",
   installSize:    "{mb} MB installer",
-  installButton:  "Download for Windows",
+  installButton:  "Download Directly", /* his words, 2026-12-02 (was "Download for Windows") */
   installNone:    "No installer is up right now. Check back soon.",
   installFailed:  "Couldn't reach the download server.",
   installNeeds:   "Apple Music subscription required.",
+  /* the install row: Windows mark, colon, Download Directly + Windows Store (his words and
+     layout, 2026-12-02; DeetsMusic docs/ops/STORE.md §7) */
+  storeButton:    "Windows Store",
   /* browser warning steps: approved by Aditya in chat, 2026-09-15 (replaces the
      "not code-signed yet" line). The page shows the visitor's own browser, and
      "Other browsers" shows the rest. Edge and Firefox were tested on his PC with

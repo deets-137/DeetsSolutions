@@ -656,7 +656,8 @@ texts included: zero `[ph]` on the page. Re-shoot the pictures when the app's lo
 (§3c, "Re-shooting"). **The Ocean:** the app's swell plus a glow from today's SOTD cover,
 stronger than the app's (§7e). Every page's `chrome.css` / `controls.js` went to
 `?v=2026-10-06b` (`_headers` still doesn't apply). **Open:** a radio-shell and weak-machine check of
-the sea (§7e). **Also his:** no Microsoft Store; a tip jar before the
+the sea (§7e). **Also his:** Download Directly and Windows Store side by side in the install box
+(2026-12-02; "no Microsoft Store" is superseded, page-pass §3); a tip jar before the
 Reddit launch post, not now (§6.9); the page is partly a portfolio piece but the product leads.
 
 **2026-09-24 — A first-visit onboarding flow for recruiters and new visitors: the home WALK is BUILT, the rest is an idea.**

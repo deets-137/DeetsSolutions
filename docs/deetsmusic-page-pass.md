@@ -81,8 +81,11 @@ Claude's verdict on the market read:
    `https://github.com/deets-137/DeetsMusicWindows`. **[support.md](support.md) "The page" still
    says the repo is private** — that line is now wrong; it was corrected in the same commit as
    this doc.
-3. **No Microsoft Store.** The app has its own Authenticode code-signing certificate, and the
-   plan is word of mouth. Do not propose a Store listing.
+3. ~~**No Microsoft Store.**~~ **Superseded:** DeetsMusic is live on the Microsoft Store since
+   2026-11-19 (his listing). The install box's row (his layout, 2026-12-02; DeetsMusic
+   `docs/ops/STORE.md` §7): the Windows mark, a colon, then **Download Directly** and **Windows
+   Store** side by side. The old line said the app has its own
+   code-signing certificate and the plan was word of mouth.
 4. **A tip jar: yes, but before the Reddit launch post, not now.** It is not in pass 1. See §6
    for what must be settled first (the terms clause in §1b).
 5. **The page is partly a portfolio piece.** Aditya is applying for jobs and says so openly.
