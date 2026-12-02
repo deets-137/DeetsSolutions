@@ -20,6 +20,11 @@ Several pages fill in their text with JavaScript. The Resume and Portfolio pages
 - [Source code](https://github.com/deets-137/DeetsMusicWindows): The app's GitHub repository.
 - [Reddit thread](https://www.reddit.com/r/AppleMusic/comments/1xdv3o0/deetsmusic_native_apple_music_client_for_windows/): The r/AppleMusic post about the app.
 
+## DeetsHealth
+
+- [DeetsHealth demo](https://deets.solutions/deetshealth/demo/): The console of an AI phone agent for hospital scheduling, running in the browser on made-up patients and staff. Recorded calls, scripted test calls, roles and an audit log.
+- [Source code](https://github.com/deets-137/DeetsHealth): The project's GitHub repository.
+
 ## Journals
 
 - [Song of the Day](https://deets.solutions/sotd/): A song-of-the-day journal.
