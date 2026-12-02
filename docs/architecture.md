@@ -83,8 +83,8 @@ migration, not a find-and-replace. Three things move together:
    resolves through it and `apply()` writes the new id back, so a saved choice
    self-heals on first load instead of silently falling back to the default.
    One map serves both axes, which is safe only while no id appears on both.
-3. The **same map, mirrored into every pre-paint head script** (18 pages
-   as of 2026-10-23, `404.html` included; they must stay byte-identical, since
+3. The **same map, mirrored into every pre-paint head script** (22 pages
+   as of 2026-12-02, `404.html` included; they must stay byte-identical, since
    `_headers`' CSP allows the script by its hash) — an id
    resolved only after `controls.js` runs is exactly the flash of the wrong
    look those blocks exist to prevent.

@@ -70,14 +70,14 @@ npm run dev
 Newest plan first. Each entry: status, the doc that holds the design, the first step.
 
 **2026-12-02 — DeetsHealth demo page (BUILT on branch `deetshealth-demo`, not merged, not
-pushed).** `/deetshealth/demo/`: the DeetsHealth console's shell build in a frame (`app/` is a
-build copy from the DeetsHealth repo, `npm run shell:publish` there: never hand-edit), a role
-picker standing in for a login, and Start over. Its `_headers` block carries the console's own
-CSP, enforced. Every string is `[ph]`; the page is `noindex` and in no nav or sitemap yet.
-Design: DeetsHealth repo `docs/ops/PUBLIC-DEMO.md` §11. Same branch: the site-wide CSP's
-missing space before `https://www.youtube.com` (the browser dropped that source).
-- *Next:* his visual pass at http://localhost:8787/deetshealth/demo/, his words, the page's
-  place in the nav and Portfolio, then his word to merge and push.
+pushed; his visual pass done).** `/deetshealth/demo/`: the DeetsHealth console's shell build in
+a frame (`app/` is a build copy from the DeetsHealth repo, `npm run shell:publish` there: never
+hand-edit), a role picker standing in for a login, and Start over. Its `_headers` block carries
+the console's own CSP, enforced. Words approved (zero `[ph]`); a DeetsHealth nav group (Demo)
+after DeetsBall's on every page; in the sitemap. Design: DeetsHealth repo
+`docs/ops/PUBLIC-DEMO.md` §11. Same branch: the site-wide CSP's missing space before
+`https://www.youtube.com` (the browser dropped that source).
+- *Next:* his word to merge and push; the Portfolio's DeetsHealth card could link it.
 
 **2026-11-25 — DeetsBall demo pages (MERGED: `re-dezine` into `master` at `92059f5` and
 pushed 2026-11-25, so LIVE on Pages).** A DeetsBall nav group, `/ball/` (a team's players from a JSON snapshot)

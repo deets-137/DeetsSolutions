@@ -27,7 +27,7 @@ served flat.
 - **Never rename a theme or skin id without a `RETIRED` entry.** The id is a
   contract with every visitor's `localStorage`. Add old → new to `RETIRED` in
   `controls.js` **and** to the mirrored `R` map in every pre-paint head
-  script (18 pages, `404.html` included), or everyone who picked that option
+  script (22 pages, `404.html` included), or everyone who picked that option
   silently loses it. Those scripts stay byte-identical, and any change to them
   means a new hash in `_headers`' CSP (its comment has the command). Full
   procedure: [architecture.md](docs/architecture.md), "Renaming a theme or
@@ -172,6 +172,7 @@ plainly, with no `[ph]`. Only the owner reads them. He edits one when he wants t
 | Poker | Done — three passes (2026-08-03, 2026-08-04 ×2); zero `[ph]` left |
 | DeetsMusic | Done — whole-page pass 2026-09-14 in chat (filter/sort included), the board-thread strings 2026-09-15 (thread page, comments, moderation menu), and the poll strings 2026-09-15. The product pass-1 block (Features, Demos, Requirements and trust; 2026-10-06) approved in chat the same day, alt texts included; zero `[ph]` left |
 | DeetsBall demo (`ball/`) | No `[ph]` needed (his call, 2026-11-25): Claude writes `ball/strings.js` plainly |
+| DeetsHealth demo (`deetshealth/demo/`) | Done — the drafts approved as written after his visual pass (chat, 2026-12-02); zero `[ph]` left |
 | Settings panel (shared chrome) | Copy lives in the `S` table in `js/controls.js`, not a `strings.js`. Labels reused from DeetsMusic need no `[ph]` (his call, 2026-09-15); only new site-only wording does |
 
 The blank album cover (`assets/sprites/radio/cover-blank.svg`) is his

@@ -3,12 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>[ph] DeetsHealth demo — Deets</title>
+    <title>DeetsHealth demo — Deets</title>
     <link rel="canonical" href="https://deets.solutions/deetshealth/demo/" />
-    <meta name="description" content="[ph] The DeetsHealth console in your browser: a no-code setup for a clinic's phone agent, on made-up patients and staff." />
-    <!-- Not in the nav or the sitemap yet: where it goes is the owner's (DeetsHealth
-         PUBLIC-DEMO.md §10). Until then search engines leave it out. -->
-    <meta name="robots" content="noindex" />
+    <meta name="description" content="The DeetsHealth console in your browser: a no-code setup for a clinic's phone agent, on made-up patients and staff." />
     <link rel="icon" href="../../assets/favicon.png" type="image/png" />
     <script>
       (function () {
@@ -66,6 +63,12 @@
           </div>
         </div>
         <div class="nav-group">
+          <a class="nav-group__label" href="/deetshealth/demo/" aria-haspopup="true">DeetsHealth<span class="nav-group__caret" aria-hidden="true">&#9662;</span></a>
+          <div class="nav-group__menu" role="menu">
+            <a href="/deetshealth/demo/" role="menuitem" aria-current="page">Demo</a>
+          </div>
+        </div>
+        <div class="nav-group">
           <button type="button" class="nav-group__label" aria-haspopup="true">Games<span class="nav-group__caret" aria-hidden="true">&#9662;</span></button>
           <div class="nav-group__menu" role="menu">
             <a href="/cities/" role="menuitem">DeetsCities</a>
@@ -96,21 +99,21 @@
          here is the visitor's role in the console. Every string comes from strings.js. -->
     <main id="main" class="site-main" data-dhd>
       <header class="page-bar">
-        <h1 class="page-bar__title" data-s="title">[ph] DeetsHealth demo</h1>
+        <h1 class="page-bar__title" data-s="title">DeetsHealth demo</h1>
         <div class="page-bar__actions">
-          <a class="home__cta home__cta--soft" href="https://github.com/deets-137/DeetsHealth" target="_blank" rel="noopener" data-s="github">[ph] GitHub</a>
+          <a class="home__cta home__cta--soft" href="https://github.com/deets-137/DeetsHealth" target="_blank" rel="noopener" data-s="github">GitHub</a>
         </div>
       </header>
 
-      <p class="dmd-lede" data-s="lede">[ph] The real DeetsHealth console, running in your browser with made-up patients and staff. Nothing you do here leaves this browser.</p>
-      <p class="dmd-lede" data-s="ledeCalls">[ph] Chat › Demo plays recorded calls. Chat › Test plays a kept script: pick one in the box beside Start, then press Enter to send each caller line.</p>
+      <p class="dmd-lede" data-s="lede">The real DeetsHealth console, running in your browser with made-up patients and staff. Nothing you do here leaves this browser.</p>
+      <p class="dmd-lede" data-s="ledeCalls">Chat › Demo plays recorded calls. Chat › Test plays a kept script: pick one in the box beside Start, then press Enter to send each caller line.</p>
 
       <div class="dmd-bar dhd-bar">
         <label class="dhd-role">
-          <span data-s="roleLabel">[ph] Signed in as</span>
+          <span data-s="roleLabel">Signed in as</span>
           <select class="dhd-role__pick" data-dhd-role></select>
         </label>
-        <button type="button" class="home__cta home__cta--soft" data-dhd-reset data-s="reset">[ph] Start over</button>
+        <button type="button" class="home__cta home__cta--soft" data-dhd-reset data-s="reset">Start over</button>
       </div>
 
       <div class="dm-box dhd-frame">
