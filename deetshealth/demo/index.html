@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" data-theme="lilac" data-skin="cyber">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>[ph] DeetsHealth demo — Deets</title>
+    <link rel="canonical" href="https://deets.solutions/deetshealth/demo/" />
+    <meta name="description" content="[ph] The DeetsHealth console in your browser: a no-code setup for a clinic's phone agent, on made-up patients and staff." />
+    <!-- Not in the nav or the sitemap yet: where it goes is the owner's (DeetsHealth
+         PUBLIC-DEMO.md §10). Until then search engines leave it out. -->
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="../../assets/favicon.png" type="image/png" />
+    <script>
+      (function () {
+        try {
+          var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          /* Retired ids → successor, both axes. Mirrors RETIRED in controls.js. */
+          var R = { desk: "press", fairy: "lilac", glade: "green",
+                    hornet: "black-yellow", viper: "black-red",
+                    cyberstorm: "cyber", "retro-future": "cyber",
+                    vanilla: "press", glass: "ocean", metal: "cyber" };
+          var t = localStorage.getItem("deets-theme");
+          if (!t) { t = dark ? "black-red" : "lilac"; }
+          document.documentElement.setAttribute("data-theme", R[t] || t);
+          var s = localStorage.getItem("deets-skin");
+          if (!s) { s = dark ? "ocean" : "press"; }
+          document.documentElement.setAttribute("data-skin", R[s] || s);
+        } catch (e) {}
+      })();
+    </script>
+        <!-- The page-transition opt-in, inline so it arrives with the HTML: a rule in a stylesheet can still be loading when the browser checks for it (chrome.css, "The wide layout"). -->
+    <style>@view-transition { navigation: auto; } @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }</style>
+    <link rel="stylesheet" href="../../styles/chrome.css?v=2026-11-25" />
+    <link rel="expect" href="#main" blocking="render" /><!-- first frame after <main> parses: the page transition attaches to it (chrome.css, "The wide layout") -->
+    <!-- chrome.css's token imports, fetched beside it rather than after it -->
+    <link rel="preload" href="../../styles/fonts.css?v=2026-11-24" as="style" />
+    <link rel="preload" href="../../styles/palette.css?v=2026-11-24" as="style" />
+    <link rel="preload" href="../../styles/themes.css?v=2026-11-24" as="style" />
+    <link rel="preload" href="../../styles/skin.css?v=2026-11-24b" as="style" />
+    <link rel="stylesheet" href="../../styles/main.css?v=2026-11-25" />
+    <script src="../../js/controls.js?v=2026-11-25" defer></script>
+    <script src="./strings.js?v=2026-12-02" defer></script>
+    <script src="./demo.js?v=2026-12-02" defer></script>
+  </head>
+
+  <body>
+    <header class="site-header">
+      <div class="site-brand">
+        <a class="wordmark" href="/">Deets<span class="wordmark__more"> Solutions</span></a>
+      </div>
+      <nav class="site-nav" aria-label="Primary">
+        <span class="site-nav__glass" aria-hidden="true"></span>
+        <a class="site-nav__home" href="/">Home</a>
+        <div class="nav-group">
+          <a class="nav-group__label" href="/deetsmusic/" aria-haspopup="true">DeetsMusic<span class="nav-group__caret" aria-hidden="true">&#9662;</span></a>
+          <div class="nav-group__menu" role="menu">
+            <a href="/deetsmusic/" role="menuitem">App</a>
+            <a href="/deetsmusic/demo/" role="menuitem">Demo</a>
+            <a href="/radio/" role="menuitem" data-nav-desktop>DeetsRadio</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <a class="nav-group__label" href="/ball/" aria-haspopup="true">DeetsBall<span class="nav-group__caret" aria-hidden="true">&#9662;</span></a>
+          <div class="nav-group__menu" role="menu">
+            <a href="/ball/" role="menuitem">Demo</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-group__label" aria-haspopup="true">Games<span class="nav-group__caret" aria-hidden="true">&#9662;</span></button>
+          <div class="nav-group__menu" role="menu">
+            <a href="/cities/" role="menuitem">DeetsCities</a>
+            <a href="/mahjong/" role="menuitem">DeetsMahjong</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-group__label" aria-haspopup="true">Blog<span class="nav-group__caret" aria-hidden="true">&#9662;</span></button>
+          <div class="nav-group__menu" role="menu">
+            <a href="/sotd/" role="menuitem" data-nav-core>SOTD</a>
+            <a href="/movies/" role="menuitem">Movies</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="nav-group__label" aria-haspopup="true">About Me<span class="nav-group__caret" aria-hidden="true">&#9662;</span></button>
+          <div class="nav-group__menu" role="menu">
+            <a href="/portfolio/" role="menuitem" data-nav-core>Portfolio</a>
+            <a href="/resume/" role="menuitem">Resume</a>
+          </div>
+        </div>
+      </nav>
+      <div class="site-dock"><span class="settings" data-settings></span></div>
+    </header>
+
+    <!-- The DeetsHealth shell (DeetsHealth repo: docs/ops/PUBLIC-DEMO.md §11). The real
+         console, built by `npm run shell:publish` in the DeetsHealth repo and copied to app/,
+         runs in the frame below on made-up data, with no server behind it. The role picked
+         here is the visitor's role in the console. Every string comes from strings.js. -->
+    <main id="main" class="site-main" data-dhd>
+      <header class="page-bar">
+        <h1 class="page-bar__title" data-s="title">[ph] DeetsHealth demo</h1>
+        <div class="page-bar__actions">
+          <a class="home__cta home__cta--soft" href="https://github.com/deets-137/DeetsHealth" target="_blank" rel="noopener" data-s="github">[ph] GitHub</a>
+        </div>
+      </header>
+
+      <p class="dmd-lede" data-s="lede">[ph] The real DeetsHealth console, running in your browser with made-up patients and staff. Nothing you do here leaves this browser.</p>
+      <p class="dmd-lede" data-s="ledeCalls">[ph] Chat › Demo plays recorded calls. Chat › Test plays a kept script: pick one in the box beside Start, then press Enter to send each caller line.</p>
+
+      <div class="dmd-bar dhd-bar">
+        <label class="dhd-role">
+          <span data-s="roleLabel">[ph] Signed in as</span>
+          <select class="dhd-role__pick" data-dhd-role></select>
+        </label>
+        <button type="button" class="home__cta home__cta--soft" data-dhd-reset data-s="reset">[ph] Start over</button>
+      </div>
+
+      <div class="dm-box dhd-frame">
+        <iframe class="dhd-app" data-dhd-app src="./app/" data-s-title="frameTitle"></iframe>
+      </div>
+    </main>
+  </body>
+</html>

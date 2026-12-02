@@ -42,7 +42,7 @@ const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const SKIP_DIRS = new Set(['node_modules', 'scripts', 'docs', 'assets']);
-const SKIP_PATHS = ['deetsmusic/demo/app'];   // a build copied from the DeetsMusic repo
+const SKIP_PATHS = ['deetsmusic/demo/app', 'deetshealth/demo/app'];   // builds copied from the DeetsMusic and DeetsHealth repos
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 
 const rel = (abs) => path.relative(ROOT, abs).split(path.sep).join('/');

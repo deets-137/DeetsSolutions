@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-skin="glass">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- theme.ts sets this to the theme's base color: the installed app's title bar. -->
+    <meta name="theme-color" content="#121212" />
+    <link rel="manifest" href="/deetshealth/demo/app/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/deetshealth/demo/app/icons/icon-32.png" />
+    <!-- The theme before the first paint (a file, not inline: see the file). -->
+    <script src="/deetshealth/demo/app/prepaint.js"></script>
+    <!-- The page title is fixed app text: never a patient's name, a caller or a site
+         (SECURITY.md §4.3). -->
+    <title>DeetsHealth</title>
+    <script type="module" crossorigin src="/deetshealth/demo/app/assets/index-C7b2iQU9.js"></script>
+    <link rel="stylesheet" crossorigin href="/deetshealth/demo/app/assets/index-DiYGf7be.css">
+  </head>
+  <!-- No browser spellcheck in any field (CONSOLE.md §5.1): Edge's Microsoft Editor and
+       Chrome's enhanced spellcheck send typed text to a vendor with no BAA. Every field takes
+       this; a field for the agent's own words opts back in with spellcheck="true". -->
+  <body spellcheck="false">
+    <!-- The backdrop: soft light shapes drifting on the theme's base color. -->
+    <div class="backdrop" aria-hidden="true">
+      <div class="shape shape-1"></div>
+      <div class="shape shape-2"></div>
+      <div class="shape shape-3"></div>
+    </div>
+
+    <div class="app">
+      <!-- The top bar: the app name is the menu button. Installed as an app, this bar is
+           the window's title bar (app.css › window-controls overlay). -->
+      <header class="topbar">
+        <div class="title-menu">
+          <button class="app-title" id="app-title" type="button" aria-haspopup="menu" aria-expanded="false"
+            aria-controls="app-menu" title="Opens the menu: theme">DeetsHealth</button>
+          <div class="menu" id="app-menu" role="menu" aria-label="DeetsHealth" hidden></div>
+        </div>
+      </header>
+
+      <nav class="nav glass" aria-label="Pages">
+        <span class="nav-highlight" id="nav-highlight" aria-hidden="true"></span>
+        <ul class="nav-list" id="nav-list"></ul>
+        <ul class="nav-list nav-list-bottom" id="nav-list-bottom"></ul>
+      </nav>
+
+      <!-- The compact bar (CONSOLE.md §11): on a narrow screen the nav above becomes the page
+           dropdown at the left, and the page's own nav a dropdown at the right. -->
+      <div class="compact-bar" id="compact-bar">
+        <div class="compact-pages" id="compact-pages"></div>
+        <div class="compact-views" id="compact-views"></div>
+      </div>
+
+      <main class="page-host" id="page-host"></main>
+    </div>
+  </body>
+</html>

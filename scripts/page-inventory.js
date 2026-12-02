@@ -34,7 +34,7 @@ const git = (...args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' })
 function pages() {
   const r = git('ls-files', '*.html');
   const files = r.status === 0 ? r.stdout.split('\n').filter(Boolean) : [];
-  return files.filter((f) => !/^deetsmusic\/demo\/app\//.test(f)).sort((a, b) => urlOf(a).localeCompare(urlOf(b)));
+  return files.filter((f) => !/^(deetsmusic|deetshealth)\/demo\/app\//.test(f)).sort((a, b) => urlOf(a).localeCompare(urlOf(b)));
 }
 function urlOf(file) {
   return '/' + file.replace(/(^|\/)index\.html$/, '$1').replace(/^\//, '');

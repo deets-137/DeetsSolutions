@@ -130,7 +130,7 @@ const CODE = /\.(js|css|html|py|ps1|sh)$/;
     if (['node_modules', '.git', '.claude'].includes(e.name)) continue;
     const abs = path.join(dir, e.name);
     if (e.isDirectory()) { walk(abs); continue; }
-    if (!CODE.test(e.name) || /deetsmusic[\\/]demo[\\/]app/.test(abs)) continue;
+    if (!CODE.test(e.name) || /(deetsmusic|deetshealth)[\\/]demo[\\/]app/.test(abs)) continue;
     const src = fs.readFileSync(abs, 'utf8');
     for (const m of src.matchAll(/(?<![\w./-])docs\/([\w-]+\.md)/g)) {
       // a line naming a sibling repo cites THAT repo's docs (DeetsMusic …)

@@ -5420,6 +5420,33 @@ button.dm-poll__opt:hover { border-color: var(--title); }
   transform-origin: top left;
 }
 
+/* ── DeetsHealth demo (deetshealth/demo/, DeetsHealth repo docs/ops/PUBLIC-DEMO.md §11) ──
+   The console's shell build runs in an iframe inside a .dm-box. The console lays itself out
+   for any width, so the frame takes the main column and most of the window's height. The
+   lede and the bar reuse the DeetsMusic demo's .dmd- rules. */
+.dhd-bar { align-items: center; }
+.dhd-role {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--subtext);
+}
+.dhd-role__pick {
+  font: inherit;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: var(--space-1) var(--space-2);
+}
+.dhd-frame { padding: var(--space-2); }
+.dhd-app {
+  display: block;
+  width: 100%;
+  height: max(32rem, calc(100dvh - 14rem));
+  border: 0;
+}
+
 /* ============================================================
    DeetsBall — /ball/, the demo skeleton (ball/ball.js). One panel:
    a Team pill (the tb- kit) over that team's players. The panel
