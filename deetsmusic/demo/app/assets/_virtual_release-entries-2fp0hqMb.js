@@ -1,4 +1,8 @@
-const e=[{version:"1.5.1",date:"2026-11-22",body:`**Explicit songs play again.** In some countries, DeetsMusic blocked explicit songs even when
+const e=[{version:"1.5.2",date:"2026-12-02",body:`**Explicit songs play for everyone.** DeetsMusic no longer blocks explicit songs itself, and
+you do not need to sign in again. If Apple Music refuses a song for your Apple ID, DeetsMusic
+tells you.
+
+**Fixes.** Weekly health reports now count each version only once.`,open:["Explicit songs play for everyone"],shown:!0,audience:"explicit-storefronts"},{version:"1.5.1",date:"2026-11-22",body:`**Explicit songs play again.** In some countries, DeetsMusic blocked explicit songs even when
 your Apple ID allows them, and said your Apple ID did not allow them. DeetsMusic now uses the
 setting from your Apple account. If explicit songs are still blocked for you, sign in to Apple
 Music again once: the update page and the notice have a Sign in button.`,intro:`1.5.1 - Fixing the Explicit song issue for users in: Brazil, Guatemala, Hungary, India,
