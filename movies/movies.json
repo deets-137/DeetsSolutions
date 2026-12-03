@@ -1,8 +1,56 @@
 {
- "generated_at": "2026-12-02T02:00:26Z",
+ "generated_at": "2026-12-03T03:48:07Z",
  "source": "letterboxd",
- "count": 325,
+ "count": 327,
  "movies": [
+  {
+   "name": "Club Kid",
+   "year": 2026,
+   "decade": "2020s",
+   "uri": "https://letterboxd.com/d33ts/film/club-kid/",
+   "logged_date": "2026-12-03",
+   "watched_date": "2026-11-30",
+   "watch_count": 1,
+   "rewatch": false,
+   "rating": 4.5,
+   "liked": true,
+   "review": "Reggie Absolom killed it playing a kid who had to grow up too fast. Music and general NY cinematography were awesome too of course, what a good movie.",
+   "review_date": "2026-12-03",
+   "watches": [
+    {
+     "date": "2026-11-30",
+     "rating": 4.5,
+     "rewatch": false,
+     "review": "Reggie Absolom killed it playing a kid who had to grow up too fast. Music and general NY cinematography were awesome too of course, what a good movie."
+    }
+   ],
+   "status": "watched",
+   "poster_url": "https://image.tmdb.org/t/p/w342/o1qMU0ZB5XDX8IXJFFu3AkhOqjh.jpg"
+  },
+  {
+   "name": "Sarvam Maya",
+   "year": 2025,
+   "decade": "2020s",
+   "uri": "https://letterboxd.com/d33ts/film/sarvam-maya/",
+   "logged_date": "2026-12-02",
+   "watched_date": "2026-11-28",
+   "watch_count": 1,
+   "rewatch": false,
+   "rating": 3.5,
+   "liked": true,
+   "review": null,
+   "review_date": null,
+   "watches": [
+    {
+     "date": "2026-11-28",
+     "rating": 3.5,
+     "rewatch": false,
+     "review": null
+    }
+   ],
+   "status": "watched",
+   "poster_url": "https://image.tmdb.org/t/p/w342/ri3Lpt8OkvixST0EIsBDZJmB5l.jpg"
+  },
   {
    "name": "Baththa",
    "year": 2026,

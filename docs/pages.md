@@ -1,7 +1,7 @@
 ---
 status: sop
 sources: [scripts/page-inventory.js]
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # Page inventory
 
@@ -67,7 +67,7 @@ after a deploy ([architecture.md](architecture.md), "Token stamps").
 | /profile/ | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
 | /radio/ | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
 | /resume/ | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
-| /sotd/ | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
+| /sotd/ | chrome.css@2026-11-25, main.css@2026-11-25 | DIFFERENT (tmwqQJ83vS) |
 
 "Pre-paint script" is the inline theme script that must be byte-identical on every page,
 with its hash in `_headers`' CSP (CLAUDE.md, "Never").

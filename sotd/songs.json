@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-02T02:00:22Z",
+  "generated_at": "2026-12-03T03:48:05Z",
   "channel": "song-of-the-day",
-  "count": 504,
+  "count": 505,
   "songs": [
     {
       "post_id": 1,
@@ -11594,6 +11594,29 @@
       "apple_music_url": "https://music.apple.com/us/album/malibuu-feat-dev-m4a/1502631308?i=1502631311&uo=4",
       "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b3/54/99/b3549929-0dce-a344-5d45-0ac1b021a353/mzaf_7934977767946599793.plus.aac.p.m4a",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/37/32/68/3732689e-0ecd-ad62-4dbd-cfb45a87b4a1/859717799321_01_img001.jpg/600x600bb.jpg"
+    },
+    {
+      "post_id": 47566,
+      "posted_at": "2026-12-02T10:09:48.633000+00:00",
+      "date": "2026-12-01",
+      "day": "Tue",
+      "month": "12_2026",
+      "track_name": "Hanging By A Thread",
+      "artist_name": "CITY LIMITS",
+      "album": "Hanging By A Thread - Single",
+      "genre": "Pop",
+      "duration": "2:39",
+      "duration_sec": 159,
+      "release_date": "2026-04-24",
+      "release_year": 2026,
+      "age_yrs": 0,
+      "service": "apple_music",
+      "resolved": "yes",
+      "author": "Deets",
+      "url": "https://music.apple.com/us/album/hanging-by-a-thread/1893155860?i=6762154472",
+      "apple_music_url": "https://music.apple.com/us/album/hanging-by-a-thread/1893155860?i=6762154472&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/06/15/1d/06151da1-50d6-e7e1-2fe3-22a29c87431c/mzaf_10012300455678490113.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/00/17/33/00173396-f82b-793c-e3ec-4d25ec1e5c59/artwork.jpg/600x600bb.jpg"
     }
   ]
 }
