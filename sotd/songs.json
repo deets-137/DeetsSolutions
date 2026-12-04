@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-03T03:48:05Z",
+  "generated_at": "2026-12-04T02:00:14Z",
   "channel": "song-of-the-day",
-  "count": 505,
+  "count": 506,
   "songs": [
     {
       "post_id": 1,
@@ -11617,6 +11617,29 @@
       "apple_music_url": "https://music.apple.com/us/album/hanging-by-a-thread/1893155860?i=6762154472&uo=4",
       "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/06/15/1d/06151da1-50d6-e7e1-2fe3-22a29c87431c/mzaf_10012300455678490113.plus.aac.p.m4a",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/00/17/33/00173396-f82b-793c-e3ec-4d25ec1e5c59/artwork.jpg/600x600bb.jpg"
+    },
+    {
+      "post_id": 48072,
+      "posted_at": "2026-12-03T07:54:05.151000+00:00",
+      "date": "2026-12-02",
+      "day": "Wed",
+      "month": "12_2026",
+      "track_name": "Day 3: When You Want to Love (feat. Will Heard)",
+      "artist_name": "Tom Misch",
+      "album": "5 Day Mischon - EP",
+      "genre": "Alternative",
+      "duration": "5:23",
+      "duration_sec": 323,
+      "release_date": "2017-03-31",
+      "release_year": 2017,
+      "age_yrs": 9,
+      "service": "apple_music",
+      "resolved": "yes",
+      "author": "Deets",
+      "url": "https://music.apple.com/song/1220413995",
+      "apple_music_url": "https://music.apple.com/us/album/day-3-when-you-want-to-love-feat-will-heard/1220413892?i=1220413995&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a7/69/a1/a769a17d-09e5-9291-a7e5-2e827e5fa57e/mzaf_1115579986642520583.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/33/f9/68/33f968a4-6cf1-1bab-84e1-d09089e635aa/5060454949305_1.jpg/600x600bb.jpg"
     }
   ]
 }
