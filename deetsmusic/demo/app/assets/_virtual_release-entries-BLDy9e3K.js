@@ -1,4 +1,6 @@
-const e=[{version:"1.5.2",date:"2026-12-02",body:`**Explicit songs play for everyone.** DeetsMusic no longer blocks explicit songs itself, and
+const e=[{version:"1.5.3",date:"2026-12-04",body:`**Album covers in other apps that show what's playing.** Apps that read the Windows media
+controls, such as DeskThing on a Spotify Car Thing, showed the song's title but not its cover.
+They now show the cover too. Thanks to the listener who reported it!`},{version:"1.5.2",date:"2026-12-02",body:`**Explicit songs play for everyone.** DeetsMusic no longer blocks explicit songs itself, and
 you do not need to sign in again. If Apple Music refuses a song for your Apple ID, DeetsMusic
 tells you.
 
