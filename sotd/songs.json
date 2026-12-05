@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-04T02:00:14Z",
+  "generated_at": "2026-12-05T06:49:17Z",
   "channel": "song-of-the-day",
-  "count": 506,
+  "count": 508,
   "songs": [
     {
       "post_id": 1,
@@ -11640,6 +11640,52 @@
       "apple_music_url": "https://music.apple.com/us/album/day-3-when-you-want-to-love-feat-will-heard/1220413892?i=1220413995&uo=4",
       "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a7/69/a1/a769a17d-09e5-9291-a7e5-2e827e5fa57e/mzaf_1115579986642520583.plus.aac.p.m4a",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/33/f9/68/33f968a4-6cf1-1bab-84e1-d09089e635aa/5060454949305_1.jpg/600x600bb.jpg"
+    },
+    {
+      "post_id": 48579,
+      "posted_at": "2026-12-04T07:09:48.967000+00:00",
+      "date": "2026-12-03",
+      "day": "Thu",
+      "month": "12_2026",
+      "track_name": "Nobody (feat. Gold Link)",
+      "artist_name": "LEISURE",
+      "album": "Leisure",
+      "genre": "Alternative",
+      "duration": "3:20",
+      "duration_sec": 200,
+      "release_date": "2016-01-01",
+      "release_year": 2016,
+      "age_yrs": 10,
+      "service": "apple_music",
+      "resolved": "yes",
+      "author": "Deets",
+      "url": "https://music.apple.com/song/1608956927",
+      "apple_music_url": "https://music.apple.com/us/album/nobody-feat-gold-link/1608956266?i=1608956927&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/96/c0/7f/96c07f0f-b651-4fa1-3d8e-da23c104f190/mzaf_18272286999716743796.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/d9/0c/a2/d90ca254-e38a-0c2a-961d-5f73f36103dd/067003491754.png/600x600bb.jpg"
+    },
+    {
+      "post_id": 48580,
+      "posted_at": "2026-12-04T21:25:24.319000+00:00",
+      "date": "2026-12-04",
+      "day": "Fri",
+      "month": "12_2026",
+      "track_name": "Great Fairy Fountain (Slowed + Reverb)",
+      "artist_name": "Less Gravity",
+      "album": "Great Fairy Fountain (Slowed + Reverb) - Single",
+      "genre": "Electronica",
+      "duration": "2:25",
+      "duration_sec": 145,
+      "release_date": "2023-10-20",
+      "release_year": 2023,
+      "age_yrs": 3,
+      "service": "spotify",
+      "resolved": "yes",
+      "author": "sgrim:]",
+      "url": "https://open.spotify.com/track/0l6ROV67XhpIya3RvGzkvX?si=npV3ks2kQ_-HvwiuOmkA9Q&utm_source=copy-link&rowId=017882c81c390068",
+      "apple_music_url": "https://music.apple.com/us/album/great-fairy-fountain-slowed-reverb/1710717621?i=1710717622&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/62/a3/aa/62a3aab5-7b0d-ee55-130b-9bef32de6409/mzaf_17416681189906326440.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/23/c6/08/23c60834-5ea1-1147-86e2-7dfd6c1c98b1/artwork.jpg/600x600bb.jpg"
     }
   ]
 }
