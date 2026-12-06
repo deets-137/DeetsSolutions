@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-05T06:49:17Z",
+  "generated_at": "2026-12-06T02:00:18Z",
   "channel": "song-of-the-day",
-  "count": 508,
+  "count": 509,
   "songs": [
     {
       "post_id": 1,
@@ -11686,6 +11686,29 @@
       "apple_music_url": "https://music.apple.com/us/album/great-fairy-fountain-slowed-reverb/1710717621?i=1710717622&uo=4",
       "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/62/a3/aa/62a3aab5-7b0d-ee55-130b-9bef32de6409/mzaf_17416681189906326440.plus.aac.p.m4a",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/23/c6/08/23c60834-5ea1-1147-86e2-7dfd6c1c98b1/artwork.jpg/600x600bb.jpg"
+    },
+    {
+      "post_id": 49089,
+      "posted_at": "2026-12-05T09:30:21.528000+00:00",
+      "date": "2026-12-04",
+      "day": "Fri",
+      "month": "12_2026",
+      "track_name": "Smoke",
+      "artist_name": "Cautious Clay",
+      "album": "RESONANCE - EP",
+      "genre": "R&B/Soul",
+      "duration": "2:49",
+      "duration_sec": 169,
+      "release_date": "2018-05-30",
+      "release_year": 2018,
+      "age_yrs": 8,
+      "service": "apple_music",
+      "resolved": "yes",
+      "author": "Deets",
+      "url": "https://music.apple.com/song/1821942319",
+      "apple_music_url": "https://music.apple.com/us/album/smoke/1821942312?i=1821942319&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/89/ef/9a/89ef9ab6-b53a-ae57-e125-9466fd4f3924/mzaf_1838147213565532645.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/80/cc/92/80cc92bd-d458-504e-de08-06c4c38efba0/24CRGIM45352.rgb.jpg/600x600bb.jpg"
     }
   ]
 }
