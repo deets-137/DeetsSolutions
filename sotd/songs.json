@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-06T02:00:18Z",
+  "generated_at": "2026-12-07T02:03:20Z",
   "channel": "song-of-the-day",
-  "count": 509,
+  "count": 510,
   "songs": [
     {
       "post_id": 1,
@@ -11709,6 +11709,29 @@
       "apple_music_url": "https://music.apple.com/us/album/smoke/1821942312?i=1821942319&uo=4",
       "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/89/ef/9a/89ef9ab6-b53a-ae57-e125-9466fd4f3924/mzaf_1838147213565532645.plus.aac.p.m4a",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/80/cc/92/80cc92bd-d458-504e-de08-06c4c38efba0/24CRGIM45352.rgb.jpg/600x600bb.jpg"
+    },
+    {
+      "post_id": 49599,
+      "posted_at": "2026-12-06T09:06:12.481000+00:00",
+      "date": "2026-12-05",
+      "day": "Sat",
+      "month": "12_2026",
+      "track_name": "Mr. Cool",
+      "artist_name": "Kenya Grace",
+      "album": "Mr. Cool - Single",
+      "genre": "Dance",
+      "duration": "3:49",
+      "duration_sec": 229,
+      "release_date": "2025-06-20",
+      "release_year": 2025,
+      "age_yrs": 1,
+      "service": "apple_music",
+      "resolved": "yes",
+      "author": "Deets",
+      "url": "https://music.apple.com/us/album/mr-cool/1818226363?i=1818226365",
+      "apple_music_url": "https://music.apple.com/us/album/mr-cool/1818226363?i=1818226365&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0c/3f/83/0c3f8319-7bec-ebaa-9b2b-e6ed1e166d70/mzaf_4165988419754013085.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5a/67/30/5a6730d4-b94f-6334-c086-c2bef1bc5639/054391232298.jpg/600x600bb.jpg"
     }
   ]
 }
