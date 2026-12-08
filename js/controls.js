@@ -148,9 +148,6 @@
     sure: "Sure?",               // DeetsMusic's confirm-by-rearming label
     lightLook: "Light default look",
     darkLook: "Dark default look",
-    tips: "Tips",                    // DeetsMusic's section name
-    tour: "Show the tour again",     // DeetsMusic's row label
-    tourHint: "Deets and Happy walk you round the home page, the way they did on your first visit",
     // The compact bar's page pill, on a page the nav doesn't list
     // (Profile, Privacy, 404). His call, 2026-11-25: no [ph].
     pages: "Pages",
@@ -455,9 +452,8 @@
      place: theme and skin stay in their flyouts above. Everything applies
      live; there is no Save. Row kinds: toggle (key: boolean), choice (key +
      up to three [value, label] options, a split pill), range (key 0–100; a
-     drag previews through previewSkin, the release writes the store), action
-     (no key; a button that calls `run`). A row with `when` shows only while
-     it holds (the skin-only rows). */
+     drag previews through previewSkin, the release writes the store). A row
+     with `when` shows only while it holds (the skin-only rows). */
   function skinIs(id) { return document.documentElement.getAttribute("data-skin") === id; }
   var SECTIONS = [
     {
@@ -602,12 +598,6 @@
           half.setAttribute("data-focus", "row:" + r.id + ":" + o[0]);
           half.addEventListener("click", function () { setSetting(r.key, o[0]); });
         });
-      } else if (r.kind === "action") {
-        node = make("button", "set__row set__row--go");
-        node.type = "button";
-        node.setAttribute("data-focus", "row:" + r.id);
-        node.appendChild(label);
-        node.addEventListener("click", r.run);
       } else {
         var v = clamp100(setting(r.key));
         node = make("div", "set__row set__row--range");

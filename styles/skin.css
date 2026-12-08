@@ -229,24 +229,6 @@
   --cover-in-dur:   0.22s;
   --cover-in-ease:  cubic-bezier(0.4, 0, 1, 1);      /* eases in, so the cover lands softly */
 
-  /* -- first-run walk (js/walk.js; docs/onboarding.md) -------- */
-  /* Deets and Happy lead a first visitor round the home page. The speech
-     card wears the toast material; these are its geometry. The sprites'
-     own frame sizes are the art's, not a choice, and live with the walker
-     rules in main.css. Values match DeetsMusic's walk tokens. */
-  --walk-card-w:   19rem;             /* the toast host's width */
-  --walk-card-pad: var(--space-2) var(--space-3);
-  --walk-card-gap: var(--space-2);    /* between the sprites and the card */
-  --walk-pair-gap: var(--space-1);    /* between Deets and Happy */
-  --walk-gap:      10px;              /* clearance between the group and its target */
-  --walk-point:    14px;              /* the arrow that names the target */
-  --walk-scale:    2;                 /* pixel art doubled, like walkers.js */
-  --walk-cycle:    0.571s;            /* the walkers' rate: steps(4) at 7 fps */
-  --walk-travel:   0.75s;             /* one stop to the next */
-  --walk-fs:       0.9rem;
-  --walk-fs-small: 0.8rem;            /* the step count and the buttons */
-  --walk-stripe:   3px;               /* the card's left stripe, like a toast's */
-
   /* -- Portfolio --------------------------------------------- */
   --gate-dur:       0.9s;             /* the download gate: open, drop through, close */
 

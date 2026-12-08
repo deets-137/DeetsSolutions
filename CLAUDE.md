@@ -57,7 +57,6 @@ HANDOFF. **Lessons already paid for: [docs/LESSONS.md](docs/LESSONS.md).**
 | Retired work, kept for reference (DeetsTanks, retired 2026-11-23) | [docs/archive/](docs/archive/) |
 | Bot brains + difficulty tiers | [bots.md](docs/bots.md) |
 | Other tabs | [league.md](docs/league.md), [radio.md](docs/radio.md), [youtube.md](docs/youtube.md), [spotify.md](docs/spotify.md), [data.md](docs/data.md) |
-| The home page's first-run walk (`/?tour`) | [onboarding.md](docs/onboarding.md) |
 | Accounts + game stats | [accounts.md](docs/accounts.md), [accounts-setup.md](docs/accounts-setup.md), [stats.md](docs/stats.md) |
 | DeetsMusic page (`deetsmusic/`): status, installs, releases, boards | [support.md](docs/support.md) |
 | DeetsBall's demo pages (`ball/`, `ball/draft/`): a demo, not the product | [ball.md](docs/ball.md) |

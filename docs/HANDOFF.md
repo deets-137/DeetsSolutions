@@ -553,8 +553,8 @@ the CSP hash in `_headers` all changed together.
 every page's Games menu and the sitemap; `/tanks/` still loads by URL, and Cool Stuff's tanks
 card still has its "Play ↗" link. To bring it back, restore the menu line on each page (git
 history of this commit). The walk is off until his revamp the following week: its two hooks are
-out of the working tree, `js/walk.js` stays on disk, and [onboarding.md](onboarding.md) has the
-lines to put back.
+out of the working tree, `js/walk.js` stays on disk, and [onboarding.md](archive/onboarding.md) has the
+lines to put back. (Retired for good 2026-12-08; see the 2026-09-24 entry.)
 
 **2026-10-23 — PageSpeed fixes and DeetsMusic's readability + cover wave: SHIPPED** (branch
 `site-quality`, merged to `master` and pushed on his ask the same day). From his desktop PageSpeed run (Performance
@@ -669,18 +669,11 @@ the sea (§7e). **Also his:** Download Directly and Windows Store side by side i
 (2026-12-02; "no Microsoft Store" is superseded, page-pass §3); a tip jar before the
 Reddit launch post, not now (§6.9); the page is partly a portfolio piece but the product leads.
 
-**2026-09-24 — A first-visit onboarding flow for recruiters and new visitors: the home WALK is BUILT, the rest is an idea.**
-**Built the same day, HELD BACK from the 2026-10-06 push:** that commit carried the walk's
-inert pieces (its CSS and tokens, the walkers' pause guard, the settings panel's `action` row
-kind and the Tips strings) but **not `js/walk.js`, its `<script>` tag in `index.html`, or the
-Tips section in `controls.js`'s settings panel** — they sit uncommitted in the working tree,
-because the walk starts on its own for every first visitor and its copy is all `[ph]`. Ship
-those three together after his passes. Deets and Happy walk a first visitor round the home page
-(hello → DeetsMusic → Cool Stuff → Resume → Vibe → send-off), ported from DeetsMusic's walk.
-`deets.solutions/?tour` always starts it, which makes it the URL for applications. Design and
-testing: **[onboarding.md](onboarding.md)**. **Left:** his visual pass, then his copy pass (every
-string is `[ph]`: the `W` table in `js/walk.js` and `S.tourHint` in `controls.js`), then commit.
-The open questions below are still open. Aditya is linking the site from job applications (Website, Portfolio and Other URL fields), and a
+**2026-09-24 — A first-visit onboarding flow for recruiters and new visitors: an idea. The home WALK built for it is RETIRED (2026-12-08, his call: not needed anymore).**
+The walk (Deets and Happy leading a first visitor round the home page, ported from DeetsMusic's)
+never went live. Its code is out of the site and kept, with its design doc, in
+[archive/onboarding.md](archive/onboarding.md) and `archive/walk.js`. `/?tour` just opens the
+home page. The open questions below are still open. Aditya is linking the site from job applications (Website, Portfolio and Other URL fields), and a
 cold visitor doesn't get what he's built. The home page opens on SOTD, Movies and a nav of 20+
 entries, and the pages render with JavaScript, so a link preview or a quick look shows little.
 While choosing between `/deetsmusic/` and `/deetsmusic/demo/` for an application, neither felt

@@ -40,7 +40,7 @@ both against the app's code and docs. The verdicts are below so nobody re-does t
 | — | Collapse the changelog below the features | Pass 1 places Features above Release notes; a collapse is later. |
 | — | Say whether the app sends telemetry | Later (§6). The true answer today is in §4c. |
 | — | Explain the Apple sign-in, when it expires, how to sign out | Later (§6). |
-| — | Put Resume, GitHub, LinkedIn on this page | **No** for Resume and LinkedIn: it makes a product page a portfolio page. The GitHub link goes in the Trust block. The portfolio path is the home walk ([onboarding.md](onboarding.md)). |
+| — | Put Resume, GitHub, LinkedIn on this page | **No** for Resume and LinkedIn: it makes a product page a portfolio page. The GitHub link goes in the Trust block. The portfolio path was the home walk ([retired 2026-12-08](archive/onboarding.md)); now Portfolio. |
 
 ### 1b. The market read (hark), with the verdict
 
@@ -91,8 +91,8 @@ Claude's verdict on the market read:
 5. **The page is partly a portfolio piece.** Aditya is applying for jobs and says so openly.
    **The product comes first.** So: the page must read as a product page to a music listener.
    The engineering story (Rust, Tauri, DRM playback, agent control) can be visible, but it
-   never pushes the listener's content down. Recruiters get their own path (the home walk,
-   [onboarding.md](onboarding.md)).
+   never pushes the listener's content down. Recruiters get their own path (then the home walk,
+   [retired 2026-12-08](archive/onboarding.md); now Portfolio).
 6. **Update the website's Ocean skin** to match the app's current Ocean (§7). A separate piece
    of work from pass 1.
 
