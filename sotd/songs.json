@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-07T02:03:20Z",
+  "generated_at": "2026-12-08T02:00:18Z",
   "channel": "song-of-the-day",
-  "count": 510,
+  "count": 511,
   "songs": [
     {
       "post_id": 1,
@@ -11732,6 +11732,29 @@
       "apple_music_url": "https://music.apple.com/us/album/mr-cool/1818226363?i=1818226365&uo=4",
       "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/0c/3f/83/0c3f8319-7bec-ebaa-9b2b-e6ed1e166d70/mzaf_4165988419754013085.plus.aac.p.m4a",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/5a/67/30/5a6730d4-b94f-6334-c086-c2bef1bc5639/054391232298.jpg/600x600bb.jpg"
+    },
+    {
+      "post_id": 50110,
+      "posted_at": "2026-12-07T08:51:57.220000+00:00",
+      "date": "2026-12-06",
+      "day": "Sun",
+      "month": "12_2026",
+      "track_name": "Growing",
+      "artist_name": "JGRREY",
+      "album": "Growing - Single",
+      "genre": "R&B/Soul",
+      "duration": "3:16",
+      "duration_sec": 196,
+      "release_date": "2018-04-12",
+      "release_year": 2018,
+      "age_yrs": 8,
+      "service": "apple_music",
+      "resolved": "yes",
+      "author": "Deets",
+      "url": "https://music.apple.com/us/album/growing/1697128713?i=1697128716",
+      "apple_music_url": "https://music.apple.com/us/album/growing/1697128713?i=1697128716&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7b/3b/29/7b3b29eb-7ecc-9220-2d4c-817feccdb52a/mzaf_801367895682879602.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/f6/d2/ef/f6d2efce-191e-7221-289f-9fda329ec0d2/3615931202705.jpg/600x600bb.jpg"
     }
   ]
 }

@@ -1,8 +1,56 @@
 {
- "generated_at": "2026-12-03T03:48:07Z",
+ "generated_at": "2026-12-08T02:00:20Z",
  "source": "letterboxd",
- "count": 327,
+ "count": 329,
  "movies": [
+  {
+   "name": "Home Alone",
+   "year": 1990,
+   "decade": "1990s",
+   "uri": "https://letterboxd.com/d33ts/film/home-alone/",
+   "logged_date": "2026-12-08",
+   "watched_date": "2026-12-06",
+   "watch_count": 1,
+   "rewatch": true,
+   "rating": 3.5,
+   "liked": true,
+   "review": "classic for a reason",
+   "review_date": "2026-12-08",
+   "watches": [
+    {
+     "date": "2026-12-06",
+     "rating": 3.5,
+     "rewatch": true,
+     "review": "classic for a reason"
+    }
+   ],
+   "status": "watched",
+   "poster_url": "https://image.tmdb.org/t/p/w342/onTSipZ8R3bliBdKfPtsDuHTdlL.jpg"
+  },
+  {
+   "name": "Wildwood",
+   "year": 2026,
+   "decade": "2020s",
+   "uri": "https://letterboxd.com/d33ts/film/wildwood-2026/",
+   "logged_date": "2026-12-08",
+   "watched_date": "2026-12-02",
+   "watch_count": 1,
+   "rewatch": false,
+   "rating": 5.0,
+   "liked": true,
+   "review": "Such a fun movie, you can see the craft and every little individual detail Laika worked on. 10/10",
+   "review_date": "2026-12-08",
+   "watches": [
+    {
+     "date": "2026-12-02",
+     "rating": 5.0,
+     "rewatch": false,
+     "review": "Such a fun movie, you can see the craft and every little individual detail Laika worked on. 10/10"
+    }
+   ],
+   "status": "watched",
+   "poster_url": "https://image.tmdb.org/t/p/w342/snFM00mpNAfUzUtkdEW0uDEvXA0.jpg"
+  },
   {
    "name": "Club Kid",
    "year": 2026,
