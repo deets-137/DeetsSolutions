@@ -1,7 +1,7 @@
 ---
 status: live
 sources: [deetsmusic/index.html, deetsmusic/strings.js, deetsmusic/admin/admin.js, deetsmusic/mock.js, js/home.js]
-updated: 2026-11-24
+updated: 2026-12-07
 ---
 # Support — status, installs, releases and boards for every Deets app
 
@@ -502,6 +502,64 @@ worker change: every chart is drawn from today's `GET /admin/usage` and the Inbo
   the owner's cookie never reaches localhost, so live numbers in this layout can only be
   seen on deets.solutions; `?mock` covers the look locally.
 - **Later, if he wants it (needs the worker):** update and download history beyond 14 days.
+
+### Organized for one look and depth — BUILT 2026-12-07 on branch `admin-organize`, not published
+
+His ask, 2026-12-07: "organize the deetsmusic admin page … standardize the components we're
+using for tables in growth, an easier way to see and manage the inbox", then "approach from a
+design that an operations lead might want to look at health of the app, feature performance,
+and one look as well as in depth analysis on the same page". Page-only: no worker change,
+`flags.js` (shared with the MCP) and the pill kit untouched. This supersedes the tab list and
+the overview's tile row in "The dashboard" above.
+
+- **The one look** (the overview, always on top): *Needs a look* as before, then four **area
+  cards**, Health · Growth · Features · Inbox (`AREAS` in `admin.js`, classes `.dm-dash__zone*`:
+  `.dm-dash__area` was already the stacked chart's class). Each card's head says *All clear* or
+  *N to look at* from the flags of its area (the fold can stay shut), the flags' text on hover,
+  and an **Open** button to its tab. Three tiles each, on a 13-row subgrid, so heads, numbers,
+  lines and sparklines line up across the four cards (two across under 72rem, one under 40rem):
+  - Health: health reports with no panic, Apple Music calls, the share on the newest version.
+  - Growth: active installs (today / week / month), new installs, downloads finished (14 days).
+  - Features: total minutes (the Features tab's first tile, `listenWeek()`), the most-used
+    feature this week and how many features any install used (`reachWeek()`).
+  - Inbox: waiting on you, open bugs (open suggestions under it), posts filed in 7 days.
+- **In depth, the tabs in the order an area is checked:** Health · Releases · Growth ·
+  **Features** (new) · Inbox · Settings · History · **All data** · Donate. Health opens first.
+  Features takes Feature reach, Feature use and AI apps from Growth, and minutes listened,
+  library size and sync speed (each with its *as received* blocks) from Stats. Stats keeps only
+  *Everything else the worker sends* and is named *All data*; its id stays `stats`, so `#stats`
+  (and the old `#usage` → Growth) still land.
+- **The one table** (`statTable` over `usageTable` in `admin.js`): every table on Growth and
+  Features, and the Inbox's *Open bugs per version*. Name first, numbers right-aligned and
+  tabular, a **share bar** cell (`{ share }`: the fill and its percent), a foot line saying what
+  the shares are of, *No counts yet* when empty, a row lit on hover, and **sortable headings**
+  (a click sorts, the second the other way; `aria-sort` set; kept per table for the visit).
+  The version mix and the download funnel are tables now (Source · Finish rate · Started ·
+  Finished), no longer bar lists; so are Growth's 14-day table (its days sort as days, a
+  `{ text, sort }` cell) and Features' *Installs that started each version*. Two bar lists stay
+  as charts, not tables: the library-size spread and the Health log areas. Other tabs still call
+  `usageTable` with plain rows, unchanged; they can move onto `statTable` when he wants.
+- **The Inbox: a list beside a reading pane** (his pick of two, 2026-12-07). The list: one row
+  per post, a dot when it waits on him, the title, *kind · state · version · replies (· Hidden)*,
+  the last activity's date. The pane: the post as the card was (text, log, thread with read
+  marks, Reply as Aditya, Status). ↑/↓/Home/End move the selection, Enter goes to the reply box.
+  A **search box** filters on title and text; the Show pill's choices carry their counts. A post
+  he just replied to or set a status on stays listed (`inbox.pin`, this visit only) though it
+  may no longer match, so the pane never jumps mid-triage; the next pick, pill or search lets it
+  go, and nothing else outside the filters is ever listed. Drafts live in `inbox.drafts` by
+  code, so switching posts or a repaint keeps them. `deets-dm-inbox` adds `sel`, restored only
+  if that post still matches. Under 72rem the list sits above the pane.
+- **Mock fixes** (`mock.js`): a `var thread` in `handle()`'s delete branch hoisted over the
+  `thread()` function, so every `/t/<code>` read threw and `?mock` stuck at "Reading 8
+  threads…" (the DeetsMusic page's mock threads too). Renamed `kept`. The mock also sends
+  made-up `reach` and `agents`, and three feature-use names, so those tables can be seen.
+- **Strings:** the block after `flagNewErr` in `strings.js`, plain (the admin exception).
+- **Checked** on `?mock` in headless tabs at 1600, 1000 and 400 px: no console errors, no
+  sideways overflow. Driven through: arrow keys, a kept draft, a header sort both ways; under
+  *Waiting on you*, a stale saved `sel` dropped, a search with no hits, a status set to Fixed
+  (stays, pinned), then a Kind change (it leaves). Health, Releases, Settings, History and All
+  data looked at: unchanged, no share bar outside the new tables. His visual pass is owed;
+  then merge and publish.
 
 ### The Health tab — BUILT 2026-10-30, not published
 

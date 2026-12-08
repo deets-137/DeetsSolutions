@@ -145,11 +145,17 @@
   var DONE = DeetsFlags.DONE;        // flags.js: one set of rules with the MCP (LIVE-MCP.md §3.5)
   var STATES = ["new", "open", "planned", "fixed", "wontfix", "closed"];
   var THREAD_REQS = 4;               // threads read at once
-  var inbox = { show: "waiting", kind: "", posts: null, threads: {}, seq: 0, pills: null };
+  /* `sel` the post in the reading pane (its code; a saved one comes back only if it still
+     matches the filters), `pin` the post he just replied to or set a status on, kept listed
+     though it may no longer match (this visit only; any pick, pill or search lets it go), `q`
+     the search words, `drafts` the half-typed replies by code: the pane holds one post's reply
+     box at a time, so a draft lives here, not in the DOM, and survives moving between posts. */
+  var inbox = { show: "waiting", kind: "", posts: null, threads: {}, seq: 0, pills: null, sel: null, pin: null, q: "", drafts: {} };
   try {
     var savedInbox = JSON.parse(localStorage.getItem(LS_INBOX)) || {};
     if (["waiting", "open", "all"].indexOf(savedInbox.show) >= 0) inbox.show = savedInbox.show;
     if (["", "suggestion", "issue"].indexOf(savedInbox.kind) >= 0) inbox.kind = savedInbox.kind;
+    if (typeof savedInbox.sel === "string") inbox.sel = savedInbox.sel;
   } catch (e) {}
   // The "Needs a look" fold (support.md, "The dashboard"): shut unless he left it open, and the
   // flags this browser has already shown him. `fresh` is the ones newly shown since it opened.
@@ -198,18 +204,35 @@
     loadInbox();
   }
   function saveInbox() {
-    try { localStorage.setItem(LS_INBOX, JSON.stringify({ show: inbox.show, kind: inbox.kind })); } catch (e) {}
+    try { localStorage.setItem(LS_INBOX, JSON.stringify({ show: inbox.show, kind: inbox.kind, sel: inbox.sel })); } catch (e) {}
+  }
+  function showCount(k) {
+    if (!inbox.posts) return null;
+    return inbox.posts.filter(function (p) {
+      if (inbox.kind && p.kind !== inbox.kind) return false;
+      return k === "waiting" ? isWaiting(p) : k === "open" ? !DONE[p.state] : true;
+    }).length;
   }
   function wireInboxTools() {
     if (inbox.pills) return;
     var host = $("[data-dm-inbox-tools]");
+    var search = $("[data-dm-inbox-search]", host);
+    search.placeholder = s("inboxSearch");
+    search.setAttribute("aria-label", s("inboxSearch"));
+    search.addEventListener("input", function () { inbox.q = search.value.trim().toLowerCase(); inbox.pin = null; renderInbox(); });
     inbox.pills = [
+      // Each choice carries its count, so the pill says how much is behind it.
       usagePill(host, s("inboxShowPill"), function () { return inbox.show; },
-        function () { return ["waiting", "open", "all"].map(function (k) { return [k, s("inboxShow_" + k)]; }); },
-        function (k) { inbox.show = k; saveInbox(); renderInbox(); }),
+        function () {
+          return ["waiting", "open", "all"].map(function (k) {
+            var n = showCount(k);
+            return [k, n == null ? s("inboxShow_" + k) : s("inboxShowCount", { label: s("inboxShow_" + k), n: n })];
+          });
+        },
+        function (k) { inbox.show = k; inbox.pin = null; saveInbox(); renderInbox(); }),
       usagePill(host, s("inboxKindPill"), function () { return inbox.kind; },
         function () { return [["", s("inboxKind_all")], ["suggestion", s("inboxKind_suggestion")], ["issue", s("inboxKind_issue")]]; },
-        function (k) { inbox.kind = k; saveInbox(); renderInbox(); }),
+        function (k) { inbox.kind = k; inbox.pin = null; saveInbox(); renderInbox(); }),
     ];
     inbox.pills.forEach(function (p) { p.paint(); });
   }
@@ -226,7 +249,7 @@
     ownerApi("GET", "/admin/posts?app=deetsmusic").then(function (res) {
       if (seq !== inbox.seq) return;
       var posts = res.ok && res.data && res.data.posts;
-      if (!Array.isArray(posts)) { inbox.posts = null; inboxState(s("inboxFailed")); $("[data-dm-inbox-list]").textContent = ""; return; }
+      if (!Array.isArray(posts)) { inbox.posts = null; inboxState(s("inboxFailed")); $("[data-dm-inbox-list]").textContent = ""; $("[data-dm-inbox-pane]").textContent = ""; return; }
       inbox.posts = posts;
       renderInbox();
       // The threads, a few at a time; the list repaints as each one lands.
@@ -256,13 +279,25 @@
     });
   }
 
-  /* A repaint keeps what he was typing: the reply boxes are kept by code and put back. */
+  /* The list beside the reading pane (his pick, 2026-12-07). The list is the filters' posts,
+     newest activity first, one row each; the pane is the selected post whole. A post he just
+     replied to or set a status on (`pin`) stays listed even when that takes it out of the
+     filter, so the pane never jumps away from what he is working on; the next pick, pill or
+     search lets it go. Nothing else outside the filters is listed. A repaint keeps the focus:
+     on the reply box, or on the selected row. */
+  function inboxMatches(p) {
+    if (inbox.kind && p.kind !== inbox.kind) return false;
+    if (inbox.q && (p.title + "\n" + p.body).toLowerCase().indexOf(inbox.q) < 0) return false;
+    if (inbox.show === "waiting") return isWaiting(p);
+    if (inbox.show === "open") return !DONE[p.state];
+    return true;
+  }
   function renderInbox() {
     if (!inbox.posts) return;
-    var list = $("[data-dm-inbox-list]");
-    var drafts = {};
-    $all("[data-inbox-reply]", list).forEach(function (t) { if (t.value) drafts[t.getAttribute("data-inbox-reply")] = t.value; });
-    var focused = document.activeElement && document.activeElement.getAttribute("data-inbox-reply");
+    var list = $("[data-dm-inbox-list]"), pane = $("[data-dm-inbox-pane]");
+    var active = document.activeElement;
+    var focusReply = active && active.getAttribute && active.getAttribute("data-inbox-reply");
+    var focusRow = active && list.contains(active);
     closePop();
 
     var waiting = inbox.posts.filter(isWaiting).length;
@@ -270,24 +305,88 @@
     inboxState(pending ? s("inboxReading", { n: pending }) : s(waiting === 1 ? "inboxWaitingOne" : "inboxWaitingMany", { n: waiting }));
     paintInboxSummary();
     paintDash();
+    (inbox.pills || []).forEach(function (p) { p.paint(); });
 
-    var shown = inbox.posts.filter(function (p) {
-      if (inbox.kind && p.kind !== inbox.kind) return false;
-      if (inbox.show === "waiting") return isWaiting(p);
-      if (inbox.show === "open") return !DONE[p.state];
-      return true;
-    }).sort(function (a, b) { return lastActivity(b) - lastActivity(a); });
+    var shown = inbox.posts.filter(function (p) { return inboxMatches(p) || p.code === inbox.pin; })
+      .sort(function (a, b) { return lastActivity(b) - lastActivity(a); });
+    if (!shown.some(function (p) { return p.code === inbox.sel; })) inbox.sel = shown.length ? shown[0].code : null;
 
     list.textContent = "";
+    list.setAttribute("aria-label", s("dashPosts"));
     if (!shown.length) {
-      list.appendChild(el("p", "dm-empty", s(inbox.show === "waiting" && !pending ? "inboxEmptyWaiting" : "inboxEmpty")));
-      return;
+      list.appendChild(el("p", "dm-empty", s(inbox.show === "waiting" && !pending && !inbox.q ? "inboxEmptyWaiting" : "inboxEmpty")));
     }
-    shown.forEach(function (p) { list.appendChild(renderInboxPost(p, drafts[p.code] || "")); });
-    if (focused) {
-      var back = $('[data-inbox-reply="' + focused + '"]', list);
+    shown.forEach(function (p, i) { list.appendChild(inboxRow(p, shown, i)); });
+
+    pane.textContent = "";
+    var sel = shown.filter(function (p) { return p.code === inbox.sel; })[0];
+    if (sel) pane.appendChild(renderInboxPost(sel, inbox.drafts[sel.code] || ""));
+    else if (shown.length) pane.appendChild(el("p", "dm-empty", s("inboxPick")));
+
+    if (focusReply) {
+      var back = $('[data-inbox-reply="' + focusReply + '"]', pane);
       if (back) back.focus({ preventScroll: true });
+    } else if (focusRow) {
+      var row = $(".dm-inbox__row.is-on", list);
+      if (row) row.focus({ preventScroll: true });
     }
+  }
+  function selectPost(code, focusRow) {
+    inbox.sel = code;
+    inbox.pin = null;
+    saveInbox();
+    renderInbox();
+    var row = $(".dm-inbox__row.is-on", $("[data-dm-inbox-list]"));
+    if (row) {
+      if (focusRow) row.focus({ preventScroll: true });
+      row.scrollIntoView({ block: "nearest" });
+    }
+    // Stacked (narrow), the pane is under the list: bring it into view on a click.
+    var pane = $("[data-dm-inbox-pane]");
+    if (!focusRow && pane && pane.getBoundingClientRect().top > window.innerHeight) pane.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  /* One row: a dot when it waits on him, the title, then kind · state · version · replies, and
+     the last activity's date on the right. ↑/↓ (and Home/End) move the selection; Enter takes
+     the focus to the reply box. */
+  function inboxRow(p, shown, i) {
+    var on = p.code === inbox.sel;
+    var row = el("button", "dm-inbox__row" + (on ? " is-on" : "") + (p.public === false ? " is-hidden-post" : ""));
+    row.type = "button";
+    row.setAttribute("role", "option");
+    row.setAttribute("aria-selected", String(on));
+    row.tabIndex = on ? 0 : -1;
+    var w = isWaiting(p);
+    var dot = el("span", "dm-inbox__dot" + (w ? " is-waiting" : ""));
+    if (w) { dot.setAttribute("role", "img"); dot.setAttribute("aria-label", s("inboxWaiting")); dot.title = s("inboxWaiting"); }
+    row.appendChild(dot);
+    var mid = el("span", "dm-inbox__rowmid");
+    mid.appendChild(el("span", "dm-inbox__rowtitle", p.title));
+    var facts = [s("ticketKind_" + p.kind), s("state_" + p.state)];
+    var version = (p.meta && p.meta.version) || p.version;
+    if (version) facts.push(version === "all" ? s("ticketVersionAll") : "v" + version);
+    var t = inbox.threads[p.code];
+    if (t) facts.push(s(t.length === 1 ? "inboxRepliesOne" : "inboxRepliesMany", { n: t.length }));
+    if (p.public === false) facts.push(s("tagHidden"));
+    mid.appendChild(el("span", "dm-inbox__rowfacts", facts.join(" · ")));
+    row.appendChild(mid);
+    row.appendChild(el("span", "dm-inbox__rowwhen", fmtUnix(lastActivity(p))));
+    row.addEventListener("click", function () { if (inbox.sel !== p.code) selectPost(p.code, false); });
+    row.addEventListener("keydown", function (e) {
+      var to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: shown.length - 1 }[e.key];
+      if (to != null) {
+        e.preventDefault();
+        var next = shown[Math.max(0, Math.min(shown.length - 1, to))];
+        if (next && next.code !== inbox.sel) selectPost(next.code, true);
+        return;
+      }
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (inbox.sel !== p.code) selectPost(p.code, false);
+        var area = $('[data-inbox-reply="' + p.code + '"]');
+        if (area) area.focus();
+      }
+    });
+    return row;
   }
 
   function renderInboxPost(p, draft) {
@@ -367,6 +466,10 @@
     area.setAttribute("data-inbox-reply", p.code);
     area.setAttribute("aria-label", s("inboxReplyAria", { title: p.title }));
     area.placeholder = s("inboxReplyLabel");
+    area.addEventListener("input", function () {
+      if (area.value) inbox.drafts[p.code] = area.value;
+      else delete inbox.drafts[p.code];
+    });
     form.appendChild(area);
     var actions = el("div", "dm-form__actions");
     var send = el("button", "home__cta", s("replySend"));
@@ -384,6 +487,8 @@
         send.disabled = false;
         if (!res.ok) { toast("error", errText(res)); return; }
         area.value = "";
+        delete inbox.drafts[p.code];
+        inbox.pin = p.code;            // a reply may take it out of Waiting: keep it in hand
         toast("success", s("replySent"));
         loadThread(p);
       });
@@ -395,6 +500,7 @@
         ownerApi("PATCH", "/admin/posts/" + p.code, { state: st }).then(function (res) {
           if (!res.ok) { toast("error", errText(res)); return; }
           p.state = st;
+          inbox.pin = p.code;          // a status may take it out of the filter: keep it in hand
           renderInbox();
         });
       });
@@ -696,6 +802,7 @@
       usage.hw = weeks.map(function (w, k) { return { week: w, rows: all[k], failed: all[k] == null }; });
       if (!usage.hpicked || reportWeeks().indexOf(usage.hweek) < 0) usage.hweek = reportWeeks()[0] || null;
       renderHealthTab();
+      renderAgents();               // its shares are of a week's health reports
       paintDash();
     });
   }
@@ -779,8 +886,13 @@
     renderReach();
     renderAgents();
     renderUses();
-    var byV = weekByVersion();
-    renderBars($("[data-dm-usage-versions]"), Object.keys(byV).sort(cmpVersionDesc).map(function (v) { return [v, byV[v]]; }), sumActive(usage.week));
+    var byV = weekByVersion(), weekTotal = sumActive(usage.week);
+    statTable($("[data-dm-usage-versions]"), {
+      id: "versions",
+      head: [s("usageVersion"), s("usageShare"), s("usageInstallsCol")],
+      rows: Object.keys(byV).sort(cmpVersionDesc).map(function (v) { return ["v" + v, shareCell(byV[v], weekTotal), byV[v]]; }),
+      foot: s("usageVersionsOf", { n: fmtCount(weekTotal), span: weekName(usage.week) }),
+    });
     $("[data-dm-usage-lag]").hidden = !Object.keys(byV).some(function (v) { return cmpVersionDesc(v, USAGE_MOVES_FROM) > 0; });
     renderInstalls(new Date());
     renderFunnel();
@@ -892,23 +1004,44 @@
   }
   /* Four tiles in one row: the week's total minutes with its change, the average, the median,
      the share at 0. Each foot is that measure per day over the last 30 days. */
-  function renderListenTiles() {
-    var host = $("[data-dm-usage-listen]");
-    host.textContent = "";
+  /* The 7 days that end on the newest day received (his call, 2026-11-03: no wait): their stats,
+     the 7 before, a 30-day spark per measure, and the span's words. Null with no minutes yet.
+     The Features tab's tiles and the overview's Features card both read it. */
+  function listenWeek() {
     var by = listenByDay(), newest = Object.keys(by).sort().pop();
-    if (!newest) { host.appendChild(el("p", "dm-empty", s("usageNone"))); return; }
-    // The 7 days that end on the newest day received (his call, 2026-11-03: no wait).
+    if (!newest) return null;
     var last = Math.max(1, Math.round((Date.parse(dayAgo(0)) - Date.parse(newest)) / 864e5));
     var st = listenStats(listenSpan(by, last, last + 6));
-    if (!st) { host.appendChild(el("p", "dm-empty", s("usageNone"))); return; }
-    var before = listenStats(listenSpan(by, last + 7, last + 13));
+    if (!st) return null;
     var daily = [];
     for (var k = last + 29; k >= last; k--) daily.push(by[dayAgo(k)] ? listenStats(by[dayAgo(k)]) : null);
     while (daily.length > 2 && !daily[0]) daily.shift();      // no slope up from before the first count
-    var spark = function (pick) { return daily.map(function (d) { return d ? pick(d) : 0; }); };
+    return {
+      st: st,
+      before: listenStats(listenSpan(by, last + 7, last + 13)),
+      spark: function (pick) { return daily.map(function (d) { return d ? pick(d) : 0; }); },
+      span: s("usageListenSpan", { from: fmtDay(dayAgo(last + 6)), to: fmtDay(dayAgo(last)) }) +
+        (last < LISTEN_LAST ? " · " + s("rawFilling") : ""),
+    };
+  }
+  /* This ISO week's feature reach: the installs that sent use counts, and per "use." name in
+     strings.js its installs, most first. The overview's Features card reads it; the Feature
+     reach table (renderReach) reads the week and the month the same way. */
+  function reachWeek() {
+    var week = isoWeekOf(new Date()), by = {};
+    (usage.data.reach || []).forEach(function (r) { if (r.period === week) by[r.metric] = (by[r.metric] || 0) + r.n; });
+    var rows = Object.keys(S).filter(function (k) { return k.indexOf("use.") === 0 && k.indexOf("use.later.") !== 0; })
+      .map(function (k) { return { name: k.slice(4), n: by["reach." + k.slice(4)] || 0 }; })
+      .sort(function (a, b) { return b.n - a.n; });
+    return { reports: by["reach.reports"] || 0, rows: rows };
+  }
+  function renderListenTiles() {
+    var host = $("[data-dm-usage-listen]");
+    host.textContent = "";
+    var L = listenWeek();
+    if (!L) { host.appendChild(el("p", "dm-empty", s("usageNone"))); return; }
+    var st = L.st, before = L.before, spark = L.spark, span = L.span;
     var cap = s("tileCapDays", { n: 30 });
-    var span = s("usageListenSpan", { from: fmtDay(dayAgo(last + 6)), to: fmtDay(dayAgo(last)) }) +
-      (last < LISTEN_LAST ? " · " + s("rawFilling") : "");
     tile(host, s("tileListenSum"), fmtCount(st.sum), {
       sub: span,
       delta: before && before.sum ? arrow(st.sum / before.sum - 1) + s("tileVsBefore", { pct: pct(Math.abs(st.sum / before.sum - 1)) }) : null,
@@ -1004,13 +1137,14 @@
       }), st.n);
     }
     // The table: the newest first.
-    if (!vs.length) { table.appendChild(el("p", "dm-empty", s("usageNone"))); return; }
-    table.appendChild(usageTable(
-      [s("usageLibraryVersion"), s("tileLibraryInstalls"), s("tileLibraryMedian"), s("tileLibraryP90"), s("tileLibraryMax")],
-      vs.map(function (v) {
+    statTable(table, {
+      id: "libraryVersions",
+      head: [s("usageLibraryVersion"), s("tileLibraryInstalls"), s("tileLibraryMedian"), s("tileLibraryP90"), s("tileLibraryMax")],
+      rows: vs.map(function (v) {
         var t = libraryStats(byV[v]);
         return ["v" + v, t.n, t.median, t.p90, t.max];
-      })));
+      }),
+    });
   }
 
   /* Library sync speed (DeetsMusic USAGE-COUNTS.md §20), the Stats tab, under the library size.
@@ -1072,14 +1206,15 @@
       if (r.bucket === "sum") u.total += r.n;
       else u.installs += r.n;
     });
-    if (!reports) { host.appendChild(el("p", "dm-empty", s("usageNone"))); return; }
-    host.appendChild(usageTable(
-      [s("usageUsesName"), s("usageUsesInstalls"), s("usageUsesTotal"), s("usageUsesShare")],
-      Object.keys(by).sort().map(function (m) {
+    statTable(host, {
+      id: "uses",
+      head: [s("usageUsesName"), s("usageUsesShare"), s("usageUsesInstalls"), s("usageUsesTotal")],
+      rows: !reports ? [] : Object.keys(by).sort(function (a, b) { return by[b].installs - by[a].installs; }).map(function (m) {
         var u = by[m];
-        return [s(m), u.installs, u.total, pct(u.installs / reports)];
-      })));
-    host.appendChild(el("p", "dm-hint", s("usageUsesReports", { n: fmtCount(reports) })));
+        return [s(m), shareCell(u.installs, reports), u.installs, u.total];
+      }),
+      foot: s("usageUsesReports", { n: fmtCount(reports) }),
+    });
   }
 
   /* Feature reach (DeetsMusic USAGE-COUNTS.md §21). The worker sends `reach`: per (period,
@@ -1101,19 +1236,20 @@
       if (r.day >= lo && r.day <= hi && r.bucket === "sum") times[r.metric] = (times[r.metric] || 0) + r.n;
     });
     var wr = wk["reach.reports"] || 0, mr = mo["reach.reports"] || 0;
-    if (!wr && !mr) { host.appendChild(el("p", "dm-empty", s("usageNone"))); return; }
-    var share = function (n, of) { return of ? n / of : 0; };
     var names = Object.keys(S).filter(function (k) { return k.indexOf("use.") === 0 && k.indexOf("use.later.") !== 0; }).map(function (k) { return k.slice(4); });
     var rows = names.map(function (n) {
       var w = wk["reach." + n] || 0, m = mo["reach." + n] || 0;
-      return { n: n, w: w, m: m, ws: share(w, wr), ms: share(m, mr), t: times["use." + n] || 0 };
+      return { n: n, w: w, m: m, ws: wr ? w / wr : 0, ms: mr ? m / mr : 0, t: times["use." + n] || 0 };
     }).sort(function (a, b) { return b.ws - a.ws || b.ms - a.ms; });
-    host.appendChild(usageTable(
-      [s("usageReachName"), s("usageReachWeek"), s("usageReachMonth"), s("usageReachTimes")],
-      rows.map(function (r) {
-        return [s("use." + r.n), fmtCount(r.w) + " · " + pct(r.ws), fmtCount(r.m) + " · " + pct(r.ms), r.t];
-      })));
-    host.appendChild(el("p", "dm-hint", s("usageReachOf", { n: fmtCount(wr), m: fmtCount(mr) })));
+    // A share and its installs side by side, the week then the month.
+    statTable(host, {
+      id: "reach",
+      head: [s("usageReachName"), s("usageReachWeek"), s("usageReachInstalls"), s("usageReachMonth"), s("usageReachInstalls"), s("usageReachTimes")],
+      rows: !wr && !mr ? [] : rows.map(function (r) {
+        return [s("use." + r.n), { share: r.ws }, r.w, { share: r.ms }, r.m, r.t];
+      }),
+      foot: s("usageReachOf", { n: fmtCount(wr), m: fmtCount(mr) }),
+    });
   }
   /* The AI-app and terminal routes (§21): the newest week's installs per route, from `agents`
      (one health report per install per week, so each range row is installs). */
@@ -1125,9 +1261,15 @@
     var by = {};
     rows.forEach(function (r) { if (r.week === week) by[r.metric] = (by[r.metric] || 0) + r.n; });
     var keys = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; });
-    if (!keys.length) { host.appendChild(el("p", "dm-empty", s("usageNone"))); return; }
-    host.appendChild(usageTable([s("usageAgentsRoute"), s("usageAgentsInstalls")],
-      keys.map(function (k) { return [k.slice(6), by[k]]; })));
+    // The share is of that week's health reports, one per install, when the Health read has it.
+    var hw = (usage.hw || []).filter(function (x) { return x.week === week; })[0];
+    var reports = hw && hw.rows ? summarize(hw.rows).reports : 0;   // a failed week's rows are null
+    statTable(host, {
+      id: "agents",
+      head: reports ? [s("usageAgentsRoute"), s("usageAgentsShare"), s("usageAgentsInstalls")] : [s("usageAgentsRoute"), s("usageAgentsInstalls")],
+      rows: keys.map(function (k) { return reports ? [k.slice(6), shareCell(by[k], reports), by[k]] : [k.slice(6), by[k]]; }),
+      foot: keys.length ? s(reports ? "usageAgentsOf" : "usageAgentsWeek", { span: weekSpan(week), n: fmtCount(reports) }) : null,
+    });
   }
 
   /* Bars on the Status strip's track: one row per value, its count and share. */
@@ -1147,6 +1289,11 @@
     });
   }
 
+  /* The one table. A row is an array of cells: the first is the row's name; a number is a count
+     (grouped, and grey at 0); a string is shown as it is; `{ share, text }` is a share bar, the
+     fill `share` (0–1) of its track with `text` beside it (the percent when left out);
+     `{ text, sort }` is text that sorts by `sort` (a day by its time). Every other tab calls it
+     with plain rows, as before. */
   function usageTable(head, rows) {
     var t = el("table", "dm-usage__grid");
     var tr = el("tr");
@@ -1158,15 +1305,77 @@
     rows.forEach(function (r) {
       var row = el("tr");
       r.forEach(function (c, i) {
-        var cell = el(i ? "td" : "th", null, typeof c === "number" ? fmtCount(c) : c);
+        var obj = c && typeof c === "object", bar = obj && "share" in c;
+        var cell = el(i ? "td" : "th", null, bar ? null : obj ? c.text : typeof c === "number" ? fmtCount(c) : c);
         if (!i) cell.setAttribute("scope", "row");
         if (typeof c === "number" && !c) cell.className = "is-zero";
+        if (bar) {
+          cell.className = "dm-usage__barcell" + (c.share ? "" : " is-zero");
+          var track = el("span", "dm-usage__track");
+          var fill = el("span", "dm-usage__fill");
+          fill.style.inlineSize = (c.share ? Math.max(0.5, Math.min(1, c.share) * 100) : 0).toFixed(1) + "%";
+          track.appendChild(fill);
+          var wrapBar = el("span", "dm-usage__barwrap");
+          wrapBar.appendChild(track);
+          wrapBar.appendChild(el("span", "dm-usage__count", c.text != null ? c.text : pct(c.share)));
+          cell.appendChild(wrapBar);
+        }
         row.appendChild(cell);
       });
       tb.appendChild(row);
     });
     t.appendChild(tb);
     return t;
+  }
+  function shareCell(n, of) { return { share: of ? n / of : 0 }; }
+
+  /* Growth's, Features' and the Inbox's tables (his ask, 2026-12-07: "standardize the components
+     we're using for tables"): usageTable in one frame. It clears `host`; no rows read "No counts
+     yet"; `o.foot` is the hint line under it (what the shares are of). A click on a heading sorts
+     by that column, the second click the other way; the choice is kept per table (`o.id`) for the
+     page's life, so a repaint keeps it. Text sorts A→Z first; numbers, shares and days high
+     (newest) first. */
+  var tableSort = {};
+  function cellKey(c) {
+    if (c && typeof c === "object") return "share" in c ? c.share || 0 : c.sort;
+    return c;
+  }
+  function statTable(host, o) {
+    host.textContent = "";
+    if (!o.rows.length) { host.appendChild(el("p", "dm-empty", s("usageNone"))); return; }
+    var by = tableSort[o.id], rows = o.rows.slice();
+    if (by) {
+      rows.sort(function (a, b) {
+        var x = cellKey(a[by.col]), y = cellKey(b[by.col]);
+        var d = typeof x === "number" && typeof y === "number" ? y - x : String(x).localeCompare(String(y), "en", { numeric: true });
+        return by.flip ? -d : d;
+      });
+    }
+    var wrap = el("div", "dm-usage__table");
+    var t = usageTable(o.head, rows);
+    t.classList.add("dm-usage__grid--stat");
+    $all("thead th", t).forEach(function (th, i) {
+      var label = th.textContent;
+      th.textContent = "";
+      var b = el("button", "dm-usage__sort", label);
+      b.type = "button";
+      if (by && by.col === i) {
+        var up = (typeof cellKey(rows[0][i]) === "number") === by.flip;   // text A→Z first, numbers high first
+        th.setAttribute("aria-sort", up ? "ascending" : "descending");
+        b.appendChild(el("span", "dm-usage__sortmark", up ? " ▲" : " ▼"));
+      }
+      b.addEventListener("click", function () {
+        var cur = tableSort[o.id];
+        tableSort[o.id] = { col: i, flip: !!(cur && cur.col === i && !cur.flip) };
+        statTable(host, o);
+        var again = $all(".dm-usage__sort", host)[i];
+        if (again) again.focus();
+      });
+      th.appendChild(b);
+    });
+    wrap.appendChild(t);
+    host.appendChild(wrap);
+    if (o.foot) host.appendChild(el("p", "dm-hint", o.foot));
   }
 
   /* ── Every stream as it arrives (his call, 2026-11-03: "add all data we receive", "clean, neat
@@ -1391,14 +1600,14 @@
       var get = function (k) { return c[k] || 0; };
       var people = ["site", "store", "direct"];
       var broken = people.reduce(function (n, src) { return n + Math.max(0, get("start." + src) - get("done." + src)); }, 0);
-      rows.push([fmtDay(day), get("done.site"), get("done.store"), get("done.direct"), broken, get("start.check"), get("start.bot"), get("first")]);
+      rows.push([{ text: fmtDay(day), sort: Date.parse(day) }, get("done.site"), get("done.store"), get("done.direct"), broken, get("start.check"), get("start.bot"), get("first")]);
     }
     $("[data-dm-usage-installslead]").textContent = s("usageInstallsLead", { n: USAGE_INSTALL_DAYS });
-    var host = $("[data-dm-usage-installs]");
-    host.textContent = "";
-    host.appendChild(usageTable(
-      [s("usageInDay"), s("usageInSite"), s("usageInStore"), s("usageInDirect"), s("usageInBroken"), s("usageInCheck"), s("usageInBot"), s("usageInFirst")],
-      rows));
+    statTable($("[data-dm-usage-installs]"), {
+      id: "installs",
+      head: [s("usageInDay"), s("usageInSite"), s("usageInStore"), s("usageInDirect"), s("usageInBroken"), s("usageInCheck"), s("usageInBot"), s("usageInFirst")],
+      rows: rows,
+    });
   }
 
   function loadCross() {
@@ -1436,7 +1645,9 @@
   // responses the page already reads: no worker change (his call, 2026-10-27). The flag
   // thresholds and rules are in flags.js, shared with the MCP (DeetsMusic LIVE-MCP.md §3.5).
   var FLAG = DeetsFlags.FLAG;
-  var TABS = ["growth", "inbox", "health", "releases", "settings", "history", "stats", "donate"];
+  /* In the order an area is checked (his ask, 2026-12-07: "an operations lead"); Health opens
+     first. "stats" is the All data tab, its id kept so #stats links still land on it. */
+  var TABS = ["health", "releases", "growth", "features", "inbox", "settings", "history", "stats", "donate"];
   var SERIES = 4;               // versions a chart names; the rest are Older
   var NS = "http://www.w3.org/2000/svg";
   var tabsWired = false;
@@ -1514,7 +1725,7 @@
   function tabFromHash() {
     var h = location.hash.slice(1);
     if (h === "usage") return "growth";             // the old anchor
-    return TABS.indexOf(h) >= 0 ? h : "growth";
+    return TABS.indexOf(h) >= 0 ? h : "health";
   }
   function selectTab(t, write) {
     $all("[data-tab]").forEach(function (b) {
@@ -1629,7 +1840,7 @@
       data: usage.data, hw: usage.hw, hweek: usage.hweek,
       posts: inbox.posts, threads: inbox.threads, now: new Date(),
     });
-    return { list: f.list.map(function (x) { return { tone: x.tone, text: flagText(x), key: flagKey(x) }; }), cells: f.cells, releases: f.releases };
+    return { list: f.list.map(function (x) { return { kind: x.kind, tone: x.tone, text: flagText(x), key: flagKey(x) }; }), cells: f.cells, releases: f.releases };
   }
   /* What makes a flag the same flag next time. Its numbers move daily, so they stay out: the
      same trouble on the same version is one flag. A post waits anew when the poster writes
@@ -1741,91 +1952,175 @@
     t.appendChild(foot);
     host.appendChild(t);
   }
+  /* The one look (his ask, 2026-12-07): a card per area, in the tabs' order — Health, Growth,
+     Features, Inbox — each with three tiles, so the four cards line up tile for tile. The card's
+     head says whether any of the area's flags fire (readable with Needs a look shut) and opens
+     its tab. A tile with nothing to read yet still draws, as "–", so the rows keep their shape. */
+  var AREAS = [
+    { id: "health", label: "dashTab_health", kinds: ["rollback", "panics", "freezes", "newErr", "health"] },
+    { id: "growth", label: "dashTab_growth", kinds: ["finish", "drop"] },
+    { id: "features", label: "dashTab_features", kinds: ["silent"] },
+    { id: "inbox", label: "inboxTitle", kinds: ["waiting"] },
+  ];
+  function areaCard(host, a) {
+    var card = el("section", "dm-dash__zone");
+    card.setAttribute("aria-label", s(a.label));
+    var head = el("div", "dm-dash__zonehead");
+    head.appendChild(el("h3", "dm-dash__zonename", s(a.label)));
+    var fired = ((usage.flags && usage.flags.list) || []).filter(function (x) { return a.kinds.indexOf(x.kind) >= 0; });
+    var stop = fired.some(function (x) { return x.tone === "stop"; });
+    var st = el("span", "dm-dash__zonestatus");
+    st.setAttribute("data-tone", !fired.length ? "go" : stop ? "stop" : "pause");
+    st.appendChild(el("span", "dm-dash__glyph", !fired.length ? "✓" : stop ? "!!" : "!"));
+    st.appendChild(el("span", null, fired.length ? s("dashAreaFlags", { n: fired.length }) : s("dashAreaClear")));
+    if (fired.length) st.title = fired.map(function (x) { return x.text; }).join("\n");
+    head.appendChild(st);
+    var open = el("button", "dm-dash__zoneopen", s("dashAreaOpen"));
+    open.type = "button";
+    open.setAttribute("aria-label", s("dashAreaOpenAria", { area: s(a.label) }));
+    open.addEventListener("click", function () {
+      selectTab(a.id, true);
+      var tabs = $("[data-dm-tabs]");
+      if (tabs) tabs.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
+    head.appendChild(open);
+    card.appendChild(head);
+    host.appendChild(card);
+    return card;
+  }
+  function blank(host, label, why) { tile(host, label, "–", { sub: why }); }
   function paintTiles() {
     var host = $("[data-dm-tiles]");
     host.textContent = "";
-    var k;
-    if (usage.data) {
-      var days30 = [];
-      for (k = 29; k >= 0; k--) days30.push(sumActive(dayAgo(k)));
-      // Today, the week and the month together: one measure, three spans.
-      var pw = prevWeek(), week = sumActive(usage.week), mon = dayAgo(0).slice(0, 7);
-      tile(host, s("tileActive"), null, {
-        wide: true,
-        figs: [
-          [fmtCount(sumActive(dayAgo(0))), s("tileToday")],
-          [fmtCount(week), s("tileWeek")],
-          [fmtCount(sumActive(mon)), s("tileMonth")],
-        ],
-        sub: s("tileActiveSub"),
-        delta: pw ? s("tileLastWeek", { n: fmtCount(sumActive(pw)) }) : null,
-        spark: days30, sparkCap: s("tileCapDays", { n: 30 }),
+    var cards = {};
+    AREAS.forEach(function (a) { cards[a.id] = areaCard(host, a); });
+    paintHealthArea(cards.health);
+    paintGrowthArea(cards.growth);
+    paintFeaturesArea(cards.features);
+    paintInboxArea(cards.inbox);
+  }
+  // Health: the newest week with reports (the Health tab's week), then the newest version's reach.
+  function paintHealthArea(host) {
+    if (!usage.data) { blank(host, s("tilePanicFreeTitle"), s("hLoading")); blank(host, s("tileApple"), s("hLoading")); blank(host, s("tileNewest"), s("hLoading")); return; }
+    var hs = summarize(reportRows()), span = weekSpan(usage.hweek);
+    if (!usage.hw) {
+      blank(host, s("tilePanicFreeTitle"), s("hLoading"));
+      blank(host, s("tileApple"), s("hLoading"));
+    } else if (hs.reports) {
+      var free = 1 - (hs.installs.panics || 0) / hs.reports;
+      tile(host, s("tilePanicFreeTitle"), pct(free), {
+        sub: s("tileHealthSub", { n: fmtCount(hs.reports), span: span, pct: pct((hs.installs.freezes || 0) / hs.reports) }), meter: free,
       });
-      var first = isEv("install.first"), n7 = eventSum(first, 0, 6), p7 = eventSum(first, 7, 13), d14 = [];
-      for (k = 13; k >= 0; k--) d14.push(eventSum(first, k, k));
-      tile(host, s("tileNewInstalls"), fmtCount(n7), {
-        sub: s("tileNewInstallsSub"),
-        delta: p7 ? arrow(n7 / p7 - 1) + s("tileVsBefore", { pct: pct(Math.abs(n7 / p7 - 1)) }) : null,
-        spark: d14, sparkCap: s("tileCapDays", { n: 14 }),
+      var top = topMetric(hs, isAppleErr);
+      tile(host, s("tileApple"), fmtCount(okCalls(hs)) + "+", {
+        sub: s("tileAppleSub", { span: span }),
+        delta: top ? s("tileAppleErr", { what: appleName(top.metric), n: fmtCount(top.n), of: fmtCount(hs.reports) }) : s("tileAppleNoErr"),
       });
-      var byV = weekByVersion(), newest = Object.keys(byV).sort(cmpVersionDesc)[0];
-      if (newest && week) {
-        tile(host, s("tileNewest"), pct(byV[newest] / week), {
-          sub: s("tileNewestSub", { n: fmtCount(byV[newest]), of: fmtCount(week), v: "v" + newest }), meter: byV[newest] / week,
-        });
-      }
-      // The health tiles read the newest week with reports (the Health tab's week).
-      var hs = summarize(reportRows()), span = weekSpan(usage.hweek);
-      if (!usage.hw) {
-        tile(host, s("tilePanicFreeTitle"), "–", { sub: s("hLoading") });
-        tile(host, s("tileApple"), "–", { sub: s("hLoading") });
-      } else if (hs.reports) {
-        var free = 1 - (hs.installs.panics || 0) / hs.reports;
-        tile(host, s("tilePanicFreeTitle"), pct(free), {
-          sub: s("tileHealthSub", { n: fmtCount(hs.reports), span: span, pct: pct((hs.installs.freezes || 0) / hs.reports) }), meter: free,
-        });
-        var top = topMetric(hs, isAppleErr);
-        tile(host, s("tileApple"), fmtCount(okCalls(hs)) + "+", {
-          sub: s("tileAppleSub", { span: span }),
-          delta: top ? s("tileAppleErr", { what: appleName(top.metric), n: fmtCount(top.n), of: fmtCount(hs.reports) }) : s("tileAppleNoErr"),
-        });
-      } else {
-        tile(host, s("tilePanicFreeTitle"), "–", { sub: s("tileHealthNone") });
-        tile(host, s("tileApple"), "–", { sub: s("tileHealthNone") });
-      }
+    } else {
+      blank(host, s("tilePanicFreeTitle"), s("tileHealthNone"));
+      blank(host, s("tileApple"), s("tileHealthNone"));
     }
-    // Always drawn, so the row keeps its shape while the posts are still being read.
-    var waiting = (inbox.posts || []).filter(isWaiting);
+    var week = sumActive(usage.week), byV = weekByVersion(), newest = Object.keys(byV).sort(cmpVersionDesc)[0];
+    if (newest && week) {
+      tile(host, s("tileNewest"), pct(byV[newest] / week), {
+        sub: s("tileNewestSub", { n: fmtCount(byV[newest]), of: fmtCount(week), v: "v" + newest }), meter: byV[newest] / week,
+      });
+    } else blank(host, s("tileNewest"), s("usageNone"));
+  }
+  // Growth: active installs, new installs, and how many downloads finish.
+  function paintGrowthArea(host) {
+    var k;
+    if (!usage.data) { blank(host, s("tileActive"), s("hLoading")); blank(host, s("tileNewInstalls"), s("hLoading")); blank(host, s("tileFinish"), s("hLoading")); return; }
+    var days30 = [];
+    for (k = 29; k >= 0; k--) days30.push(sumActive(dayAgo(k)));
+    // Today, the week and the month together: one measure, three spans.
+    var pw = prevWeek(), week = sumActive(usage.week), mon = dayAgo(0).slice(0, 7);
+    tile(host, s("tileActive"), null, {
+      figs: [
+        [fmtCount(sumActive(dayAgo(0))), s("tileToday")],
+        [fmtCount(week), s("tileWeek")],
+        [fmtCount(sumActive(mon)), s("tileMonth")],
+      ],
+      sub: s("tileActiveSub"),
+      delta: pw ? s("tileLastWeek", { n: fmtCount(sumActive(pw)) }) : null,
+      spark: days30, sparkCap: s("tileCapDays", { n: 30 }),
+    });
+    var first = isEv("install.first"), n7 = eventSum(first, 0, 6), p7 = eventSum(first, 7, 13), d14 = [];
+    for (k = 13; k >= 0; k--) d14.push(eventSum(first, k, k));
+    tile(host, s("tileNewInstalls"), fmtCount(n7), {
+      sub: s("tileNewInstallsSub"),
+      delta: p7 ? arrow(n7 / p7 - 1) + s("tileVsBefore", { pct: pct(Math.abs(n7 / p7 - 1)) }) : null,
+      spark: d14, sparkCap: s("tileCapDays", { n: 14 }),
+    });
+    // Site, Store and other links together, the funnel's 14 days.
+    var last = USAGE_INSTALL_DAYS - 1, st = 0, dn = 0;
+    SOURCES.forEach(function (src) { st += eventSum(isEv("setup.start", src[0]), 0, last); dn += eventSum(isEv("setup.done", src[0]), 0, last); });
+    if (st) tile(host, s("tileFinish"), pct(Math.min(1, dn / st)), { sub: s("tileFinishSub", { n: fmtCount(dn), of: fmtCount(st), d: USAGE_INSTALL_DAYS }), meter: dn / st });
+    else blank(host, s("tileFinish"), s("usageNone"));
+  }
+  /* Features: minutes listened (the Features tab's first tile), the feature that reached the
+     most installs this week, and how many of the features reached any. */
+  function paintFeaturesArea(host) {
+    if (!usage.data) { blank(host, s("tileListenSum"), s("hLoading")); blank(host, s("tileReachTop"), s("hLoading")); blank(host, s("tileReachUsed"), s("hLoading")); return; }
+    var L = listenWeek();
+    if (L) {
+      tile(host, s("tileListenSum"), fmtCount(L.st.sum), {
+        sub: L.span,
+        delta: L.before && L.before.sum ? arrow(L.st.sum / L.before.sum - 1) + s("tileVsBefore", { pct: pct(Math.abs(L.st.sum / L.before.sum - 1)) }) : null,
+        spark: L.spark(function (d) { return d.sum; }), sparkCap: s("tileCapDays", { n: 30 }),
+      });
+    } else blank(host, s("tileListenSum"), s("usageNone"));
+    var R = reachWeek();
+    if (R.reports) {
+      var top = R.rows[0];
+      tile(host, s("tileReachTop"), top && top.n ? pct(top.n / R.reports) : "–", {
+        sub: top && top.n ? s("tileReachTopSub", { name: s("use." + top.name), n: fmtCount(top.n), of: fmtCount(R.reports) }) : s("usageNone"),
+        meter: top && top.n ? top.n / R.reports : null,
+      });
+      var used = R.rows.filter(function (r) { return r.n; }).length;
+      tile(host, s("tileReachUsed"), fmtCount(used), {
+        sub: s("tileReachUsedSub", { of: fmtCount(R.rows.length) }), meter: R.rows.length ? used / R.rows.length : 0,
+      });
+    } else {
+      blank(host, s("tileReachTop"), s("usageNone"));
+      blank(host, s("tileReachUsed"), s("usageNone"));
+    }
+  }
+  // Inbox: what waits on him, the open bugs, and how many posts came in this week.
+  function paintInboxArea(host) {
+    if (!inbox.posts) { blank(host, s("tileWaitingTitle"), s("inboxLoading")); blank(host, s("tileOpenBugs"), s("inboxLoading")); blank(host, s("tileFiled"), s("inboxLoading")); return; }
+    var waiting = inbox.posts.filter(isWaiting);
     var oldest = waiting.reduce(function (m, p) { return Math.max(m, daysSince(waitSince(p))); }, 0);
-    tile(host, s("tileWaitingTitle"), inbox.posts ? fmtCount(waiting.length) : "–", {
-      sub: !inbox.posts ? s("inboxLoading") : waiting.length ? s("tileOldest", { d: oldest }) : s("tileAllAnswered"),
+    tile(host, s("tileWaitingTitle"), fmtCount(waiting.length), {
+      sub: waiting.length ? s("tileOldest", { d: oldest }) : s("tileAllAnswered"),
+    });
+    var open = inbox.posts.filter(function (p) { return !DONE[p.state]; });
+    tile(host, s("tileOpenBugs"), fmtCount(open.filter(function (p) { return p.kind === "issue"; }).length), {
+      sub: s("tileOpenBugsSub", { n: fmtCount(open.filter(function (p) { return p.kind === "suggestion"; }).length) }),
+    });
+    var now = Date.now() / 1000, wk = 7 * 86400;
+    var n7 = inbox.posts.filter(function (p) { return p.created_at >= now - wk; }).length;
+    var p7 = inbox.posts.filter(function (p) { return p.created_at >= now - 2 * wk && p.created_at < now - wk; }).length;
+    tile(host, s("tileFiled"), fmtCount(n7), {
+      sub: s("tileFiledSub"),
+      delta: p7 ? arrow(n7 / p7 - 1) + s("tileVsBefore", { pct: pct(Math.abs(n7 / p7 - 1)) }) : null,
     });
   }
 
   // ── Growth: the download funnel and the days it came in ────────
   var SOURCES = [["site", "usageInSite"], ["store", "usageInStore"], ["direct", "usageInDirect"]];
+  /* The download funnel per source, the last 14 days: started, finished, and the finish rate
+     as the share bar. */
   function renderFunnel() {
-    var host = $("[data-dm-funnel]");
-    host.textContent = "";
     var last = USAGE_INSTALL_DAYS - 1;
     var rows = SOURCES.map(function (src) {
-      return { label: s(src[1]), start: eventSum(isEv("setup.start", src[0]), 0, last), done: eventSum(isEv("setup.done", src[0]), 0, last) };
+      var start = eventSum(isEv("setup.start", src[0]), 0, last), done = eventSum(isEv("setup.done", src[0]), 0, last);
+      return [s(src[1]), shareCell(Math.min(done, start), start), start, done];
     });
-    var max = Math.max.apply(null, rows.map(function (r) { return r.start; })) || 1;
-    rows.forEach(function (r) {
-      var row = el("div", "dm-usage__bar");
-      row.appendChild(el("span", "dm-usage__label", r.label));
-      var track = el("span", "dm-usage__track");
-      var started = el("span", "dm-dash__started");
-      started.style.inlineSize = (r.start / max * 100).toFixed(1) + "%";
-      var fill = el("span", "dm-usage__fill");
-      fill.style.inlineSize = (r.start ? Math.min(1, r.done / r.start) * 100 : 0).toFixed(1) + "%";
-      started.appendChild(fill);
-      track.appendChild(started);
-      row.appendChild(track);
-      row.appendChild(el("span", "dm-usage__count", r.start
-        ? s("dashFunnelRow", { done: fmtCount(r.done), start: fmtCount(r.start), pct: pct(r.done / r.start) }) : "0"));
-      host.appendChild(row);
+    statTable($("[data-dm-funnel]"), {
+      id: "funnel",
+      head: [s("usageSource"), s("usageFinishRate"), s("usageStarted"), s("usageFinished")],
+      rows: rows.some(function (r) { return r[2]; }) ? rows : [],
     });
   }
   function renderInstallsChart() {
@@ -2275,9 +2570,13 @@
       byV[v] = (byV[v] || 0) + 1;
     });
     var bugsOpen = Object.keys(byV).reduce(function (n, v) { return n + byV[v]; }, 0);
-    renderBars($("[data-dm-inbox-versions]"), Object.keys(byV).sort(cmpVersionDesc).map(function (v) {
-      return [v === "all" ? s("ticketVersionAll") : v, byV[v]];
-    }), bugsOpen);
+    statTable($("[data-dm-inbox-versions]"), {
+      id: "inboxVersions",
+      head: [s("usageVersion"), s("usageShare"), s("tileOpenBugs")],
+      rows: Object.keys(byV).sort(cmpVersionDesc).map(function (v) {
+        return [v === "all" ? s("ticketVersionAll") : v === "–" ? v : "v" + v, shareCell(byV[v], bugsOpen), byV[v]];
+      }),
+    });
   }
 
   // ── Boot ───────────────────────────────────────────────────────

@@ -654,8 +654,10 @@
         }
         if (!am[2] && method === "DELETE") {
           // The worker's archive (support.md, "The archive"): the post and its thread, kept.
-          var thread = db.replies.filter(function (r) { return r.code === ap.code; });
-          db.archived.unshift({ post: JSON.parse(JSON.stringify(ap)), replies: thread, deleted_at: at });
+          /* Not `thread`: a var by that name in handle() hoists over the thread() function for
+             the whole function, and every /t/<code> read threw (found 2026-12-07). */
+          var kept = db.replies.filter(function (r) { return r.code === ap.code; });
+          db.archived.unshift({ post: JSON.parse(JSON.stringify(ap)), replies: kept, deleted_at: at });
           db.posts = db.posts.filter(function (x) { return x.code !== ap.code; });
           dropPollsFor(function (pl) { return pl.code === ap.code; });
           db.replies = db.replies.filter(function (r) { return r.code !== ap.code; });
@@ -970,15 +972,36 @@
       var lud = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - lu));
       SIZES.forEach(function (sz, i) { if ((i + lu) % 2) events.push({ period: day(lud), v: VERS[0][0], metric: "update.library", bucket: String(sz), n: 1 + (i % 2) }); });
     }
-    /* Feature use (§18), made up: the last 10 days, the reports and two names. */
+    /* Feature use (§18), made up: the last 10 days, the reports and three names. */
     var uses = [];
     for (var ud = 1; ud <= 10; ud++) {
       var udd = day(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ud)));
       uses.push({ day: udd, v: VERS[0][0], metric: "use.reports", bucket: "", n: 30 + ud });
       uses.push({ day: udd, v: VERS[0][0], metric: "use.panel.sleep", bucket: "1-9", n: 4 + (ud % 3) });
       uses.push({ day: udd, v: VERS[0][0], metric: "use.panel.sleep", bucket: "sum", n: 9 + ud });
+      uses.push({ day: udd, v: VERS[0][0], metric: "use.panel.sound", bucket: "1-9", n: 2 + (ud % 4) });
+      uses.push({ day: udd, v: VERS[0][0], metric: "use.panel.sound", bucket: "sum", n: 5 + ud });
+      uses.push({ day: udd, v: VERS[0][0], metric: "use.compass.open", bucket: "1-9", n: 1 + (ud % 2) });
+      uses.push({ day: udd, v: VERS[0][0], metric: "use.compass.open", bucket: "sum", n: 2 + (ud % 3) });
     }
-    return { channel: q.get("channel") || "live", week: week, active: active, weeks: weeks, shares: shares, health: health, events: events, listen: listen, libraries: libraries, uses: uses };
+    /* Feature reach and the AI-app routes (§21), made up: this week's and month's `reach.*`
+       (some names at 0, so the 0 rows show), and the last two weeks' `agent.*` ranges. */
+    var reach = [], agents = [], rweek = isoWeek(now), rmonth = day(now).slice(0, 7);
+    var REACH = [["panel.sleep", 31, 74], ["panel.sound", 22, 58], ["compass.open", 17, 49], ["sleep.set", 12, 33],
+                 ["filter.used", 9, 41], ["pin.added", 6, 18], ["review.saved", 3, 11], ["rule.made", 1, 4]];
+    reach.push({ period: rweek, v: VERS[0][0], metric: "reach.reports", n: n(212) });
+    reach.push({ period: rmonth, v: VERS[0][0], metric: "reach.reports", n: n(436) });
+    REACH.forEach(function (r) {
+      if (n(r[1])) reach.push({ period: rweek, v: VERS[0][0], metric: "reach." + r[0], n: n(r[1]) });
+      if (n(r[2])) reach.push({ period: rmonth, v: VERS[0][0], metric: "reach." + r[0], n: n(r[2]) });
+    });
+    [1, 2].forEach(function (k) {
+      var aw = isoWeek(new Date(now.getTime() - k * 7 * 864e5));
+      [["mcp", "1-9", 14], ["mcp", "10-99", 5], ["cli", "1-9", 9], ["cli", "10-99", 2], ["deeplink", "1-9", 3]].forEach(function (r) {
+        if (n(r[2])) agents.push({ week: aw, v: VERS[0][0], metric: "agent." + r[0], bucket: r[1], n: n(r[2] + k) });
+      });
+    });
+    return { channel: q.get("channel") || "live", week: week, active: active, weeks: weeks, shares: shares, health: health, events: events, listen: listen, libraries: libraries, uses: uses, reach: reach, agents: agents };
   }
 
   window.DM_MOCK = {

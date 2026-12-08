@@ -1,7 +1,7 @@
 ---
 status: sop
 sources: []
-updated: 2026-12-02
+updated: 2026-12-07
 ---
 # Deets.Solutions — Handoff / Status
 
@@ -68,6 +68,15 @@ npm run dev
 ## Next up
 
 Newest plan first. Each entry: status, the doc that holds the design, the first step.
+
+**2026-12-07 — DeetsMusic admin page organized (BUILT on branch `admin-organize`, not
+committed or merged, not published).** For an operations lead: a one-look overview of four
+area cards (Health, Growth, Features, Inbox: status, three tiles, Open), then the tabs in depth
+in that order, with a new Features tab and Stats renamed All data. One sortable table with
+share bars for Growth, Features and the Inbox. The Inbox is a list beside a reading pane, with
+search and kept drafts. A `mock.js` bug that hung every mock thread read is fixed. Design:
+[support.md](support.md), "Organized for one look and depth".
+- *Next:* his visual pass on `/deetsmusic/admin/?mock`, then commit, merge and publish.
 
 **2026-12-02 — DeetsHealth demo page (BUILT on branch `deetshealth-demo`, not merged, not
 pushed; his visual pass done).** `/deetshealth/demo/`: the DeetsHealth console's shell build in

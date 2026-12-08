@@ -36,17 +36,17 @@
     <link rel="preload" href="../../styles/palette.css?v=2026-11-24" as="style" />
     <link rel="preload" href="../../styles/themes.css?v=2026-11-24" as="style" />
     <link rel="preload" href="../../styles/skin.css?v=2026-11-24b" as="style" />
-    <link rel="stylesheet" href="../../styles/main.css?v=2026-11-25" />
+    <link rel="stylesheet" href="../../styles/main.css?v=2026-12-07" />
     <script src="../../js/controls.js?v=2026-11-25" defer></script>
     <script src="../../js/account.js?v=2026-11-23" defer></script>
     <script src="../../js/toast.js" defer></script>
-    <script src="../strings.js?v=2026-11-09" defer></script>
-    <script src="../mock.js?v=2026-11-03" defer></script>
+    <script src="../strings.js?v=2026-12-07" defer></script>
+    <script src="../mock.js?v=2026-12-07" defer></script>
     <!-- Generated from DeetsMusic: scripts/build-usage-settings.mjs (support.md, "The dashboard"). -->
     <script src="./usage-settings.js?v=2026-10-27c" defer></script>
     <!-- The "Needs a look" rules, shared with the DeetsMusicAdminMCP worker (DeetsMusic LIVE-MCP.md §3.5). -->
     <script src="./flags.js?v=2026-11-07" defer></script>
-    <script src="./admin.js?v=2026-11-09" defer></script>
+    <script src="./admin.js?v=2026-12-07" defer></script>
   </head>
 
   <body>
@@ -116,7 +116,10 @@
       <!-- The dashboard (support.md, "The dashboard"): an overview always on top, then four
            tabs. Everything is drawn from GET /admin/usage and the Inbox reads; counts only. -->
       <div class="dm-grid dm-usage" data-dm-usage hidden>
-        <!-- Overview: the Channel and Week pills, the flags, the headline tiles. -->
+        <!-- Overview, the one look (his ask, 2026-12-07: "an operations lead … one look as well
+             as in depth analysis on the same page"): the Channel and Week pills, the flags, then
+             one card per area (Health, Growth, Features, Inbox), each with its status, three
+             tiles and a way into its tab. -->
         <section class="dm-box dm-box--wide dm-dash" aria-labelledby="dm-dash-title">
           <div class="dm-box__head">
             <h2 class="dm-box__title" id="dm-dash-title" data-s="dashOverview"></h2>
@@ -124,17 +127,19 @@
           </div>
           <p class="dm-lead" data-dm-usage-state></p>
           <div class="dm-dash__flags" data-dm-flags></div>
-          <div class="dm-dash__tiles" data-dm-tiles></div>
+          <div class="dm-dash__zones" data-dm-tiles></div>
         </section>
 
+        <!-- In depth: the tabs, in the order an area is checked. -->
         <div class="dm-dash__tabs" role="tablist" data-dm-tabs>
-          <button type="button" role="tab" class="dm-dash__tab" id="dm-tab-growth" aria-controls="growth" data-tab="growth" data-s="dashTab_growth"></button>
-          <button type="button" role="tab" class="dm-dash__tab" id="dm-tab-inbox" aria-controls="inbox" data-tab="inbox" data-s="inboxTitle"></button>
           <button type="button" role="tab" class="dm-dash__tab" id="dm-tab-health" aria-controls="health" data-tab="health" data-s="dashTab_health"></button>
           <button type="button" role="tab" class="dm-dash__tab" id="dm-tab-releases" aria-controls="releases" data-tab="releases" data-s="dashTab_releases"></button>
+          <button type="button" role="tab" class="dm-dash__tab" id="dm-tab-growth" aria-controls="growth" data-tab="growth" data-s="dashTab_growth"></button>
+          <button type="button" role="tab" class="dm-dash__tab" id="dm-tab-features" aria-controls="features" data-tab="features" data-s="dashTab_features"></button>
+          <button type="button" role="tab" class="dm-dash__tab" id="dm-tab-inbox" aria-controls="inbox" data-tab="inbox" data-s="inboxTitle"></button>
           <button type="button" role="tab" class="dm-dash__tab" id="dm-tab-settings" aria-controls="settings" data-tab="settings" data-s="dashTab_settings"></button>
           <button type="button" role="tab" class="dm-dash__tab" id="dm-tab-history" aria-controls="history" data-tab="history" data-s="dashTab_history"></button>
-          <button type="button" role="tab" class="dm-dash__tab" id="dm-tab-stats" aria-controls="stats" data-tab="stats" data-s="dashTab_stats"></button>
+          <button type="button" role="tab" class="dm-dash__tab" id="dm-tab-stats" aria-controls="stats" data-tab="stats" data-s="dashTab_all"></button>
           <button type="button" role="tab" class="dm-dash__tab" id="dm-tab-donate" aria-controls="donate" data-tab="donate" data-s="dashTab_donate"></button>
         </div>
 
@@ -151,27 +156,18 @@
           </div>
         </section>
 
-        <!-- Growth: active installs by version, the version mix, the download funnel. -->
+        <!-- Growth: active installs by version, the version mix, the downloads. Every table on
+             this tab and Features is the one table (admin.js statTable). -->
         <section class="dm-box dm-box--wide dm-dash__panel" id="growth" role="tabpanel" aria-labelledby="dm-tab-growth" data-panel="growth" hidden>
           <div class="dm-usage__body">
             <h3 class="dm-usage__sub" data-s="usageDaily"></h3>
             <div class="dm-usage__chart" data-dm-usage-daily></div>
-            <h3 class="dm-usage__sub" data-s="usageUses"></h3>
-            <p class="dm-hint" data-s="usageUsesLead"></p>
-            <div data-dm-usage-uses></div>
-            <!-- Feature reach and the AI-app routes (DeetsMusic USAGE-COUNTS.md §21). -->
-            <h3 class="dm-usage__sub" data-s="usageReach"></h3>
-            <p class="dm-hint" data-s="usageReachLead"></p>
-            <div data-dm-usage-reach></div>
-            <h3 class="dm-usage__sub" data-s="usageAgents"></h3>
-            <p class="dm-hint" data-s="usageAgentsLead"></p>
-            <div data-dm-usage-agents></div>
             <h3 class="dm-usage__sub" data-s="usageVersions"></h3>
-            <div class="dm-usage__bars" data-dm-usage-versions></div>
+            <div data-dm-usage-versions></div>
             <p class="dm-hint" data-dm-usage-lag data-s="usageVersionsLag" hidden></p>
             <h3 class="dm-usage__sub" data-s="usageInstalls"></h3>
             <p class="dm-hint" data-dm-usage-installslead></p>
-            <div class="dm-dash__funnel" data-dm-funnel></div>
+            <div data-dm-funnel></div>
             <div class="dm-usage__chart" data-dm-installs-chart></div>
             <details class="dm-dash__table">
               <summary data-s="dashTable"></summary>
@@ -180,9 +176,48 @@
           </div>
         </section>
 
-        <!-- Inbox (support.md, "The Inbox"): a summary, then every post, newest activity first,
-             with its thread, a reply box and the status. GET /admin/posts, then GET /t/<code>
-             per post; no route of its own, so the worker did not change for it. -->
+        <!-- Features: what installs do with DeetsMusic. Feature use and reach and the AI-app
+             routes (DeetsMusic USAGE-COUNTS.md §18, §21), then minutes listened (§17), library
+             size (§19) and sync speed (§20), each with its rows as received. -->
+        <section class="dm-box dm-box--wide dm-dash__panel" id="features" role="tabpanel" aria-labelledby="dm-tab-features" data-panel="features" hidden>
+          <div class="dm-usage__body">
+            <h3 class="dm-usage__sub" data-s="usageReach"></h3>
+            <p class="dm-hint" data-s="usageReachLead"></p>
+            <div data-dm-usage-reach></div>
+            <h3 class="dm-usage__sub" data-s="usageUses"></h3>
+            <p class="dm-hint" data-s="usageUsesLead"></p>
+            <div data-dm-usage-uses></div>
+            <h3 class="dm-usage__sub" data-s="usageAgents"></h3>
+            <p class="dm-hint" data-s="usageAgentsLead"></p>
+            <div data-dm-usage-agents></div>
+          </div>
+          <div class="dm-usage__body">
+            <h3 class="dm-usage__sub" data-s="usageListen"></h3>
+            <p class="dm-hint" data-s="usageListenLead"></p>
+            <div class="dm-dash__tiles dm-dash__tiles--four" data-dm-usage-listen></div>
+            <div data-dm-raw-listen></div>
+          </div>
+          <div class="dm-usage__body">
+            <h3 class="dm-usage__sub" data-s="usageLibrary"></h3>
+            <p class="dm-hint" data-s="usageLibraryLead"></p>
+            <div class="dm-dash__tiles dm-dash__tiles--four" data-dm-usage-library></div>
+            <div class="dm-usage__bars" data-dm-usage-library-bars></div>
+            <h3 class="dm-usage__sub" data-s="usageLibraryMoved"></h3>
+            <div data-dm-usage-library-versions></div>
+            <div data-dm-raw-library></div>
+            <div data-dm-raw-moved></div>
+          </div>
+          <div class="dm-usage__body">
+            <h3 class="dm-usage__sub" data-s="usageSync"></h3>
+            <p class="dm-hint" data-s="usageSyncLead"></p>
+            <div class="dm-dash__tiles dm-dash__tiles--four" data-dm-usage-sync></div>
+            <div data-dm-raw-sync></div>
+          </div>
+        </section>
+
+        <!-- Inbox (support.md, "The Inbox"): a summary, then a list of posts beside the one in
+             hand (his pick, 2026-12-07): its text, thread, reply box and status. GET /admin/posts,
+             then GET /t/<code> per post; no route of its own, so the worker did not change for it. -->
         <section class="dm-box dm-box--wide dm-inbox dm-dash__panel" id="inbox" role="tabpanel" aria-labelledby="dm-tab-inbox" data-panel="inbox" data-dm-inbox hidden>
           <div class="dm-dash__tiles dm-dash__tiles--three" data-dm-inbox-tiles></div>
           <div class="dm-dash__pair">
@@ -192,15 +227,20 @@
             </div>
             <div>
               <h3 class="dm-usage__sub" data-s="dashBugsByVersion"></h3>
-              <div class="dm-usage__bars" data-dm-inbox-versions></div>
+              <div data-dm-inbox-versions></div>
             </div>
           </div>
           <div class="dm-box__head">
             <h3 class="dm-usage__sub" data-s="dashPosts"></h3>
-            <div class="dm-board__tools" data-dm-inbox-tools></div>
+            <div class="dm-board__tools" data-dm-inbox-tools>
+              <input class="dm-field__input dm-inbox__search" type="search" data-dm-inbox-search />
+            </div>
           </div>
           <p class="dm-lead" data-dm-inbox-state></p>
-          <div class="dm-inbox__list" data-dm-inbox-list></div>
+          <div class="dm-inbox__split">
+            <div class="dm-inbox__rows" role="listbox" data-dm-inbox-list></div>
+            <div class="dm-inbox__pane" data-dm-inbox-pane></div>
+          </div>
         </section>
 
         <!-- Health: the newest week that has health reports (each install reports a finished
@@ -289,33 +329,10 @@
           <div class="dm-inbox__list" data-dm-history-archive></div>
         </section>
 
-        <!-- Stats: minutes listened (DeetsMusic USAGE-COUNTS.md §17), four tiles in one row; library size (§19). -->
+        <!-- All data (the old Stats tab; its id stays "stats" so #stats links keep working):
+             everything else the worker sends (his call, 2026-11-03), in the "as received" shape.
+             Minutes, library and sync moved to Features with their own as-received blocks. -->
         <section class="dm-box dm-box--wide dm-dash__panel" id="stats" role="tabpanel" aria-labelledby="dm-tab-stats" data-panel="stats" hidden>
-          <div class="dm-usage__body">
-            <h3 class="dm-usage__sub" data-s="usageListen"></h3>
-            <p class="dm-hint" data-s="usageListenLead"></p>
-            <div class="dm-dash__tiles dm-dash__tiles--four" data-dm-usage-listen></div>
-            <div data-dm-raw-listen></div>
-          </div>
-          <!-- Library size (DeetsMusic USAGE-COUNTS.md §19): the newest week's tiles and spread, then each version's first starts. -->
-          <div class="dm-usage__body">
-            <h3 class="dm-usage__sub" data-s="usageLibrary"></h3>
-            <p class="dm-hint" data-s="usageLibraryLead"></p>
-            <div class="dm-dash__tiles dm-dash__tiles--four" data-dm-usage-library></div>
-            <div class="dm-usage__bars" data-dm-usage-library-bars></div>
-            <h3 class="dm-usage__sub" data-s="usageLibraryMoved"></h3>
-            <div data-dm-usage-library-versions></div>
-            <div data-dm-raw-library></div>
-            <div data-dm-raw-moved></div>
-          </div>
-          <!-- Library sync speed (DeetsMusic USAGE-COUNTS.md §20): the newest week's four tiles. -->
-          <div class="dm-usage__body">
-            <h3 class="dm-usage__sub" data-s="usageSync"></h3>
-            <p class="dm-hint" data-s="usageSyncLead"></p>
-            <div class="dm-dash__tiles dm-dash__tiles--four" data-dm-usage-sync></div>
-            <div data-dm-raw-sync></div>
-          </div>
-          <!-- Everything else the worker sends (his call, 2026-11-03), in the same "as received" shape. -->
           <div class="dm-usage__body">
             <h3 class="dm-usage__sub" data-s="rawAllTitle"></h3>
             <p class="dm-hint" data-s="rawAllLead"></p>

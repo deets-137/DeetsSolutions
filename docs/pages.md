@@ -1,7 +1,7 @@
 ---
 status: sop
 sources: [scripts/page-inventory.js]
-updated: 2026-12-03
+updated: 2026-12-08
 ---
 # Page inventory
 
@@ -25,7 +25,7 @@ token sheets `fonts.css`, `palette.css`, `themes.css`, `skin.css` (`chrome.css` 
 | [/cities/](../cities/index.html) | DeetsCities | chrome.css, <#main> parsed, table.css, cities.css, inline script | strings.js, colors.js, board-data.js, engine.js, transport.js, table-mock.js, transport-mock.js, table.js, flights.js, stage.js, seating.js, cities.js | cities-api.deets.solutions | site-main #main |
 | [/deetshealth/demo/](../deetshealth/demo/index.html) | Demo | chrome.css, <#main> parsed, main.css, inline script | strings.js, demo.js; no account.js, toast.js, walkers.js | — | site-main #main, 6 stamped strings |
 | [/deetsmusic/](../deetsmusic/index.html) | App | chrome.css, <#main> parsed, main.css, inline script | strings.js, mock.js, deetsmusic.js | music-api.deets.solutions, support.deets.solutions | site-main #main, 92 stamped strings |
-| [/deetsmusic/admin/](../deetsmusic/admin/index.html) | — (not in the nav) | chrome.css, <#main> parsed, main.css, inline script | strings.js, mock.js, usage-settings.js, flags.js, admin.js; no walkers.js | music-api.deets.solutions, support.deets.solutions | site-main #main, 57 stamped strings |
+| [/deetsmusic/admin/](../deetsmusic/admin/index.html) | — (not in the nav) | chrome.css, <#main> parsed, main.css, inline script | strings.js, mock.js, usage-settings.js, flags.js, admin.js; no walkers.js | music-api.deets.solutions, support.deets.solutions | site-main #main, 58 stamped strings |
 | [/deetsmusic/demo/](../deetsmusic/demo/index.html) | Demo | chrome.css, <#main> parsed, main.css, inline script | strings.js, demo.js; no account.js, toast.js, walkers.js | — | site-main #main, 15 stamped strings |
 | [/league/](../league/index.html) | — (not in the nav) | chrome.css, <#main> parsed, main.css, inline script | league.js | api.deets.solutions, https://ddragon.leagueoflegends.com/api/versions.json, https://ddragon.leagueoflegends.com/cdn/, https://raw.communitydragon.org/latest/cdragon/arena/en_us.json | site-main #main |
 | [/mahjong/](../mahjong/index.html) | DeetsMahjong | chrome.css, <#main> parsed, table.css, mahjong.css, inline script | strings.js, colors.js, engine.js, transport.js, table-mock.js, transport-mock.js, table.js, flights.js, stage.js, seating.js, mahjong.js | mahjong-api.deets.solutions | site-main #main |
@@ -55,7 +55,7 @@ after a deploy ([architecture.md](architecture.md), "Token stamps").
 | /cities/ | chrome.css@2026-11-25, table.css@2026-10-28, cities.css@2026-11-16 | shared |
 | /deetshealth/demo/ | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
 | /deetsmusic/ | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
-| /deetsmusic/admin/ | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
+| /deetsmusic/admin/ | chrome.css@2026-11-25, main.css@2026-12-07 | shared |
 | /deetsmusic/demo/ | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
 | /league/ | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
 | /mahjong/ | chrome.css@2026-11-25, table.css@2026-10-28, mahjong.css@2026-11-04c | shared |

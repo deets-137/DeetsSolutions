@@ -3972,6 +3972,27 @@ html:has(.section-nav) { scroll-behavior: smooth; }
 .dm-usage__grid thead th { color: var(--subtext); }
 .dm-usage__grid th[scope="row"], .dm-usage__grid thead th:first-child { text-align: start; color: var(--text); }
 .dm-usage__grid .is-zero { color: var(--subtext); }
+/* The one table's extras (admin.js statTable; his ask, 2026-12-07): a share bar in a cell, the
+   heading as a sort button, a row lit on hover. */
+.dm-usage__barcell { inline-size: 32%; min-inline-size: 9rem; }
+.dm-usage__barwrap { display: flex; align-items: center; gap: var(--space-2); }
+.dm-usage__barwrap .dm-usage__track { flex: 1; }
+.dm-usage__barwrap .dm-usage__count { min-inline-size: 3.2em; }
+.dm-usage__grid--stat thead th { padding: 0; }
+.dm-usage__sort {
+  inline-size: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dm-usage__sort:hover { color: var(--text); }
+.dm-usage__sortmark { color: var(--title); }
+.dm-usage__grid--stat tbody tr:hover th, .dm-usage__grid--stat tbody tr:hover td { background: var(--surface-hover); }
 .dm-usage .tb-pop { max-block-size: 18rem; overflow-y: auto; }
 /* The boards' tools are a two-pill grid; here a row holds one or two pills, flush right. */
 .dm-usage .dm-board__tools { display: flex; flex-wrap: wrap; justify-content: flex-end; align-self: auto; margin-inline-start: auto; }
@@ -4056,6 +4077,54 @@ html:has(.section-nav) { scroll-behavior: smooth; }
 @media (max-width: 40rem) {
   .dm-dash__tiles:not(.dm-dash__tiles--three), .dm-dash__tiles.dm-dash__tiles--three { grid-template-columns: minmax(0, 1fr); }
 }
+/* The one look (his ask, 2026-12-07): a card per area, four across, two under 72rem, one under
+   40rem. Each card is 13 rows of the row's subgrid (its head, then three tiles of four rows), so
+   across a row of cards the heads, numbers, lines and sparklines all share lines. */
+.dm-dash__zones {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  align-self: stretch;
+}
+.dm-dash__zone {
+  display: grid;
+  grid-row: span 13;
+  grid-template-rows: subgrid;
+  row-gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  min-inline-size: 0;
+}
+.dm-dash__zone > .dm-dash__tile { row-gap: var(--space-1); }
+.dm-dash__zonehead { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+.dm-dash__zonename { margin: 0; font-size: 0.95rem; font-weight: var(--fw-title); color: var(--text); }
+.dm-dash__zonestatus {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border-inline-start: 3px solid var(--border);
+  color: var(--subtext);
+  font-size: 0.78rem;
+}
+.dm-dash__zonestatus[data-tone="go"] { border-inline-start-color: var(--go); }
+.dm-dash__zonestatus[data-tone="pause"] { border-inline-start-color: var(--pause); color: var(--text); }
+.dm-dash__zonestatus[data-tone="stop"] { border-inline-start-color: var(--stop); color: var(--text); }
+.dm-dash__zoneopen {
+  margin-inline-start: auto;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--subtext);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.dm-dash__zoneopen:hover { color: var(--title); background: var(--surface-hover); }
+@media (max-width: 72rem) { .dm-dash__zones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 40rem) { .dm-dash__zones { grid-template-columns: minmax(0, 1fr); } }
 .dm-dash__label { color: var(--text); font-size: 0.8rem; font-weight: var(--fw-title); line-height: 1.3; }
 .dm-dash__figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
 .dm-dash__fig { display: flex; flex-direction: column; }
@@ -4137,10 +4206,9 @@ html:has(.section-nav) { scroll-behavior: smooth; }
 .dm-dash__swatch.is-dot { border-radius: 50%; background: var(--card); border: 2px solid var(--text); }
 .dm-dash__swatch.is-none { visibility: hidden; }
 
-/* The funnel: the started bar is the faint track, the finished share fills it. */
 /* Bar lists share one grid, so every track in a list starts and ends on the same line however
-   long a label or a count is. */
-.dm-usage .dm-usage__bars, .dm-dash__funnel {
+   long a label or a count is. (The funnel is a table now: admin.js statTable.) */
+.dm-usage .dm-usage__bars {
   display: grid;
   grid-template-columns: fit-content(12rem) minmax(0, 1fr) max-content;
   align-items: center;
@@ -4148,15 +4216,8 @@ html:has(.section-nav) { scroll-behavior: smooth; }
   align-self: stretch;
   font-size: 0.85rem;
 }
-.dm-usage .dm-usage__bars > .dm-usage__bar, .dm-dash__funnel > .dm-usage__bar { display: contents; }
+.dm-usage .dm-usage__bars > .dm-usage__bar { display: contents; }
 .dm-usage .dm-usage__bars > .dm-empty { grid-column: 1 / -1; }
-.dm-dash__started {
-  display: block;
-  block-size: 100%;
-  background: color-mix(in oklab, var(--title) 25%, var(--surface));
-  border-radius: inherit;
-  overflow: hidden;
-}
 .dm-dash__table { align-self: stretch; color: var(--subtext); font-size: 0.82rem; }
 .dm-dash__table summary { cursor: pointer; }
 .dm-dash__table > .dm-usage__table { margin-block-start: var(--space-2); }
@@ -4361,6 +4422,55 @@ html:has(.section-nav) { scroll-behavior: smooth; }
 .dm-inbox__reply { display: flex; flex-direction: column; gap: var(--space-2); margin-block-start: var(--space-2); }
 .dm-inbox__reply .dm-form__actions { align-items: center; }
 .dm-inbox__status { margin-inline-start: 0; justify-content: flex-start; }
+/* The list beside the reading pane (his pick, 2026-12-07). The list stays in view while the
+   pane scrolls; under 72rem they stack, the list first and shorter. */
+.dm-inbox__search { inline-size: 14rem; max-inline-size: 100%; }
+.dm-inbox__split {
+  display: grid;
+  grid-template-columns: minmax(16rem, 24rem) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  align-self: stretch;
+}
+.dm-inbox__rows {
+  position: sticky;
+  inset-block-start: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-block-size: 75vh;
+  overflow-y: auto;
+}
+.dm-inbox__row {
+  display: grid;
+  grid-template-columns: var(--space-2) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.dm-inbox__row:hover { background: var(--surface-hover); }
+.dm-inbox__row.is-on { background: var(--surface); border-color: var(--border); }
+.dm-inbox__dot { align-self: center; inline-size: var(--space-2); block-size: var(--space-2); border-radius: 50%; }
+.dm-inbox__dot.is-waiting { background: var(--pause); }
+.dm-inbox__rowmid { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.dm-inbox__rowtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; }
+.dm-inbox__row.is-on .dm-inbox__rowtitle { color: var(--title); }
+.dm-inbox__row.is-hidden-post .dm-inbox__rowtitle { color: var(--subtext); }
+.dm-inbox__rowfacts, .dm-inbox__rowwhen { color: var(--subtext); font-size: 0.75rem; }
+.dm-inbox__rowfacts { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dm-inbox__rowwhen { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dm-inbox__pane { min-inline-size: 0; }
+@media (max-width: 72rem) {
+  .dm-inbox__split { grid-template-columns: minmax(0, 1fr); }
+  .dm-inbox__rows { position: static; max-block-size: 22rem; }
+}
 .dm-chip[data-tone="waiting"] { color: var(--title); border-color: var(--pause); }
 .dm-inbox__log { color: var(--subtext); font-size: 0.75rem; }
 .dm-inbox__log summary { cursor: pointer; }
