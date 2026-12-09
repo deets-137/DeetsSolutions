@@ -1,8 +1,32 @@
 {
- "generated_at": "2026-12-08T02:00:20Z",
+ "generated_at": "2026-12-09T02:00:30Z",
  "source": "letterboxd",
- "count": 329,
+ "count": 330,
  "movies": [
+  {
+   "name": "The Hunger Games: Sunrise on the Reaping",
+   "year": 2026,
+   "decade": "2020s",
+   "uri": "https://letterboxd.com/d33ts/film/the-hunger-games-sunrise-on-the-reaping/",
+   "logged_date": "2026-12-09",
+   "watched_date": "2026-12-08",
+   "watch_count": 1,
+   "rewatch": false,
+   "rating": 3.0,
+   "liked": true,
+   "review": "Very fun watch lol, Haymitch aura farming was lowkey reminiscent of bollywood. The accent was a little goofy, but why not. Plot was decent, little heavy handed with foreshadowing though.\n\nAlso, the set design was insane, very colorful and detailed.\n\nAlso also, poor Haymitch lmao, literally and figuratively getting beaten up from every direction by everyone.",
+   "review_date": "2026-12-09",
+   "watches": [
+    {
+     "date": "2026-12-08",
+     "rating": 3.0,
+     "rewatch": false,
+     "review": "Very fun watch lol, Haymitch aura farming was lowkey reminiscent of bollywood. The accent was a little goofy, but why not. Plot was decent, little heavy handed with foreshadowing though.\n\nAlso, the set design was insane, very colorful and detailed.\n\nAlso also, poor Haymitch lmao, literally and figuratively getting beaten up from every direction by everyone."
+    }
+   ],
+   "status": "watched",
+   "poster_url": "https://image.tmdb.org/t/p/w342/5ffVOGY3x3Sn3jovzvycJeizpks.jpg"
+  },
   {
    "name": "Home Alone",
    "year": 1990,
