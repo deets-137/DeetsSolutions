@@ -77,6 +77,9 @@
 /ball/*
   Cache-Control: public, max-age=0, must-revalidate
 
+/deetshealth/*
+  Cache-Control: public, max-age=0, must-revalidate
+
 /movies/*
   Cache-Control: public, max-age=0, must-revalidate
 
