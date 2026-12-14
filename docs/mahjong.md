@@ -1,7 +1,7 @@
 ---
 status: live
 sources: [mahjong/engine.js, mahjong/mahjong.js, mahjong/mahjong.css, mahjong/transport-mock.js, scripts/build-mahjong-tiles.py, styles/skin.css, games/stage.js, games/seating.js]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # DeetsMahjong — the Hong Kong mahjong tab
 
