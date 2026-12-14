@@ -213,7 +213,7 @@ hand-drawn sprite: keep the path, never redraw it. It outlived DeetsRadio
 Sibling Cloudflare Worker repos, each deployed with `npx wrangler deploy`.
 (DeetsLeague and DeetsRadio were taken down on 2026-12-14 with their pages:
 workers, D1s and League's KV deleted; the D1 exports are in
-`~/Documents/GitHub/DeetsWorkerExports/`.)
+`~/Documents/GitHub/DeetsWorkerExports/`; both repos are public archives.)
 
 | Worker | Host | Notes |
 | --- | --- | --- |

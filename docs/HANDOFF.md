@@ -92,14 +92,12 @@ inside the wide layout are unchecked.
 - [ ] `cities/strings.js` `gameClockLabel`: the one `[ph]` left in Cities.
 - [ ] Unused strings to keep or delete: mahjong's `nextHandAuto`, `seatingYou`, `seatingWaiting`.
 - [ ] The home card still titled "Cool Stuff I Did" (his call, for now).
-- [ ] Portfolio's DeetsRadio and DeetsLeague cards still say "operates the radio page on
-      this site" / "behind the League tab", and "live". Since 2026-12-14 the pages and both
-      workers are gone (links removed; the text is his): reword as past work, or drop them.
+- [ ] Portfolio's DeetsRadio and DeetsLeague cards: moved to Tools & systems with GitHub
+      links (the repos are public archives since 2026-12-14), but the status still says
+      "live" and the text still describes running workers. His wording; drafts were in chat.
 
 **Decisions**
 - [ ] Rooms: his two forks, [rooms-web.md](rooms-web.md) §4.
-- [ ] Archive the DeetsLeague and DeetsRadio repos on GitHub (their workers were taken down
-      2026-12-14)?
 - [ ] DeetsBets: the Cities payout table ([bets.md](bets.md)).
 - [ ] The DeetsMusic admin's flag thresholds, still drafts (`deetsmusic/admin/flags.js`).
 - [ ] A thread's size on its board card: worth the space? ([support.md](support.md))

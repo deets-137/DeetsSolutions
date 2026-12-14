@@ -48,10 +48,15 @@ OVERRIDES = {
     "DeetsMahjong":  ["DeetsMahjong", SITE + ":mahjong/"],
     "DeetsPoker":    ["DeetsPoker", SITE + ":poker/"],
     "DeetsShips":    ["DeetsShips"],
-    # Their pages retired 2026-12-14; the date follows the worker repo now.
-    "DeetsRadio":    ["DeetsRadio"],
-    "DeetsLeague":   ["DeetsLeague"],
     "DeetsAccounts": ["DeetsAccounts", SITE + ":profile/"],
+}
+
+# Project name -> the ONLY sources, replacing the card's own GitHub links.
+# For archived projects: the date is the worker code's last change, so the
+# archive's README commit (2026-12-14) doesn't put them first on Home's strip.
+ONLY = {
+    "DeetsRadio":    ["DeetsRadio:src/"],
+    "DeetsLeague":   ["DeetsLeague:src/"],
 }
 
 
@@ -103,7 +108,7 @@ def main():
     result = {}
     missing = []
     for name, linked in projects_from_page():
-        sources = list(dict.fromkeys(linked + OVERRIDES.get(name, [])))
+        sources = ONLY.get(name) or list(dict.fromkeys(linked + OVERRIDES.get(name, [])))
         best = None
         for src in sources:
             if ":" in src:

@@ -14,7 +14,7 @@ updated: 2026-12-14
 > answers. The D1 was exported first (4 players, 1,653 matches, 21,704 participations; the
 > row counts matched the live database):
 > `~/Documents/GitHub/DeetsWorkerExports/deets-league-2026-12-14.sql`. The code is in the
-> DeetsLeague repo. The rest of this doc is the page and worker as they were.
+> DeetsLeague repo, a public archive since that day (with its `tracker/` scaffold inside). The rest of this doc is the page and worker as they were.
 >
 > **Before retiring: retiring, not maintained (his call).** The page still ships but has no nav link: it is
 > reached from Portfolio's League card (and the sitemap).

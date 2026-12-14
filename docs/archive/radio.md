@@ -13,7 +13,8 @@ updated: 2026-12-14
 > page. **The worker was taken down the same day:** `deets-radio` (with its two Durable
 > Object classes) and its `deets-radio-matches` D1 deleted, so `radio-api.deets.solutions`
 > no longer answers. The D1 (6 matches) was exported first:
-> `~/Documents/GitHub/DeetsWorkerExports/deets-radio-matches-2026-12-14.sql`. His hand-drawn blank cover,
+> `~/Documents/GitHub/DeetsWorkerExports/deets-radio-matches-2026-12-14.sql`. The worker's
+> code is in the DeetsRadio repo, a public archive since that day. His hand-drawn blank cover,
 > `assets/sprites/radio/cover-blank.svg`, stays in the repo. The rest of this doc is the
 > page as it was.
 >

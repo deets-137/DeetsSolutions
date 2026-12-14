@@ -165,7 +165,7 @@ current strings are all his; take out only the ones whose feature goes (§5).
 7. **The old worker offline** (WebRooms.md §6.1): **done 2026-12-14**: the D1 exported
    (`~/Documents/GitHub/DeetsWorkerExports/deets-radio-matches-2026-12-14.sql`), the
    `deets-radio` worker with its custom domain and Durable Objects deleted, the D1 deleted,
-   CLAUDE.md and HANDOFF updated. Still his: archive the DeetsRadio repo and revoke the
+   CLAUDE.md and HANDOFF updated. Still his: revoke the
    YouTube key (HANDOFF).
 
 ---

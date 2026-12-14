@@ -179,7 +179,11 @@ GitHub links, plus the script's `OVERRIDES` table for projects with no
 public link or whose code lives in a folder of this site repo
 (`DeetsSolutions:poker/` dates the newest commit touching `poker/`). The
 newest date across a project's sources wins. **Add a project with no
-GitHub link → add it to `OVERRIDES`**, or the strip files it last.
+GitHub link → add it to `OVERRIDES`**, or the strip files it last. The
+`ONLY` table *replaces* a card's sources instead: archived projects
+(DeetsRadio, DeetsLeague since 2026-12-14) date from their code's last
+change (`DeetsRadio:src/`), so an archive README commit can't put them
+first on Home.
 
 `scripts/nightly-sotd.ps1` runs it after the journal pulls and commits
 `projects.json` only on a real change (same content-hash gate as the
