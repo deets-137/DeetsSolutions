@@ -427,9 +427,9 @@
               "@type": "SoftwareSourceCode",
               "name": "DeetsRadio",
               "abstract": "Shared listening rooms, one Durable Object each.",
-              "description": "This worker operates the radio page on this site. Each room is a Durable Object with WebSockets that can hibernate. The room holds a shared queue and keeps the playback of all listeners in sync. An alarm keeps an empty room in operation, and a D1 database matches the songs between music services. The room controls the time only, and it does not send audio. The worker has no dependencies and stays in the free service level.",
+              "description": "This worker ran shared listening rooms on this site in 2026. Each room was a Durable Object that kept every listener's playback in sync. It sent the time, not the audio.",
               "keywords": "Cloudflare Workers, Durable Objects, WebSockets",
-              "creativeWorkStatus": "live",
+              "creativeWorkStatus": "archived",
               "codeRepository": "https://github.com/deets-137/DeetsRadio",
               "url": "https://github.com/deets-137/DeetsRadio",
               "author": {
@@ -443,10 +443,10 @@
             "item": {
               "@type": "SoftwareSourceCode",
               "name": "DeetsLeague",
-              "abstract": "The live stats engine behind the League tab.",
-              "description": "This worker supplies the data for the League page. It sends the requests to the Riot API, so the key stays out of the browser. It puts the match data into a D1 database in one format. A scheduled task collects approximately 1,000 earlier games for each player. The task controls its own rate, so it stays below the limit of the API. The worker has no dependencies.",
+              "abstract": "The stats engine behind the old League tab.",
+              "description": "This worker called the Riot API so the key stayed out of the browser. It stored matches in D1 and backfilled about 1,000 games per player within the API's rate limit.",
               "keywords": "Cloudflare Workers, D1, Riot API",
-              "creativeWorkStatus": "live",
+              "creativeWorkStatus": "archived",
               "codeRepository": "https://github.com/deets-137/DeetsLeague",
               "url": "https://github.com/deets-137/DeetsLeague",
               "author": {
@@ -1271,21 +1271,17 @@
         </article>
 
         <!-- Retired 2026-12-14 with their pages and workers; the repos are public
-             archives. Status and text await his wording (HANDOFF › Words). -->
+             archives. Wording: his approval of the drafts in chat, 2026-12-14. -->
         <article class="project">
           <div class="project__top">
             <h3 class="project__name">DeetsRadio</h3>
-            <span class="project__status">live</span>
+            <span class="project__status">archived</span>
           </div>
           <p class="project__pitch">Shared listening rooms, one Durable Object each.</p>
           <p class="project__desc">
-            This worker operates the radio page on this site. Each room is a
-            Durable Object with WebSockets that can hibernate. The room
-            holds a shared queue and keeps the playback of all listeners in
-            sync. An alarm keeps an empty room in operation, and a D1
-            database matches the songs between music services. The room
-            controls the time only, and it does not send audio. The worker
-            has no dependencies and stays in the free service level.
+            This worker ran shared listening rooms on this site in 2026. Each
+            room was a Durable Object that kept every listener's playback in
+            sync. It sent the time, not the audio.
           </p>
           <div class="project__tags">
             <span class="project__chip">Cloudflare Workers</span>
@@ -1300,16 +1296,13 @@
         <article class="project">
           <div class="project__top">
             <h3 class="project__name">DeetsLeague</h3>
-            <span class="project__status">live</span>
+            <span class="project__status">archived</span>
           </div>
-          <p class="project__pitch">The live stats engine behind the League tab.</p>
+          <p class="project__pitch">The stats engine behind the old League tab.</p>
           <p class="project__desc">
-            This worker supplies the data for the League page. It sends the
-            requests to the Riot API, so the key stays out of the browser.
-            It puts the match data into a D1 database in one format. A
-            scheduled task collects approximately 1,000 earlier games for
-            each player. The task controls its own rate, so it stays below
-            the limit of the API. The worker has no dependencies.
+            This worker called the Riot API so the key stayed out of the
+            browser. It stored matches in D1 and backfilled about 1,000 games
+            per player within the API's rate limit.
           </p>
           <div class="project__tags">
             <span class="project__chip">Cloudflare Workers</span>
