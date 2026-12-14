@@ -276,9 +276,10 @@ stretched to match with a gap under each strip. Now the content grows instead:
   cards stretch, and the description takes the extra room (no line count;
   height 0 + grow, so a long one never makes the card taller; its last line
   fades if it still runs out of room). Under 60rem the 3-line clamp stands.
-- The SOTD album art grows to a third of the hero past 12rem. The DeetsMusic
+- The SOTD album art stays at most 12rem (his call, 2026-12-14). The DeetsMusic
   icon is 72px, the size of the DeetsMusic page's install icon (one rule, the
-  same exact-size files). `home.js`'s `sizes` hints follow the larger art.
+  same exact-size files). `home.js`'s `sizes` hint for posters follows the
+  larger cards.
 
 **Nothing moves on arrival (2026-11-24).** The two columns stretch to one
 height, so a late change in either one moves the other. Both hold their final

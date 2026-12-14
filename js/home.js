@@ -118,10 +118,9 @@
         img.addEventListener("load", function () { cover.classList.add("has-art"); });
         img.addEventListener("error", function () { img.remove(); });
         // The page's largest picture: fetched first, at the size it is drawn
-        // (12rem, growing to a third of the hero on a wide screen, about
-        // 16rem at most; or the column's width once the hero stacks).
+        // (12rem, or the column's width once the hero stacks).
         img.fetchPriority = "high";
-        img.sizes = "(max-width: 30rem) 100vw, 16rem";
+        img.sizes = "(max-width: 30rem) 100vw, 12rem";
         img.srcset = DeetsCovers.srcset(song.artwork_url);
         img.src = song.artwork_url;
         cover.appendChild(img);

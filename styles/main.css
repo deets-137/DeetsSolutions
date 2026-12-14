@@ -1040,11 +1040,10 @@
 }
 
 /* Hero — art beside details; art stacks on top when narrow. The art
-   grows to a third of the hero once that is past 12rem (2026-12-14), so
-   a wide hub has a bigger cover, not a wider gap beside the details. */
+   stays at most 12rem on a wide screen (his call, 2026-12-14). */
 .sotd-hub__hero {
   display: grid;
-  grid-template-columns: minmax(7rem, max(12rem, 34%)) minmax(0, 1fr);
+  grid-template-columns: minmax(7rem, 12rem) minmax(0, 1fr);
   gap: var(--space-4);
   align-items: start;
 }
