@@ -2322,7 +2322,7 @@
     });
   }
 
-  // ── Screenshots in the visitor's look (deetsmusic-page-pass.md §2a) ──
+  // ── Screenshots in the visitor's look (docs/archive/deetsmusic-page-pass.md §2a) ──
   // One WebP per shot per theme × skin; the ids are the app's too. The
   // pictures follow <html>'s data-theme / data-skin, which the Vibe menu and
   // the look schedule both write, so a change there swaps them live.

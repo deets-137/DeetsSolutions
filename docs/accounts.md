@@ -1,7 +1,7 @@
 ---
 status: live
 sources: [js/account.js, auth/done.html, profile/profile.js, games/table-do.js]
-updated: 2026-10-23
+updated: 2026-12-13
 ---
 # Deets accounts — sign in with Google
 
@@ -9,10 +9,15 @@ A profile that follows you across the site: a display name and a seat
 colour that the game tables pick up automatically, instead of retyping
 them at every gate.
 
-Phase 1 was **auth only**; the profile page (`/profile/`, "The profile
-page" below) is the first thing built on top of it. Still true either
-way: **no game worker changes** — `games/table-do.js` and both vendored
-copies are untouched, so signing in cannot break a live table.
+Sign-in, the profile page (`/profile/`, "The profile page" below) and
+game stats ([stats.md](stats.md)) are built on it. The game workers do
+know about accounts: `games/table-do.js` (and every vendored copy) reads
+the `ds_sess` cookie on the WebSocket upgrade, tags the seat with the
+account `uid`, and `reclaimSeat(token, uid)` hands a dark seat back to
+the same account from another device ("Seats carry the account uid"
+below). It is additive: a guest, or a table with no `SESSION_SECRET`,
+plays exactly as before. Dated history lives in
+[archive/accounts-history.md](archive/accounts-history.md).
 
 ---
 
@@ -128,7 +133,7 @@ survives sign-in**. The alternative — a full-page redirect out of a
 table and back — would force a reconnect on the way home.
 
 ```
-[games dropdown] --click--> window.open('id.deets.solutions/login?return=…')
+[Sign in button] --click--> window.open('id.deets.solutions/login?return=…')
                                         |
                               Google consent screen
                                         |
@@ -175,13 +180,23 @@ between pages doesn't flash a signed-out state on every load.
 
 ### The button
 
-Injected at runtime into the header's **second row**, left of Vibe
-(2026-09-14; it lived in the Games dropdown before). On desktop the header
-is a grid whose row 2 has zero height, so Sign in + Vibe hang into the gap
-above the page content without moving it. The button sits at the left
-edge of a fixed-width slot (`.header-account`), so a signed-in name never
-shifts it or Vibe; a long name ellipsizes. Below 56rem the slot is hidden
-and the mobile menu's copy is the control. It is *not* hardcoded into
+Injected at runtime into a fixed-width slot (`.header-account`) placed
+just before Vibe, in Vibe's own parent, the `.site-dock`. Where it shows
+depends on the width:
+
+- **82rem and up (the wide layout):** the dock is its own panel at the
+  bottom left, the nav's width and glass, so Sign in and Vibe sit there
+  together.
+- **56–82rem:** `.site-dock` is `display: contents`, so the slot is a
+  plain header item in the header's **second row**, left of Vibe. That
+  row has zero height, so Sign in + Vibe hang into the gap above the
+  page content without moving it.
+- **Below 56rem (the phone header):** the slot is hidden. The control is
+  the last item of the page menu (`.nav-menu`), which the compact bar's
+  page pill opens.
+
+The slot is fixed-width, so a signed-in name never shifts the button or
+Vibe; a long name ellipsizes. It is *not* hardcoded into
 markup, because the header is duplicated in every page's HTML and a static
 button would need adding to all of them and keeping in sync forever.
 `controls.js` already establishes runtime nav injection.
@@ -197,9 +212,11 @@ page has a **live table socket** (`DeetsTable.joined()` — lobby or game
 in progress), same-tab navigation would tear it down, so the profile
 opens in a new tab instead. Same instinct as sign-in's new tab.
 
-**The mobile menu needs its own append.** `buildNavMenu()` clones
-`a[data-nav-core]` — a `<button>` won't come along, so without this the
-control silently vanishes below the 56rem breakpoint.
+**The page menu needs its own append.** `buildNavMenu()` (in
+`controls.js`) builds the phone menu by walking the nav groups and
+copying their links (`a`, minus `data-nav-desktop` ones) — a `<button>`
+won't come along, so `account.js` appends its own item, or the control
+would silently vanish below the 56rem breakpoint.
 
 ### Gate prefill
 
@@ -233,8 +250,8 @@ the site chrome, never a step in joining.
 `/profile/` — the account's home, and where sign-in lands. League's
 page anatomy: the `.sotd__bar` carries your display name where League's
 carries the Riot ID, a toolbar holds Sign out, and a **bento grid** of
-boxes sits underneath. Not in any nav menu — your name in the Games
-dropdown is the way in. `profile/profile.js` paints everything from
+boxes sits underneath. Not in any nav menu — the account button (your
+name, once signed in) is the way in. `profile/profile.js` paints everything from
 `DeetsAccount` state; signed out, the grid is a single sign-in
 invitation, and nothing 404s.
 
@@ -299,28 +316,17 @@ Two non-issues worth recording so they aren't rediscovered:
 
 ---
 
-## Beyond phase 1
+## Seats carry the account uid
 
-**Built (2026-07-27): seats carry the account uid.** Not via an `auth`
-field on `join` as first sketched — the `ds_sess` cookie is scoped to
-`.deets.solutions`, so it already rides the WebSocket upgrade to every
-game worker; the DO verifies its HMAC against the shared
-`SESSION_SECRET` and tags the seat. Cross-device seat reclaim falls out
-of that ([games.md](games.md), "Identity and rejoin" — dark seats only,
-kick severs, uid never broadcast).
+The `ds_sess` cookie is scoped to `.deets.solutions`, so it rides the
+WebSocket upgrade to every game worker. The DO (`sessionUid` in
+`games/table-do.js`) verifies its HMAC against the shared
+`SESSION_SECRET` and tags the seat with the `uid`. `reclaimSeat(token,
+uid)` gives cross-device seat reclaim ([games.md](games.md), "Identity
+and rejoin" — dark seats only, kick severs, uid never broadcast).
 
-**Results and stats — SHIPPED 2026-07-29, live.** Finished
-tables POST themselves over a service binding under an idempotency key of
-`game:tableId:rematchIndex`, and D1 grew six tables for the outcome, the
-occupancy and the event stream. The verified per-seat uid the reclaim work
-added is exactly the hook they hang on.
-
-Two things the design pass changed from the sketch above. A table where a
-seat changed hands is **not** flagged unrated — `unrated` is a verdict, and
-a verdict baked into a row is one you can't revise; the spans ledger records
-the occupancy as fact and lets any read-time policy decide. And the uid
-turned out to be **deleted from a seat on every departure path**, so
-attribution had to be recorded as it happened rather than read at game over.
-
-**See [stats.md](stats.md)** for the standings model, the schema, and what
-each engine counts. Still open there: the outbox sweep and Elo.
+**Results and stats** hang on that per-seat uid: finished tables POST
+themselves to `/ingest`. **See [stats.md](stats.md)** for the standings
+model, the schema, and what each engine counts. How this was built, and
+what the design pass changed, is in
+[archive/accounts-history.md](archive/accounts-history.md).

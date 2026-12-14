@@ -1,21 +1,22 @@
 ---
 status: foundation
 sources: [games/table.js, games/table-do.js, games/table-mock.js, games/transport.js, games/colors.js, games/stage.js, games/seating.js, styles/table.css]
-updated: 2026-11-24
+updated: 2026-12-13
 ---
 # Deets games — the shared foundation
 
 Every game tab on this site is the same table wearing a different game.
 DeetsCities is a hex-settlement board; DeetsMahjong is four seats around a
-felt. Underneath they are identical: a table code in the bar, a peek gate,
+felt; DeetsPoker is a no-limit hold'em cash table (an unlisted page, off the
+Games menu). Underneath they are identical: a table code in the bar, a peek gate,
 a lobby with seats and bots and seat colors, a socket that reconnects and
 resyncs, a thirty-second grace window when someone drops, a bot that takes
-the seat over, a toolbar, a log.
+the seat over (poker's seats go away instead), a toolbar, a log.
 
 This document is that shared half — the contract a new game implements. Read
 it before adding a game; the per-game docs
-([cities.md](cities.md), [mahjong.md](mahjong.md)) cover only what makes each
-game itself.
+([cities.md](cities.md), [mahjong.md](mahjong.md), [poker.md](poker.md))
+cover only what makes each game itself.
 
 > **History.** Cities and mahjong were each written as a full copy of this
 > machinery — about 800 lines in the client, 600 in the worker, 350 in CSS,
@@ -303,7 +304,7 @@ nothing else about their model, wire, or UX changes. A game with **real
 teams** (DeetsShips) declares a count — `get TEAMS() { return 2; }` on the
 DO subclass, `teams: 2` in the mock spec and the shell config — and that
 one flag gates everything below. Built for ships
-(`ships.md`, on the unmerged `DeetsShips` branch); any future team game inherits it.
+(`ships.md`, never merged; its branch was deleted 2026-12-13, last commit `922f106`); any future team game inherits it.
 
 - **Sides are structural in the lobby**: the first `capacity/TEAMS` seat
   indices are team 0, the next team 1. The shell renders one seat column
@@ -375,7 +376,7 @@ BOT_TIER_LIST                  → ["easy", ...]   // the difficulty vocabulary
 vocabulary; the foundation only validates against it and the shell only
 renders it (`cfg.botTiers`, labels `S.botTier_<name>`). A game that
 declares no tiers gets no picker and changes nothing else — which is
-what ships does today. **An unknown or missing tier falls back to the
+what ships did on its never-merged branch. **An unknown or missing tier falls back to the
 middle of the list**, so a seat converted mid-game (grace expiry, a
 kick, a lobby seat that went dark) plays the default rather than
 inheriting whatever the host last typed. The tier rides every seat view:
@@ -828,7 +829,7 @@ matches what you're changing, and check the blast radius before you start.
 | What a game records about a finished game | that worker's `src/index.js` (`seatCounters` et al.) | That game only | Redeploy · `node scripts/check.mjs` · maybe an `ALTER TABLE` in `../DeetsAccounts` |
 | Site header, nav, settings menu, toasts, `.page-bar`, `.sotd__bar`, the `tb-` kit | `styles/chrome.css` | **Every page on the site** | — |
 | A non-game tab's own styles | `styles/main.css` | That tab only | — |
-| Tokens (a colour role, a shape/motion value) | `themes.css` / `skin.css` | **Everything, all 30 combos** | — |
+| Tokens (a colour role, a shape/motion value) | `themes.css` / `skin.css` | **Everything, all 18 combos** | — |
 
 Three rules that follow from the table:
 
@@ -952,6 +953,16 @@ What you should NOT have to write: identity, recents, the code combobox, the
 gate, join/leave, reconnect, version resync, the lobby, bots, seat colors,
 the seat accent, the turn timer and its readouts, kick, host fallback, the
 toolbar, grace countdowns, the alarm, the fuse, or any of their CSS.
+The shared toolbar runs, in order: `toolbarLead` nodes, Invite, View
+Settings, **Fullscreen**, `extraPills`, then Sit/Stand, Leave and the
+host's Close. Fullscreen (`fullscreenPill` in `games/table.js`) is the
+browser's F11 as a pill in every game: the whole page goes fullscreen
+(toasts and popovers live outside the table) and the layout is left
+alone. Its labels are `S.fullscreenPill` / `S.minimizePill`; with either
+missing, or in a browser with no fullscreen (iPhone Safari), there is no
+pill. The glyph and label follow `fullscreenchange`, never the click, so
+Esc and F11 keep it right. Icon toolbars draw two corner arrows that fly
+out and come back pointing in.
 Two opt-in flags restyle that chrome: `iconToolbar` (icon pills) and
 `openButton` (one + / sit button beside the code in place of the gate, with
 the unfurl-and-wave arrival). Mahjong and cities use both; see

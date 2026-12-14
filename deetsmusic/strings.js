@@ -55,7 +55,7 @@ window.DM_STRINGS = {
   installSteps_chrome:  "Chrome: in the download list, click Keep. When you open it, Windows may show a blue screen: click More info, then Run anyway.",
   installOtherBrowsers: "Other browsers",
 
-  /* product pass 1 (docs/deetsmusic-page-pass.md §3), added 2026-10-06.
+  /* product pass 1 (docs/archive/deetsmusic-page-pass.md §3), added 2026-10-06.
      Every claim is checked against the app's shipped docs (the doc in
      brackets on each feature). Approved by Aditya in chat 2026-10-06, alt
      texts included. */

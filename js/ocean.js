@@ -1,7 +1,7 @@
 /* The Ocean sea — a hand port of DeetsMusic's src/ocean.ts (the app's
    docs/features/OCEAN.md §3 and §7) to plain JS: the swell, the glow from the deep
    and the album light. No heave, no ripples: those follow the app's player, and the
-   site has none (docs/deetsmusic-page-pass.md §7).
+   site has none (docs/archive/deetsmusic-page-pass.md §7).
 
    controls.js injects the layer (.ocean > .ocean__bob--{far,mid,near} >
    .ocean__train--*, then .ocean__glow) and loads this file the first time the skin is

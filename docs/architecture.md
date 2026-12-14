@@ -1,12 +1,14 @@
 ---
 status: foundation
-sources: [js/controls.js, js/section-nav.js, js/account.js, styles/chrome.css, styles/themes.css, styles/skin.css, scripts/dev.js, _headers]
-updated: 2026-11-24
+sources: [js/controls.js, js/section-nav.js, js/account.js, js/walkers.js, styles/chrome.css, styles/themes.css, styles/skin.css, scripts/dev.js, _headers]
+updated: 2026-12-13
 ---
 # Architecture
 
 Technical companion to the [README](../README.md). The README says what the
-site is; this file says how it works. No build step, no framework, no
+site is; this file says how it works. Dated history (renames, his calls in
+narrative form, how pages got their look) is in
+[archive/architecture-history.md](archive/architecture-history.md). No build step, no framework, no
 dependencies — every page is plain HTML that loads `styles/chrome.css`
 (plus `styles/main.css` on the non-game tabs — see
 [css-split.md](css-split.md)), `js/controls.js`,
@@ -77,7 +79,7 @@ An id is a contract with every visitor's `localStorage`, so a rename is a
 migration, not a find-and-replace. Three things move together:
 
 1. The `[data-theme]` / `[data-skin]` block in `themes.css` / `skin.css`, the
-   `options` entry in `controls.js`, and the `<html>` attributes on all 15
+   `options` entry in `controls.js`, and the `<html>` attributes on all 22
    pages.
 2. A **`RETIRED` entry** in `controls.js` mapping old id → new. `current()`
    resolves through it and `apply()` writes the new id back, so a saved choice
@@ -95,21 +97,19 @@ heard of the new id. `_headers` (see "Local dev & deploy") shrinks that window
 to nothing in the normal case. To close it by construction — worth it for a
 rename that lands during heavy traffic — go two-phase: ship the CSS carrying
 **both** selectors (`[data-theme="fairy"], [data-theme="lilac"]`), flip the
-HTML in a later deploy, then drop the alias.
-
-The 2026-08-08 rename (Fairy → Lilac, Glade → Green, Hornet → Black & Yellow,
-Viper → Black & Red, CyberStorm → Retro-Future) did 1–3 but not the two-phase
-dance, and briefly rendered unstyled for anyone holding a cached stylesheet.
-That is what prompted `_headers`.
-
-The 2026-09-17 rename (Retro-Future → Cyber, with DeetsMusic) closed the window in
-one deploy instead: every page's `chrome.css` and `controls.js` link, and
-`chrome.css`'s four `@import`s, carry `?v=2026-09-17`. New HTML therefore asks
-for stylesheet URLs no browser has cached, since `_headers` still does nothing.
-Saved `retro-future` ids migrate through `RETIRED` and each page's pre-paint map.
-Bump the stamp on the next change to a token sheet.
+HTML in a later deploy, then drop the alias. Stamping the asset URLs
+("Token stamps", below) also closes it in one deploy. The two past renames
+(2026-08-08 and 2026-09-17) are told in the history file.
 
 ### Token stamps
+
+Every page links its CSS and JS with a `?v=<date>` stamp
+(`chrome.css?v=…`, `controls.js?v=…`, `main.css?v=…`), and `chrome.css`'s four
+`@import`s carry their own. A stamp is the date it was last bumped, with a
+letter added for a second bump the same day (`2026-11-24b`). New HTML
+then asks for a URL no browser has cached. Stamps differ by file and by page:
+not every page links the same `main.css` stamp. Bump a file's stamp when you
+change it.
 
 Since 2026-10-23 every page's `<head>` also **preloads** `chrome.css`'s four
 `@import`s (fonts, palette, themes, skin), so they download beside
@@ -118,20 +118,27 @@ only helps when its URL is exactly the import's, `?v=` included. So a change to
 a token sheet is three edits: its `@import` stamp in `chrome.css`, its preload
 in every head, and `chrome.css`'s own stamp in every head (so a visitor holding
 the old `chrome.css` gets the new imports). A missed preload costs a second
-download, not a broken page. `_headers` does apply (2026-10-23); its
-`max-age=0` is raised to four hours by the zone's Browser Cache TTL until that
-is set to "Respect Existing Headers", so the stamps are what keep a deploy fresh.
+download, not a broken page. `_headers` applies and asks for `max-age=0` (the
+zone's Browser Cache TTL was set to "Respect Existing Headers" on 2026-11-23),
+so the stamps are a second guard, not the only one.
 
 ## Sprite walkers
 
 A third decorative layer: Deets and Happy — the pixel-art characters from
 the DeetsLife game — strolling across the bottom of the viewport.
-`js/walkers.js` (pages opt in by including it; every page but Resume does)
-spawns one walker soon after load and then keeps the gap between strolls
-under 30 seconds: Deets alone, Happy alone (who may pause for a sit), or
-the pair with Happy trailing. On skins with a ride, some strolls become the
-pair riding it instead — Ocean's rowboat along the bottom, Glass's hot-air
-balloon drifting across at altitude. The character art is the game's own
+`js/walkers.js` (pages opt in by including it) spawns one walker soon after
+load and then keeps the gap between strolls under 30 seconds: Deets alone,
+Happy alone (who may pause for a sit), or the pair with Happy trailing.
+Eleven pages leave it out: Resume, the 404, `auth/done.html`, both Privacy
+pages, the three DeetsBall pages, the DeetsHealth demo, and the DeetsMusic
+demo and admin pages.
+
+The rides (Ocean's rowboat; the hot-air balloon, still keyed to the retired
+Glass skin) do not auto-spawn. `randomKind()` in walkers.js has held them back
+since 2026-07-13, while he redraws the art; `DeetsWalkers.spawn` (below) still
+summons either for testing.
+
+The character art is the game's own
 4-frame side-walk strips in `assets/sprites/`, played by a CSS `steps(4)`
 animation at the game's 7 fps (the "Sprite walkers" section of `chrome.css`);
 the travel is a Web Animations API animation so the sit break can pause it.
@@ -159,10 +166,12 @@ row under a hairline (`.page-bar__lede`), with an optional full-strength
 width with balanced line breaks. Home and Portfolio carry his pitch (keep the
 two identical), Resume its updated-on date, DeetsMusic its tagline, and the
 404 its message. The `.page-meta` dim line under the bar remains for longer
-intros (the Privacy pages). Home, Resume, Cool Stuff, Privacy, DeetsMusic and the auth landing use
-`.page-bar` directly; the other seven pages — SOTD, Movies, League,
-Radio, Profile, Cities and Mahjong — open with `.sotd__bar` instead,
-because it pins (sticky) and carries the toolbar. Despite the name,
+intros (the Privacy pages). Fourteen pages use `.page-bar` directly: Home,
+Portfolio, Resume, the 404, both Privacy pages, the auth landing, the
+DeetsMusic page and its demo and admin pages, the three DeetsBall pages, and
+the DeetsHealth demo. The other eight — SOTD, Movies, League, Radio, Profile,
+Cities, Mahjong and Poker — open with `.sotd__bar` instead, because it pins
+(sticky) and carries the toolbar. Despite the name,
 `.sotd__bar` is **shared chrome, not journal CSS**: both primitives live
 side by side in `styles/chrome.css`. `.page-bar` deliberately mirrors `.sotd__bar`'s desktop
 material and geometry (menu surface + backdrop, panel radius/border/
@@ -171,7 +180,7 @@ dress on every tab — a geometry change to one should visit the other.
 
 ## The wide layout (82rem and up)
 
-Built 2026-11-23 (branch `re-dezine`). Below 82rem (about 1312px) the site is
+Below 82rem (about 1312px) the site is
 the top header described above. From 82rem, every page becomes DeetsHealth's
 console shell. It needs no page-specific code and is the same markup on every
 page: `styles/chrome.css`, "The wide layout", is nearly all of it.
@@ -189,7 +198,8 @@ start at the nav, with open space to their right.
   82rem), sticky at the top over the nav column.
 - *Nav panel*: `.site-nav` as a sticky glass card under the title, its groups
   open as small bold headings over their pages. Home comes first
-  (`.site-nav__home`, wide only), then DeetsMusic, Games, Blog, About Me. A page
+  (`.site-nav__home`, wide only), then DeetsMusic, DeetsBall, DeetsHealth,
+  Games, Blog, About Me. A page
   with a section nav (Portfolio, Resume) has it moved into the panel under its
   own item by `js/section-nav.js`, loaded `blocking="render"` so the move lands
   before the first frame.
@@ -217,7 +227,7 @@ has the why:
 The motion is `--dur-glide` / `--ease-glide` in `skin.css` ("Heavy",
 `cubic-bezier(0.83, 0, 0.17, 1)` over 0.44s). The dev server's Glide picker
 tries others ([tooling.md](tooling.md) §3d). Pages outside the nav (League,
-Profile, Privacy, the 404, DeetsMusic admin) have no glass, so arriving
+Poker, Profile, Privacy, the 404, DeetsMusic admin) have no glass, so arriving
 there just swaps. [pages.md](pages.md) shows each page's nav tile and what its
 first frame waits for.
 
@@ -229,10 +239,11 @@ first frame waits for.
 ### Home (`index.html`)
 
 The hub. A `.page-bar` (name + Resume / GitHub / LinkedIn pills, and his
-pitch in the bar's second tier, the same as Portfolio's), then
-the SOTD hub (hero, stat chips, cover calendar, liner notes) on the left
-and a side stack of two `.home-card` sections — Cool Stuff and Movies —
-on the right (single column under 60rem). Each side card holds a
+pitch in the bar's second tier, the same as Portfolio's), then two
+columns (one under 60rem). The left holds a DeetsMusic card (app icon, name,
+latest release) over the SOTD hub (hero, stat chips, cover calendar, liner
+notes). The right is a side stack of two `.home-card` sections: the
+portfolio card (still titled "Cool Stuff I Did", his call) and Movies. Each side card holds a
 `.home-strip`: a sideways-scrolling shelf of that tab's real cards, newest
 on the left. The film strip rebuilds `movies.js`'s `.song.movie` DOM from
 `movies.json` (most recently watched first); the project strip fetches
@@ -303,69 +314,68 @@ is `deets-movies-state`. Differences from SOTD:
 ### DeetsRadio (`radio/`)
 
 Shared listening rooms — everyone in a room hears the same music on one
-synchronized clock. Full design in [radio.md](radio.md) (room protocol,
-countdown-synced starts, Apple/Spotify plans); currently **phase 1**: the
-whole UI runs against an in-page mock transport (`radio/transport-mock.js`,
-real protocol + transport rules, fake catalog, no audio). Three cards —
-Search · Queue · History — under a now-playing transport strip; the bar
-carries a League-style station combobox. Two page-specific rules: **all
-user-facing copy lives in `radio/strings.js`** and is handwritten by Aditya
-(`[ph]`-prefixed entries are unshipped placeholders — never write copy
-inline), and the blank album cover is the hand-drawn sprite at
-`assets/sprites/radio/cover-blank.svg` (keep the path, replace the art).
+synchronized clock. **Retiring, not maintained (his call).** The page still
+ships; in the nav it sits under DeetsMusic, desktop only
+(`data-nav-desktop`). DeetsMusic Rooms will replace it:
+[rooms-web.md](rooms-web.md). Design and status: [radio.md](radio.md).
+`radio/transport.js` talks to the DeetsRadio worker; `?mock` runs the
+in-page mock (`radio/transport-mock.js`) instead. Two page-specific rules:
+**all user-facing copy lives in `radio/strings.js`** and is handwritten by
+Aditya (never write copy inline), and the blank album cover is the
+hand-drawn sprite at `assets/sprites/radio/cover-blank.svg` (keep the path,
+never redraw it).
 
 ### DeetsCities (`cities/`)
 
 A real-time hex-settlement board game (no trademarks — resources/pieces
 are generic in code, named in `cities/strings.js`). Full design in
-[cities.md](cities.md); currently **phase 1**, mock-playable at
-`cities/?mock`. Anatomy mirrors radio: a `.sotd__bar` table-code combobox,
-a stable **bento** (board · dice · players · log · role tiles), and the
-same transport interface — but the rules live in `cities/engine.js`, a
-**pure, DOM-free module** (`applyAction(game, action, ctx) → {game,
-events}`) that the in-page mock (`transport-mock.js`, phantom seats that
-also auto-play and answer trades) runs directly, and that the Phase-2
-worker will vendor verbatim. Page-specific rules: **copy lives in
-`cities/strings.js`** under the `[ph]` convention (a first pass adopted
-DeetsRadio's approved wording where it maps, room→table); the **board and
-cards are a token carve-out** (a fixed game palette that ignores
+[cities.md](cities.md). Live on the DeetsCities worker
+(`cities-api.deets.solutions`); the mock is `cities/?mock`. Anatomy: a
+`.sotd__bar` table-code combobox and a stable **bento** (board · dice ·
+players · log · role tiles) on the shared table shell ([games.md](games.md)).
+The rules live in `cities/engine.js`, a **pure, DOM-free module**
+(`applyAction(game, action, ctx) → {game, events}`) that the in-page mock
+runs directly and the worker vendors verbatim. Page-specific rules: **copy
+lives in `cities/strings.js`** (his pass is done; zero `[ph]` left); the
+**board and cards are a token carve-out** (a fixed game palette that ignores
 theme/skin, like League's champion art), while every other surface stays
-on the token system and must survive all 30 combos; and the bento obeys a
+on the token system and must survive all 18 combos; and the bento obeys a
 **no-reflow rule** — the log is JS-locked to a constant height and scrolls
 internally, the trade panel floats full-height over the board rather than
-pushing tiles, and the play area's build/trade tray opens in-panel. Tab is
-**not** `data-nav-core` and is **desktop-only** below 56rem.
+pushing tiles, and the play area's build/trade tray opens in-panel. The tab
+is in the phone menu, but the board needs 56rem: below it the bento hides and
+a desktop-only note shows (`cities.css`, "desktop-only guard"). The phase-1
+version of this entry is in the history file.
 
 ### DeetsMahjong (`mahjong/`)
 
 Hong Kong mahjong, locked to four seats. Full design in
-[mahjong.md](mahjong.md); currently **phase 1**, mock-playable at
-`mahjong/?mock` against host-added bots. Built on the DeetsCities
-playbook wholesale: the same bar/bento anatomy (table · dice · players ·
-log · rack tiles, plus the claim window docked where cities' trade hub
-sits), the same transport interface, and a **pure, DOM-free
-`mahjong/engine.js`** the deployed worker (`../DeetsMahjong`,
-`mahjong-api.deets.solutions`) vendors verbatim alongside the shared
-`games/table-do.js` and `games/colors.js`. Both games now sit on ONE
+[mahjong.md](mahjong.md). Live on the DeetsMahjong worker
+(`../DeetsMahjong`, `mahjong-api.deets.solutions`); the mock is
+`mahjong/?mock`, against host-added bots. The same bar/bento anatomy as
+cities (table · dice · players · log · rack tiles, plus the claim window
+docked where cities' trade hub sits) and a **pure, DOM-free
+`mahjong/engine.js`** the worker vendors verbatim alongside the shared
+`games/table-do.js` and `games/colors.js`. Every game sits on ONE
 foundation — the table shell, transport, seat colors, DO base and their
 CSS all live in `games/` + `styles/table.css`
-([docs/games.md](games.md)). What's new versus cities is **hidden information**:
+([games.md](games.md)). What's new versus cities is **hidden information**:
 hands, the drawn tile, and per-seat claim options ride only each
-connection's `you`; the transport (mock today, worker later) builds
-per-seat views and masks claim acks. Page-specific rules: **copy lives
-in `mahjong/strings.js`** under the `[ph]` convention (everything is
-still `[ph]` — Aditya's pass pending); the **tile faces, backs, dice,
-and felt are the token carve-out** (`--mj*` literals; hand-drawn sprites
-swap in at `assets/sprites/mahjong/{deck}/tile-{id}.png` + `back.png`,
-two host-picked decks — `numeral/`, `traditional/`);
-the bento keeps cities' no-reflow spirit. Tab is **not** `data-nav-core`
-and is **desktop-only** below 56rem.
+connection's `you`; the worker (and the mock) builds per-seat views and
+masks claim acks. Page-specific rules: **copy lives in
+`mahjong/strings.js`** (his pass is done; zero `[ph]` left); the **tile
+faces, backs, dice, and felt are the token carve-out** (`--mj*` literals;
+hand-drawn sprites swap in at `assets/sprites/mahjong/{deck}/tile-{id}.png`
++ `back.png`, two host-picked decks — `numeral/`, `traditional/`); the
+bento keeps cities' no-reflow spirit. The tab is in the phone menu. Below
+64rem the board restacks (`mahjong.css`); the narrow layout is still being
+designed, so `mahjong.js` sets `narrowOk: true` and shows no desktop-only
+note.
 
 ### Portfolio (`portfolio/`)
 
-The project portfolio. Named "Cool Stuff I Did" at `/cool-stuff/` until
-2026-11-22 (his call): the old URL 301s here (`_redirects`), and the home
-card keeps the old title and its intro line for now (his call). The cards are hand-written `<article
+The project portfolio, and the link he gives recruiters. The old
+`/cool-stuff/` URL 301s here (`_redirects`). The cards are hand-written `<article
 class="project">` blocks directly in `portfolio/index.html`, grouped
 under `cool__section` headings. To add a project, copy an existing card
 block and edit it — and if it has no GitHub link, add it to the
@@ -380,31 +390,23 @@ group needs its own `<section id>` and a link in the nav. The cards must
 stay `<article class="project">` exactly: `stamp-crawl.js`,
 `build-project-dates.py` and `home.js` find them by that tag.
 
-Since 2026-11-23 the page is the link he gives recruiters. Its bar holds his
-name, a split Resume | download pill (`.split-cta`: two links, each with its own
-hover; the icon's gate animation is `js/download-gate.js` plus main.css's
-"Download gate"), and the GitHub and LinkedIn pills. Under them, on the bar's
-own panel, is the pitch in two tiers (`.cool__lede`): a headline with the role
-(`.cool__headline`), then a quieter line with the proof (`.cool__support`).
-Then, above the sectioned list and outside the section
-nav, with no heading (his call: they are the page's gems, not a section), the
-three flagships he chose (`.cool__featured`): DeetsMusic for Windows (product
-and API skills), DeetsHealth (healthtech, AI agent and API skills) and
-Deets.Solutions (WebSockets and Cloudflare). They are `<article
-class="feature">` cards in exactly a `.project` card's material
-(`.feature-grid`, `.feature__*` in `main.css`). They are never
-`class="project"`: each of these projects already has its card further down,
-and the scripts above would count it twice. His intro line sits under these
-cards (`.cool__aside`), leading into the list.
+Layout, top to bottom:
+- **The bar:** his name, a split Resume | download pill (`.split-cta`; the
+  icon's gate animation is `js/download-gate.js` plus main.css's "Download
+  gate"), the GitHub and LinkedIn pills, and the pitch in two tiers
+  (`.cool__lede`: `.cool__headline`, `.cool__support`).
+- **Three flagships** (`.cool__featured`), above the list, outside the
+  section nav, with no heading. They are `<article class="feature">` cards in
+  a `.project` card's material (`.feature-grid`, `.feature__*`). Never
+  `class="project"`: each flagship already has a card further down, and the
+  scripts above would count it twice. His intro line (`.cool__aside`) follows.
+- **The sections:** Live & Demo-able (one `.cool__group` per flagship, with
+  its projects; one-card groups sit side by side in a `.cool__group-row`),
+  then Apps & experiences, then Tools & systems. A card links to its repo
+  under the repo's current name.
 
-The sections (his call, 2026-11-22): **Live & Demo-able** first, in three
-`.cool__group`s, one per flagship (DeetsMusic, DeetsHealth,
-Deets.Solutions), each followed by the projects that hang off it, plus
-DeetsPics in its own one-card group beside DeetsHealth's (a
-`.cool__group-row`: one-card groups side by side, each titled); then
-Apps & experiences (Games folded in), then Tools & systems. A project's
-card links to its repo under the repo's current name (DeetsHealthiOS is
-the old DeetsHealth, renamed; DeetsHealth is now the phone agent).
+How the page got this shape (his calls, 2026-11-22 and 2026-11-23) is in the
+history file.
 
 ### Resume (`resume/`)
 
@@ -420,22 +422,18 @@ downloadable PDF (see [data.md](data.md) for the rebuild pipeline).
   hidden in print, like the pills).
 - One scrolling page in DeetsHealth's shell (his call, 2026-11-22): each
   section is its own `.resume__sheet` card — the skin's card material — so
-  busy canvases (Cyber's grid, Glass's aurora) stay behind a plate.
-  Vanilla's card is flush with the canvas by design.
+  busy canvases (Press's halftone, Cyber's grid, Ocean's sea) stay behind a
+  plate.
 - `.section-nav` at the left stays in view and lists the sections as
   `#anchor` links (their labels are the section headings, so no new
-  copy). `js/section-nav.js` (shared with Cool Stuff) marks the section in view and slides the
+  copy). `js/section-nav.js` (shared with Portfolio) marks the section in view and slides the
   `--title` pill onto it (`--dur-pill` / `--ease-pill` in skin.css). Below
   56rem it becomes DeetsHealth's compact dropdown (its chat page on a
   phone): one sticky pill naming the section, a menu of all five. Without
   JS the links still jump, as a sideways row on a phone. Print hides it.
-- Skills is four labelled groups (his calls, 2026-11-22), in the page's
-  own order (customer work, then the healthcare domain, then the build
-  side): Customer & Product, Healthcare Technology, Epic Certifications,
-  Technical. The certifications are one bullet each; the other three are
+- Skills is labelled groups: the certifications one bullet each, the others
   `.resume__inline` lines, items apart by his "•", each item kept whole.
-  R lives in Technical (it was only in the master's older Skills line).
-  Education carries his Enigma at UCLA role, its name a link to the club.
+  The page itself is the record of the groups and their order.
 - Entry heads mirror the source PDF: a bold company + location
   `.resume__row`, then an italic role + dates row. Rows don't wrap — the
   left text flexes and wraps internally while the right column holds the
@@ -450,6 +448,27 @@ downloadable PDF (see [data.md](data.md) for the rebuild pipeline).
   page is sized in rem throughout, so that one knob scales type and
   spacing together. The PDF runs to two pages (his call, 2026-11-22:
   the site keeps every entry), and no entry splits across the break.
+
+### DeetsBall (`ball/`, `ball/draft/`, `ball/draft/room/`)
+
+**A demo, not the product** ([ball.md](ball.md)). `ball/` lists a team's
+players from `ball/snapshot.json`, a copy of a DeetsBall snapshot (never
+hand-edit it). `ball/draft/` and `ball/draft/room/` run a draft against the
+demo worker at `ball-api.deets.solutions`. All three carry `noindex` and stay
+out of the sitemap; the nav's DeetsBall group links `ball/`. Copy is
+`ball/strings.js`, written plainly with no `[ph]` (his call). Styles are
+main.css's DeetsBall sections.
+
+### DeetsHealth demo (`deetshealth/demo/`)
+
+A `.page-bar` page that frames the DeetsHealth console's shell. The frame's
+`deetshealth/demo/app/` is a **build copy** from the DeetsHealth repo (its
+`docs/ops/PUBLIC-DEMO.md` §11, `npm run shell:publish`): never hand-edit it,
+copy a new build instead. `deetshealth/demo/demo.js` adds a role picker and a
+Start over button; the shell keeps a visitor's changes in this site's
+localStorage (`deets.health.shell`, `deets.health.shell.role`). The app
+carries its own enforced CSP (see "Security headers and CSP"). Copy is
+`deetshealth/demo/strings.js`; styles are main.css's "DeetsHealth demo".
 
 ## Card anatomy and the three views
 
@@ -496,8 +515,9 @@ header carries this warning.
   It serves the site the way Pages does, `_headers` included, so
   `curl -sI localhost:<port>/styles/main.css` shows the cache headers the
   rules ask for. Any plain static server (`python -m http.server`) still works
-  but ignores `_headers`. Not `cf dev`: as of cf 1.0.0-beta.12 it crashes on
-  Windows (`spawn EFTYPE`) and scaffolds the site as a Worker.
+  but ignores `_headers`. Not `cf dev`: it scaffolds the site as a Worker,
+  not a Pages project (and as of cf 1.0.0-beta.12 it crashed on Windows,
+  `spawn EFTYPE`; not re-tried on the Mac).
 - **Copy editor (dev only).** `scripts/dev.js` fronts wrangler with a small
   proxy that injects `scripts/copy-edit.js` into every HTML page. An "Edit
   copy" pill (bottom left, or Alt+E) traces each piece of on-screen text to
@@ -528,27 +548,54 @@ header carries this warning.
 - **`_headers` (repo root) overrides Pages' asset caching.** Pages serves
   HTML as `max-age=0` but static assets as `max-age=14400` — four hours in
   which a returning browser uses its cached CSS/JS *without asking*. Since
-  the HTML is always fresh, a deploy pairs new markup with an old stylesheet,
-  which is how the theme rename shipped a site that rendered unstyled for
-  anyone who had visited recently. `_headers` sets `max-age=0,
-  must-revalidate` on `/*.css` and `/*.js`, trading a ~100-byte 304 per asset
-  per load for never thinking about it again. Three things worth knowing:
-  `must-revalidate` alone does not help (it only applies once a response is
-  already stale); purging the Cloudflare cache does not help (the stale copy
-  is on the visitor's disk, not at the edge); and the globs match by
-  extension, not directory, so per-tab and per-game assets are covered too.
-  The generated JSONs are deliberately left on the default.
-- **`?v=` stamps on the DeetsMusic page's assets** (moved here from a comment
-  in `deetsmusic/index.html`, 2026-10-12). On 2026-09-15 `_headers` was found
-  not to be applying at all, so a returning visitor keeps a four-hour-old
-  copy of each CSS/JS file. Harmless for most changes, but not for the
-  board-threads deploy: the worker began sending a post's pid instead of its
-  code, and the previous `deetsmusic.js` looked for a code, so its up-arrow
-  failed. `index.html` is `max-age=0` either way, so a stamped URL is one the
-  visitor's cache has never seen and is fetched at once. Bump the date when
-  that page's JS or CSS changes; drop the scheme once `_headers` works.
+  the HTML is always fresh, a deploy would pair new markup with an old
+  stylesheet. `_headers` sets `max-age=0, must-revalidate` with **one rule
+  per directory that holds CSS or JS**: `/styles/*`, `/js/*`, `/games/*`,
+  `/deetsmusic/*`, `/cities/*`, `/mahjong/*`, `/poker/*`, `/radio/*`,
+  `/league/*`, `/profile/*`, `/sotd/*`, `/ball/*`, `/deetshealth/*`,
+  `/movies/*`. **A new tab with its own assets needs a line there.** Each
+  costs a ~100-byte 304 per asset per load. Worth knowing:
+  - `must-revalidate` alone does not help (it only applies once a response
+    is already stale); purging the Cloudflare cache does not help (the stale
+    copy is on the visitor's disk, not at the edge).
+  - The rules apply. The zone's Browser Cache TTL must stay at "Respect
+    Existing Headers" (set 2026-11-23), or Cloudflare raises `max-age=0` to
+    its own value. Check with `curl -sI https://deets.solutions/styles/main.css`.
+  - A URL that matches two rules gets both rules' headers, joined. The
+    generated feeds (`songs.json`, `movies.json`) detach the directory's
+    header with `! Cache-Control` and go back to four hours.
+  - `/assets/fonts/*` is kept a year, `immutable`: a changed face ships under
+    a new file name. Sprites keep the four-hour default.
+  - The `?v=` stamps ("Token stamps") are a second guard on top.
+
+  The history (the wrong "globs match by extension" claim, the DeetsMusic
+  page's stamp story) is in the history file.
 - After editing resume content, `powershell -File
   scripts/build-resume-pdf.ps1` restamps the updated-on date and reprints
   the downloadable PDF; commit the page and PDF together.
 - Posters are hotlinked from TMDB's CDN — the repo stores only URLs
   (~120 KB of JSON), nowhere near Cloudflare's 25 MB per-file cap.
+
+## Security headers and CSP
+
+`_headers`' `/*` rule sends, on every response: HSTS (a year, subdomains,
+no `preload`), `X-Frame-Options: SAMEORIGIN`, `nosniff`, and
+`Cross-Origin-Opener-Policy: same-origin-allow-popups` (keeps the sign-in
+tab working).
+
+- **The site-wide CSP is `Content-Security-Policy-Report-Only`.** It blocks
+  nothing; a visitor's console lists what an enforced policy would block.
+  Scripts are `'self'` plus a short host list, and inline scripts are allowed
+  by **two hashes**: the pre-paint head script (byte-identical on all 22
+  pages) and `auth/done.html`'s hand-off. Change either script and recompute
+  its hash (the command is in `_headers`' comment). Styles stay
+  `'unsafe-inline'`. Enforcing waits on Cloudflare's injected bot-detection
+  script, which has no fixed hash.
+- **`/deetsmusic/demo/app/*` drops it** (`! Content-Security-Policy-Report-Only`):
+  that build copy carries its own CSP design (the DeetsMusic repo).
+- **`/deetshealth/demo/app/*` swaps it for the DeetsHealth console's own
+  policy, enforced**: `default-src 'none'`, `frame-ancestors 'self'`,
+  `require-trusted-types-for 'script'` with the `deets-html` Trusted Types
+  policy, plus `Referrer-Policy: no-referrer` and
+  `Cross-Origin-Resource-Policy: same-origin`. It comes from that repo's
+  `console/security-headers.json`; change it there first.

@@ -1,15 +1,22 @@
 ---
-status: project
-sources: [deetsmusic/index.html, deetsmusic/strings.js, styles/main.css]
-updated: 2026-11-24
+status: archived
+sources: []
+updated: 2026-12-13
 ---
 # DeetsMusic page — the product pass (tagline, features, screenshots, trust)
+
+> **SHIPPED 2026-10-06 (3a95c0d); archived 2026-12-13.** Pass 1 and §7 (the Ocean skin) are
+> built and committed; his copy pass approved every string (zero `[ph]`). The text below is the
+> plan and build record as it stood, kept for reference; where it says "not committed" or
+> "owed", that is history. The unbuilt §6 "Later" list now lives in
+> [support.md](../support.md), "Later (ideas for the page)". Moved from `docs/` on 2026-12-13;
+> relative links repointed.
 
 A plan for `deets.solutions/deetsmusic/` so a cold visitor understands what DeetsMusic is,
 sees it, and trusts the download. **Planned 2026-10-06; pass 1 BUILT the same day, not
 committed — his visual and copy passes are owed (§8).** This doc is written for an
 agent who takes over in this repo with no other context. Read it top to bottom once, then
-[CLAUDE.md](../CLAUDE.md) (the Never list and the copy rule) and [support.md](support.md) ("The
+[CLAUDE.md](../../CLAUDE.md) (the Never list and the copy rule) and [support.md](../support.md) ("The
 page") before you touch a file.
 
 Terms used here:
@@ -40,7 +47,7 @@ both against the app's code and docs. The verdicts are below so nobody re-does t
 | — | Collapse the changelog below the features | Pass 1 places Features above Release notes; a collapse is later. |
 | — | Say whether the app sends telemetry | Later (§6). The true answer today is in §4c. |
 | — | Explain the Apple sign-in, when it expires, how to sign out | Later (§6). |
-| — | Put Resume, GitHub, LinkedIn on this page | **No** for Resume and LinkedIn: it makes a product page a portfolio page. The GitHub link goes in the Trust block. The portfolio path was the home walk ([retired 2026-12-08](archive/onboarding.md)); now Portfolio. |
+| — | Put Resume, GitHub, LinkedIn on this page | **No** for Resume and LinkedIn: it makes a product page a portfolio page. The GitHub link goes in the Trust block. The portfolio path was the home walk ([retired 2026-12-08](onboarding.md)); now Portfolio. |
 
 ### 1b. The market read (hark), with the verdict
 
@@ -78,7 +85,7 @@ Claude's verdict on the market read:
 1. **Build pass 1 now** (§3): tagline, Features list, screenshots, Requirements + Trust block.
 2. **The GitHub repo is public.** Claude confirmed it with `gh repo view
    deets-137/DeetsMusicWindows`: visibility PUBLIC, license MIT,
-   `https://github.com/deets-137/DeetsMusicWindows`. **[support.md](support.md) "The page" still
+   `https://github.com/deets-137/DeetsMusicWindows`. **[support.md](../support.md) "The page" still
    says the repo is private** — that line is now wrong; it was corrected in the same commit as
    this doc.
 3. ~~**No Microsoft Store.**~~ **Superseded:** DeetsMusic is live on the Microsoft Store since
@@ -92,7 +99,7 @@ Claude's verdict on the market read:
    **The product comes first.** So: the page must read as a product page to a music listener.
    The engineering story (Rust, Tauri, DRM playback, agent control) can be visible, but it
    never pushes the listener's content down. Recruiters get their own path (then the home walk,
-   [retired 2026-12-08](archive/onboarding.md); now Portfolio).
+   [retired 2026-12-08](onboarding.md); now Portfolio).
 6. **Update the website's Ocean skin** to match the app's current Ocean (§7). A separate piece
    of work from pass 1.
 
@@ -305,7 +312,7 @@ From the app README "Privacy":
   `?mock` gives the page sample data.
 - **Verification is his.** Check the console and the DOM counts, then hand off. Do not run a long
   click-through.
-- **Update [HANDOFF.md](HANDOFF.md) "Next up"** in the same commit as the work.
+- **Update [HANDOFF.md](../HANDOFF.md) "Next up"** in the same commit as the work.
 - Commit only when he asks.
 
 ## 6. Later — not in pass 1
@@ -350,8 +357,8 @@ same day. 7a–7d below are the plan as written before the build; **7e is what w
   motion / Off; the classic sea under `.ocean[data-sea="classic"]`; skin import bumped to
   `?v=2026-10-06`), `styles/skin.css` (the app's `--ocean-*` tokens, values one to one),
   one line each in `js/home.js` and `sotd/sotd.js` (hand songs.json over),
-  `tanks/designer.html` (`data-ocean-sea="classic"`). Docs: [ui.md](ui.md) "Motion",
-  [architecture.md](architecture.md), [tanks.md](archive/tanks.md), [ui-direction.md](ui-direction.md).
+  `tanks/designer.html` (`data-ocean-sea="classic"`). Docs: [ui.md](../ui.md) "Motion",
+  [architecture.md](../architecture.md), [tanks.md](tanks.md), [ui-direction.md](../ui-direction.md).
 - **The swell** is the app's: same rows, bands, seeds, tokens, roll and bob timings, the
   `light-dark()` crest ink, the trough shade, REPAINT_PX 24, dpr capped at 2.
 - **The glow** is the app's `asGlow` and CSS (`--ocean-glow` 0.28, 2.4 s crossfade), fed by
@@ -389,7 +396,7 @@ same day. 7a–7d below are the plan as written before the build; **7e is what w
   `js/ocean.js` (the app's code one to one, minus the heave pulse), two `.ocean__neon`
   per band (`controls.js`), CSS in `chrome.css` (§Ambient layers), tokens in `skin.css`.
   The sand selectors flipped to opt-in (`[data-ocean-edges="sand"]`). Asset `?v=` bumped
-  to 2026-10-11. Details: [ui.md](ui.md) "Ambient layers".
+  to 2026-10-11. Details: [ui.md](../ui.md) "Ambient layers".
 - **Verified** (local, Moonlight × Ocean, home): six neon layers, three lit at 0.8, the
   glow at 0.66, no console errors; a fresh store gets Soft and 80, and the Look section
   counts the new row. One `[ph]`: the row's hint (the app's hint names the album; the
@@ -401,7 +408,7 @@ same day. 7a–7d below are the plan as written before the build; **7e is what w
 `js/controls.js` injects an ocean layer: masked tile boxes from a geometry table, rolling
 (`wave-roll`) and bobbing (`wave-bob`), stepped at `--ambient-fps`, held still under reduced
 motion. Sand edges on cards (`data-ocean-edges="sand"`, `main.css` §Ocean sand edges). Docs:
-[ui.md](ui.md) "Ambient layers", [ui-direction.md](ui-direction.md) "Ambient layers".
+[ui.md](../ui.md) "Ambient layers", [ui-direction.md](../ui-direction.md) "Ambient layers".
 
 ### 7b. What the app has now (shipped 0.14.0, 2026-09-23)
 The app's `docs/features/OCEAN.md` §3. In short:
@@ -428,7 +435,7 @@ The app's `docs/features/OCEAN.md` §3. In short:
    JS in `js/`, or pre-render the band PNGs per theme and ship them as files (cheaper at run time,
    but a theme change needs a set of files per theme).
 3. **Tanks** is pinned to Ocean × Moonlight and injects its own ocean layer
-   ([tanks.md](archive/tanks.md) "the injected ocean layer"). Decide whether Tanks follows the new sea or
+   ([tanks.md](tanks.md) "the injected ocean layer"). Decide whether Tanks follows the new sea or
    keeps the old one.
 4. **The sand edges and the Ocean sliders** (ui.md "Skin sliders") must keep working.
 

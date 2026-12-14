@@ -1,14 +1,16 @@
 ---
 status: live
 sources: [cities/engine.js, cities/cities.js, cities/cities.css, cities/strings.js, games/table.js, games/stage.js, games/seating.js]
-updated: 2026-11-16
+updated: 2026-12-13
 ---
-# DeetsCities — design + build log
+# DeetsCities — design
 
 > **The shared half lives in [games.md](games.md)** — the wire protocol,
 > the table shell (`games/table.js`), the Durable Object base
 > (`games/table-do.js`), seat colors, and the conventions every game
 > inherits. This document covers only what makes DeetsCities itself.
+> Dated history (build log, tuning, measurements) lives in
+> [archive/cities-history.md](archive/cities-history.md).
 
 **The tab is live.** The game plays start to finish against the deployed
 worker (`cities-api.deets.solutions`); `transport.js` defaults to prod
@@ -16,17 +18,34 @@ and `?mock` is the dev opt-out. The mock does **not** model disconnects
 (no grace window, no bot takeover, no reconnect), so rejoin behaviour is
 testable only live.
 
-This document is both the original implementation contract and a running
-record of what shipped — where the built UI refined the spec, the prose
-below is updated to match, and the **Page layout** section carries the
-*current* layout.
+This document describes the game as built. The **Page layout** section
+carries the current layout.
 
-**What is not finished** (details in "State of the tab" near the end):
+**Built and live.** The rules engine (`engine.js`; `node cities/engine.js`
+runs its inline `selfTest()`, 182 passes, including fuzzed games under a
+resource-conservation invariant), `board-data.js`, both transports, and
+the whole bento UI. The worker (`../DeetsCities`,
+`cities-api.deets.solutions`) vendors `engine.js`, `board-data.js`,
+`colors.js` and `table-do.js` verbatim and is deployed. The turn timer
+and the seat accent are the shell's ([games.md](games.md), "Turn timer").
 
-- **Spectator betting** — the server half exists; there is no UI to place
-  a bet, and spectators see a "lands in a later build" note.
-- **Copy** — no `[ph]` left: he cleared every prefix at once (2026-10-28).
-- **Art** — the board and cards render as geometric placeholders.
+**What is not finished:**
+
+- **Spectator betting** — the server half works: the host toggle, a
+  100-chip grant to each spectator, the `bet` verb, `you.chips` on the
+  wire, and settlement of the book at game over (cities'
+  `onGameOver()` override). Nothing in `cities.js` sends a `bet`, so
+  there is no way to place one; a spectator sees their chip count and
+  `bettingSoon`. The design for the missing panel is in "Betting" below.
+- **Copy** — one `[ph]` remains, his to write: `gameClockLabel`
+  (`"[ph] Game time"`, the game clock's tooltip and screen-reader name).
+  Every other value is his. Claude edits none of them, and a new string
+  still starts with `[ph]`.
+- **Art** — the board and cards are geometric placeholders under
+  `assets/sprites/cities/`, swappable by landing a file at the same path
+  and size.
+- **A real two-browser game** is the only way to exercise the
+  disconnect/rejoin paths the mock doesn't model.
 
 Design for the **DeetsCities** tab (`cities/`, nav label "DeetsCities"):
 a playable, real-time hex-settlement board game in the spirit of the
@@ -65,10 +84,10 @@ on the existing zone). Expected load: 1–2 tables at a time.
   spectator gets a fixed stack when the game starts; chips die with the
   table. Bet *types* are extensible so per-stage micro-bets can land
   later without protocol changes. Seated device tokens can never bet.
-- **Desktop only.** The tab is not `data-nav-core` (so the mobile nav
-  menu never lists it), and below the site's 56rem nav breakpoint the
-  page renders a short desktop-only note instead of the game. No mobile
-  layout work in v1.
+- **Desktop only.** Below the site's 56rem nav breakpoint the page
+  renders a short desktop-only note instead of the game. The phone menu
+  still lists the tab (it copies every Games link), so a phone lands on
+  that note. No mobile layout work in v1.
 - **Minimal mechanical text; Aditya authors flavor.** Log lines and
   rules prompts are plain, terse, Claude-authored, rendered from typed
   event records (never sent as prose over the wire). Flavor surfaces —
@@ -105,7 +124,7 @@ on the existing zone). Expected load: 1–2 tables at a time.
   champion-art precedent): terrain fills, player colors, and card art
   use a fixed game palette that does not vary by theme. All surrounding
   chrome — bar, tiles, pills, popovers, toasts — stays on the
-  themes.css/skin.css token system and must survive all 30 combos.
+  themes.css/skin.css token system and must survive all 18 combos.
 - **All art ships as geometric placeholders until Aditya draws it**
   (the radio blank-cover convention, applied to everything). Resource
   cards are flat **rectangles**, number tokens and resource icons are
@@ -377,16 +396,13 @@ kick. The kicked player may still rejoin the table, as a spectator.)
 
 **A lobby seat is held indefinitely** — no grace, no timeout. The grace
 window is a *mid-game* mechanism; `onGone` opens none when there's no
-game. That hold is deliberate (reserve a seat, go get a drink), but it
-left a hole: a seat that went dark in the lobby used to deal in as
-neither bot nor connected human, so no turn clock armed, no phantom
-owed an action, and the alarm was cleared — **the table hung forever**,
-recoverable only by that player returning or the host kicking the seat,
-with no countdown or toast to explain it. **Start** now converts any
-disconnected seat to a bot as it deals (`takeover` events, so every
-client says so). The host is warned before the press — a line under
-Start counts the dark seats — so the substitution is never a surprise.
-The indefinite hold itself is unchanged.
+game. That hold is deliberate (reserve a seat, go get a drink).
+**Start** converts any disconnected seat to a bot as it deals
+(`takeover` events, so every client says so). Why: a dark seat dealt in
+as neither bot nor connected human arms no clock and owes no bot
+action, so the table would hang. The host is warned before the press —
+a line under Start counts the dark seats — so the substitution is never
+a surprise.
 
 ## State & wire protocol
 
@@ -577,9 +593,12 @@ like the chips).
 - Seated tokens can't bet (a player's token is refused even from a
   second tab — the token, not the socket, is the identity). *(Built.)*
 - **Unbuilt:** the betting panel, which would live in the spectator
-  view's bottom tile (where players see their hand). Book and standings
-  are spectator-public; players never see the book mid-game (no
-  information, just decorum).
+  view's bottom tile (where players see their hand). The book never
+  rides the public view: both the book and the chips are keyed by device
+  token, the seat-reclaim identity, so the over view drops them (worker
+  and `cities/transport-mock.js` alike). Each viewer's own balance rides
+  `you.chips`. A spectator-facing book would have to be rebuilt without
+  tokens ([bets.md](bets.md)).
 
 ## Page layout — the bento
 
@@ -591,25 +610,28 @@ a typo never mints a table. An existing table's peek shows **Sit down**
 game, or a full lobby) both are replaced by a **single enabled pill**:
 joining is one action there, and the worker decides what it means —
 your token repossesses your seat if you hold one, otherwise you land as
-a spectator. (The old layout grayed "Sit down" and left "Spectate" as
-the only lit path, which misread badly for someone returning to their
-own held seat — the reclaim happens whichever pill is pressed, so the
-disabled one was describing a distinction that doesn't exist. `peek` is
-deliberately tokenless — a device token is a bearer secret and has no
-business in a URL — so the pill can't say "Rejoin" specifically without
-a wire change.) The peek line is "Table full | {n} spectating" when a lobby is
+a spectator. (Why one pill: the reclaim happens whichever pill is
+pressed, so a grayed "Sit down" would describe a distinction that
+doesn't exist. `peek` is deliberately tokenless — a device token is a
+bearer secret and has no business in a URL — so the pill can't say
+"Rejoin" specifically without a wire change.) The peek line is "Table full | {n} spectating" when a lobby is
 full, else "{seated} players | {n} spectating" (`strings.js
-peekFull/peekPlayers`, Aditya's wording). Toolbar pills: Invite
+peekFull/peekPlayers`, Aditya's wording). Toolbar, in order: the game
+clock (cities' `toolbarLead`, see "The game clock") · Invite
 (copy link) · **View Settings** (final copy, Aditya's; a popover showing
 players/timer/betting, available in any phase so the rules are always
 one hover away — hover is a transient peek, **click pins it open**
 through the shared popover kit, so Esc/outside-click dismiss it and the
-pin survives toolbar re-renders) · Watch/Sit toggle where legal · Leave
-· host-only
-Close. **Since 2026-10-28 the toolbar matches mahjong's:** cities opts into
-the shell's `iconToolbar` (Invite, Settings, Sit/Stand, Leave and Close as
-link, cog, sit/stand, door and power glyphs, the words kept as tooltip and
-accessible name) and `openButton` (the + / sit button beside the code in
+pin survives toolbar re-renders) · **Fullscreen** (the shared pill,
+`fullscreenPill` in `games/table.js`: the browser's F11 as a button; the
+whole page goes fullscreen and the layout is unchanged; its glyph and
+label, Fullscreen / Minimize, follow `fullscreenchange`, so Esc and F11
+keep it right; no pill where the browser has no fullscreen, such as
+iPhone Safari) · Watch/Sit toggle where legal · Leave · host-only
+Close. The toolbar matches mahjong's: cities opts into
+the shell's `iconToolbar` (Invite, Settings, Fullscreen, Sit/Stand, Leave
+and Close as link, cog, corner-arrow, sit/stand, door and power glyphs,
+the words kept as tooltip and accessible name) and `openButton` (the + / sit button beside the code in
 place of the gate). Both are shell code; [mahjong.md](mahjong.md) describes
 the glyphs and the arrival. Its two strings (`openPrompt`, `guestName`)
 copy mahjong's wording. Deep links `cities/#code`. **No meta line** under the bar (a
@@ -639,7 +661,7 @@ exception, a single card (see "The stage" below):
 **The stage (mahjong's, his ask 2026-10-28).** Every phase fills one
 footprint: the board's 42rem + gap + the role row, `--cstageh` in
 cities.css. The role row holds at least `--croleh` (15.5rem: Press's
-242px at 1440 wide, the tallest of the six skins, plus slack), so the
+242px at 1440 wide, the tallest of the three skins, plus slack), so the
 footprint is the same in every skin. **The lobby is one card**: only the
 big tile shows, at the full stage height, holding the settings and seats;
 dice, players, log and role sit it out. Start melts that card's border
@@ -673,9 +695,8 @@ lobby) melts back into the one card. The engine is shared,
    Each kind waits `--lay-gap` after the last, and each piece sets down over
    `--lay-drop`. That is about 4.4 s on the base board, morph included.
 4. **Only then may the first player place.** `stageTable` holds every
-   broadcast behind the opening, so a bot that goes first waits too
-   (measured: its first settlement shows 4.50 s after the flip, the lay
-   ends at 4.44 s). The placement targets stay off while `laying()`.
+   broadcast behind the opening, so a bot that goes first waits too.
+   The placement targets stay off while `laying()`.
 Every beat is pinned to the document timeline, so a render mid-lay picks
 it up where it stands. A reconnect mid-opening, or reduced motion, just
 shows the board.
@@ -745,9 +766,7 @@ shows the board.
   `turnEndsAt`/`serverNow` (client captures the clock skew per message),
   glows on the acting **human's** turn, turns urgent (red, pulsing)
   under 10 s, and shows the configured duration statically while a bot
-  is thinking. (Design note: the spec first put the timer as a drain bar
-  on the active player's strip; the dice-tile box is where it landed —
-  and the strip idea returned later as the **timer ring**, below.)
+  is thinking. The active strip carries the **timer ring**, below.
 - **Players tile.** One strip per seat, laid out as three regions: the
   **seat dot + name top-left**, the **VP / cards / dev stat column
   top-right** (right-aligned, 3 lines — it governs the strip height), and
@@ -906,7 +925,7 @@ shows the board.
   hooked on the `robber7` event — which only fires on the roll-of-7
   path, never a knight's robber move.
 
-A **universal layout rule** governs the bento (Aditya's, this pass): no
+A **universal layout rule** governs the bento (Aditya's): no
 UI piece may change size or offset another — **including across phase
 transitions** (creating a table, Start, game over). Tiles hold constant
 size and scroll internally (the locked log, the fixed-height big tile,
@@ -926,9 +945,10 @@ element is laid out at full size with `visibility: hidden`
   the sticky toasts are dropped through `clearFields` and the
   `onRematch` hook, so the lobby is clean.
 
-Desktop only, enforced twice: the nav link is not `data-nav-core`
-(mobile menu omits it), and below 56rem the page swaps the bento for a
-one-line desktop-only note (copy from `strings.js`).
+Desktop only: below 56rem the page swaps the bento for a one-line
+desktop-only note (copy from `strings.js`; the guard is at the end of
+`cities.css`). The phone menu lists the tab like every Games link, so a
+phone lands on that note.
 
 ### Game palette (the carve-out)
 
@@ -938,9 +958,9 @@ block: terrain fills (wood/brick/wheat/sheep/ore/desert/sea), the six
 **preset** seat colors (red, blue, green, orange, purple, teal — chosen
 to stay distinct for common color-vision deficiencies), number-token
 ink (red for 6/8). Everything else on the page uses semantic tokens and
-must survive all 30 combos.
+must survive all 18 combos.
 
-**Seat colors are player-pickable** (this pass): the presets are the
+**Seat colors are player-pickable**: the presets are the
 auto-assigned defaults, but in the lobby a seated player's dot (and,
 for the host, a bot's) is a button that slides open a picker — the six
 preset swatches, a seventh device-local slot holding the last custom
@@ -957,8 +977,7 @@ hex is the player's own eyes' responsibility.
 Until Aditya's hand-drawn sprites land, every art surface is a
 geometric placeholder in these palette colors — rectangles for cards,
 circles for tokens/icons, flat hex fills (see the placeholder-art
-decision above). **Live PNG swap points** (2026-07-22, branch
-`cities-art-polish`; the full contract lives in
+decision above). **Live PNG swap points** (the full contract lives in
 `assets/sprites/cities/README.md`): every sprite is probed once at
 load and replaces its placeholder the moment the file exists —
 `robber.png` (the robber circle), `res-{resource}.png` (inline at text
@@ -970,7 +989,7 @@ the board clips it with the vector hexagon so the silhouette never
 stair-steps), and `die-{1..6}.png` (each rolled die face, the whole
 face filling the die box edge to edge; the pre-roll `–` stays a
 numeral). Committed starters are pixel-editable in place. Resource
-cards now wear their resource color head to toe (`.cities-card--res`,
+cards wear their resource color head to toe (`.cities-card--res`,
 fixed white ink — part of this carve-out); sprites ride inline inside
 the count span, so **a card with art is byte-identical in size to one
 without** (the universal layout rule holds, art or no art).
@@ -1067,10 +1086,10 @@ typed events the log and ledger consume.
 - **Randomness**: `crypto.getRandomValues` for dice, shuffles, steal
   targets — always in the DO, passed into `engine.js` via `ctx.rand`
   (the mock threads the same `ctx` seam with `Math.random`).
-- **Bot takeover**: the mock's phantom AI ports verbatim. The old
-  lobby auto-fill is gone on BOTH sides (2026-07-21) — a bot drives a
-  seat the host added via `addBot`, or whose human left mid-game (grace
-  expired) or was kicked. Same `driveStep` loop, now paced by the alarm.
+- **Bot takeover**: the mock's phantom AI ports verbatim. A bot drives
+  a seat the host added via `addBot`, or whose human left mid-game
+  (grace expired) or was kicked; there is no lobby auto-fill. Same
+  `driveStep` loop, paced by the alarm.
 - **Abuse guards**: per-socket command cap **30 msgs / 10 s** riding
   the WS attachment — a **soft drop** (one `error:"flood"` as it first
   trips, then silence till the window rolls; never a socket close, so a
@@ -1083,45 +1102,6 @@ typed events the log and ledger consume.
 - **Message hygiene**: 16 KB cap, every payload rebuilt field-by-field
   (never trust a client blob), locations validated against the board's
   derived adjacency before touching state.
-
-## State of the tab
-
-**Built and live.** The rules engine (`engine.js`, with an inline
-`selfTest()` of 69 assertions that runs fuzzed games under a
-resource-conservation invariant — `node cities/engine.js`),
-`board-data.js`, both transports, and the whole bento UI: gate, lobby,
-SVG board, placement, dice tile, the two-column play area with in-panel
-build/trade trays and in-hand dev cards, the full-height trade overlay,
-the locked log, the discard/robber/steal interrupts, game over + stats,
-and the View-settings hover pill. The worker (`../DeetsCities`,
-`cities-api.deets.solutions`) vendors `engine.js`, `board-data.js`,
-`colors.js` and `table-do.js` verbatim and is deployed; a 13-assertion WS
-integration test (grace → returned → takeover → reclaim → flood) passed
-against both `wrangler dev` and prod.
-
-The turn timer and the seat accent are **not** cities' own — they are the
-shell's ([games.md](games.md), "Turn timer").
-
-**Partly built — spectator betting.** The server half works: the host
-toggle, a 100-chip grant to each spectator, the `bet` verb, `you.chips`
-on the wire, and settlement of the book at game over (cities' existing
-`onGameOver()` override). What is missing is the **client**: nothing in
-`cities.js` ever sends a `bet`, so there is no way to place one. A
-spectator sees their chip count and `bettingSoon` — "Spectator betting
-lands in a later build." The design for the missing panel is in
-"Betting" above.
-
-**Not built — Aditya's passes.**
-
-- **Copy**: none of `cities/strings.js` carries `[ph]` any more. He
-  cleared every remaining prefix at once (chat, 2026-10-28), so the
-  values stand as written; Claude edits none of them, and a new string
-  still starts with `[ph]`.
-- **Art**: the board and cards are geometric placeholders under
-  `assets/sprites/cities/`, swappable by landing a file at the same path
-  and size.
-- **A real two-browser game**, which is the only way to exercise the
-  disconnect/rejoin paths the mock doesn't model.
 
 ## Open questions (deferred, not blockers)
 

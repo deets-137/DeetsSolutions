@@ -41,7 +41,7 @@ plans, finishes, or parks work, update its Next up in the same commit.
 
 Start at [README.md](README.md). One line per doc, no status here: each
 doc's status (`live`, `built`, `designed`, `project`, `parked`, `idea`,
-`foundation`, `sop`) is in its front matter, and where things stand is in
+`foundation`, `sop`, `archived`) is in its front matter, and where things stand is in
 HANDOFF. **Lessons already paid for: [docs/LESSONS.md](docs/LESSONS.md).**
 
 | Topic | Doc |
@@ -54,14 +54,16 @@ HANDOFF. **Lessons already paid for: [docs/LESSONS.md](docs/LESSONS.md).**
 | **Designing a NEW game** | **[design-language.md](docs/design-language.md)** |
 | Per-game | [cities.md](docs/cities.md), [mahjong.md](docs/mahjong.md), [poker.md](docs/poker.md) |
 | Real-time games (DeetsDoom, parked) | [realtime.md](docs/realtime.md) |
-| Retired work, kept for reference (DeetsTanks, retired 2026-11-23) | [docs/archive/](docs/archive/) |
+| Retired work (DeetsTanks, the old skins, the first-run walk) and each doc's dated history (`<doc>-history.md`), kept for debugging | [docs/archive/](docs/archive/) |
 | Bot brains + difficulty tiers | [bots.md](docs/bots.md) |
-| Other tabs | [league.md](docs/league.md), [radio.md](docs/radio.md), [youtube.md](docs/youtube.md), [spotify.md](docs/spotify.md), [data.md](docs/data.md) |
+| DeetsBets (bets in cities and mahjong; an idea) | [bets.md](docs/bets.md) |
+| Other tabs (Radio and League are retiring, not maintained) | [league.md](docs/league.md), [radio.md](docs/radio.md), [youtube.md](docs/youtube.md), [spotify.md](docs/spotify.md), [data.md](docs/data.md) |
 | Accounts + game stats | [accounts.md](docs/accounts.md), [accounts-setup.md](docs/accounts-setup.md), [stats.md](docs/stats.md) |
 | DeetsMusic page (`deetsmusic/`): status, installs, releases, boards | [support.md](docs/support.md) |
 | DeetsBall's demo pages (`ball/`, `ball/draft/`): a demo, not the product | [ball.md](docs/ball.md) |
-| DeetsMusic page's product pass | [deetsmusic-page-pass.md](docs/deetsmusic-page-pass.md) |
+| DeetsMusic page's product pass (shipped 2026-10-06, archived) | [archive/deetsmusic-page-pass.md](docs/archive/deetsmusic-page-pass.md) |
 | DeetsMusic web demo (`deetsmusic/demo/app/` is a build copy — never hand-edit) | DeetsMusic repo `docs/features/WEB-DEMO.md` |
+| DeetsHealth demo (`deetshealth/demo/app/` is a build copy — never hand-edit) | DeetsHealth repo `docs/ops/PUBLIC-DEMO.md` §11; [architecture.md](docs/architecture.md) |
 | A Status row for DeetsMusic's rooms worker | [rooms-status.md](docs/rooms-status.md) |
 | **DeetsMusic Rooms on the site** (the Radio tab rebuilt) | **[rooms-web.md](docs/rooms-web.md)** |
 | Cloudflare free-tier costs; SOTD × Bluesky; resume usage numbers | [free-tier.md](docs/free-tier.md), [bluesky.md](docs/bluesky.md), [usage-numbers.md](docs/usage-numbers.md) |
@@ -83,7 +85,7 @@ narrowest file that needs it.
 - `styles/main.css` — one section per non-game tab. **No imports of its own**
   — never link it without chrome.
 - Games never link `main.css`: `chrome.css` → `table.css` → `<game>/<game>.css`.
-- `.page-bar` (Home, Resume, Cool Stuff) mirrors the journals' `.sotd__bar`
+- `.page-bar` (Home, Resume, Portfolio and others) mirrors the journals' `.sotd__bar`
   geometry — keep the two in sync.
 - `_headers` (repo root) holds CSS/JS to `max-age=0, must-revalidate`,
   overriding Cloudflare Pages' 4-hour asset default. Without it a deploy
@@ -94,7 +96,8 @@ narrowest file that needs it.
 ## Duplication: deliberate in journals, forbidden in games
 
 - **Journals each carry their own toolbar/popover kit** — `sotd.js`,
-  `movies.js`, `league/league.js`, `radio/radio.js`. That keeps them
+  `movies.js`, `league/league.js`, `radio/radio.js` — and `ball/ball.js`
+  (DeetsBall's demo copied it from `movies.js`). That keeps them
   self-contained, so a fix to that machinery in one **must be mirrored in the
   others**.
 - **Games share `games/table.js`** and must not start another copy.

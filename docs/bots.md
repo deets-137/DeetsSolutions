@@ -1,7 +1,7 @@
 ---
 status: live
 sources: [poker/engine.js, cities/engine.js, mahjong/engine.js, games/table-do.js, scripts/poker-bot-duel.js]
-updated: 2026-10-27
+updated: 2026-12-13
 ---
 # Bots
 
@@ -174,7 +174,7 @@ shell only *renders* it.
   because nobody chose one for it. It plays the default rather than
   inheriting whatever the host last typed.
 - A game that declares **no** tiers gets no picker and nothing else
-  changes. That is DeetsShips today (`ships.md`, on the unmerged `DeetsShips` branch); its bot is a
+  changes. That was DeetsShips (`ships.md`, never merged; branch deleted 2026-12-13, last commit `922f106`); its bot was a
   deliberate v1 anchor.
 
 The tiers are **parameters over one brain**, never separate brains. A

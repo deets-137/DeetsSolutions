@@ -4336,7 +4336,7 @@ html:has(.section-nav) { scroll-behavior: smooth; }
 /* Your posts: Aditya replied since this browser last opened the thread (deetsmusic.js checkMine). */
 .dm-chip[data-tone="reply"] { color: var(--title); border-color: var(--go); }
 
-/* ── Product pass 1 (docs/deetsmusic-page-pass.md §3): features,
+/* ── Product pass 1 (docs/archive/deetsmusic-page-pass.md §3): features,
    screenshots, requirements + trust. `.dm-pitch` because `.dm-feats` is
    the release notes' two-pane. Items are the earlier-release cards'
    species (surface fill, control radius, keyline). The tagline lives in

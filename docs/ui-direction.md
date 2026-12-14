@@ -179,7 +179,7 @@ Every `[hidden]` popover animates in and out with no JS, using `@starting-style`
 - **Ocean since 2026-10-06:** the site's Ocean is the app's painted swell (three bands from
   a worker) plus a glow in today's Song of the Day cover color, not the masked wave trains.
   See [ui.md](ui.md) "Motion" (Ambient layers) and
-  [deetsmusic-page-pass.md](deetsmusic-page-pass.md) §7.
+  [deetsmusic-page-pass.md](archive/deetsmusic-page-pass.md) §7.
 
 ### Other reduced-motion gaps to close while you're in there
 - `--hover-lift` transforms

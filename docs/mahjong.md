@@ -1,7 +1,7 @@
 ---
 status: live
 sources: [mahjong/engine.js, mahjong/mahjong.js, mahjong/mahjong.css, mahjong/transport-mock.js, scripts/build-mahjong-tiles.py, styles/skin.css, games/stage.js, games/seating.js]
-updated: 2026-11-04
+updated: 2026-12-13
 ---
 # DeetsMahjong — the Hong Kong mahjong tab
 
@@ -20,6 +20,8 @@ vendors the engine verbatim. **The worker is built and deployed, and
 (see "Disconnects" below). Read
 [architecture.md](architecture.md) for site-wide conventions and
 [cities.md](cities.md) for the patterns this tab copies deliberately.
+Dated history (tuning narratives, measurements, fixes) lives in
+[archive/mahjong-history.md](archive/mahjong-history.md).
 
 ## Decisions already made (chat, 2026-07-23)
 
@@ -28,10 +30,9 @@ vendors the engine verbatim. **The worker is built and deployed, and
 - **Flowers are in** (8 bonus tiles, replacement draws, flower faan).
 - **Minimum faan is a host table setting**: quick picks 0 / 1 / 3
   (default **3**) plus a custom text box (0–13).
-- **Faan cap is fixed at 13** (the engine's default). It was a host
-  setting (8 / 10 / 13) until 2026-10-25, when he dropped the row as
-  never used; `capFaan` stays in the engine and worker settings, so no
-  re-vendor. Limit hands score the cap outright.
+- **Faan cap is fixed at 13** (the engine's default; his call, no
+  settings row, as it was never used). `capFaan` stays in the engine and
+  worker settings. Limit hands score the cap outright.
 - **Beginner (the chick), his design 2026-10-25.** A per-seat flag: a
   beginner wins at **0 faan** (chicken hands count) while everyone else
   keeps the table minimum — `Engine.minFaanFor(g, seat)`, the one gate
@@ -243,6 +244,15 @@ the engine's bot brain exactly like a bot, but `baseView`
 no tier. It exists to try per-player UI (the Beginner toggle) on one
 browser. The worker has no such seat.
 
+**Old mock saves (mock only).** The mock keeps its tables in
+`localStorage`. `games/table-mock.js` boots them on first use, never on
+load, so a live page (no `?mock`) never revives a dev save and drives
+its bots in the background. Mahjong's spec adds `reviveGame(g)` in
+`mahjong/transport-mock.js`: a claim window saved before the claim
+tiers has no `ask` / `tier`, so it asks every claimant at once, as the
+last tier, and resolves. See [games.md](games.md) (the file map's
+`table-mock.js` line).
+
 ## Page layout — the bento
 
 Cities' grid verbatim (big 42rem + dice / players / log right column +
@@ -283,9 +293,9 @@ shouldn't jitter). Lobby, seating, play and the stats reveal all fill the
 play layout's footprint, `--mjstageh` in mahjong.css: board + gap + rack
 on desktop, bar + gap + merged board below 64rem (`--mjbarh` is the
 desktop wall panel's height). `--mjrackh` and the
-narrow `--mjboardh` are the measured maxima across all six skins plus
+narrow `--mjboardh` are the measured maxima across all three skins plus
 slack. Raise them if the rack or merged board grows. A phase change
-moves only the dividers (the seams, 2026-10-25; shared since 2026-10-28 in
+moves only the dividers (the seams, shared in
 `games/stage.js`, see [games.md](games.md), "The stage"): each
 panel whose rect changes is cloned just before the render (a ghost,
 its CSS animations landed on their end state and its scroll kept) and
@@ -307,7 +317,7 @@ dividers are half dissolved. A **new hand** builds the wall, side by side
 from the dealer. **The break** deals the hands seat by seat from the dealer
 (my rack in my turn), tile by tile. Siblings step apart, each level at
 `WAVE_NEST` (0.6) of its parent's step, and the whole tree is fitted to the
-skin's `--wave-span` (Press 0.35s, Ocean 0.7s, else 0.5s). Each piece rises
+skin's `--wave-span` (Press 0.35s, Ocean 0.7s, Cyber the 0.5s default). Each piece rises
 by the skin's `--boot-rise` over `--boot-dur` / `--boot-ease` (the look
 change's own arrival), on `translate` / `scale` so a side seat's rotation
 is untouched, to an implicit end keyframe so a dimmed piece lands on its
@@ -345,8 +355,15 @@ its path verbatim and turns `--cog-step` per click, never unwinding; the
 links part and rejoin; the arrow flies out before the table is left).
 Tokens: `--icon-*` / `--cog-step` in `skin.css`. Glyph nodes are built
 once and moved into each toolbar rebuild so a Web Animation survives it.
+**Fullscreen** (the shared pill, `fullscreenPill` in `games/table.js`,
+after Table Settings) is the browser's F11 as a button: the whole page
+goes fullscreen and the layout is unchanged. Its icon is two corner
+arrows that fly out and come back pointing in; Minimize runs it the
+other way. The glyph follows `fullscreenchange`, so Esc and F11 keep it
+right, and a browser with no fullscreen (iPhone Safari) gets no pill.
+See [games.md](games.md).
 
-**The open button (2026-10-26, his design).** Mahjong opts into the shell's
+**The open button (his design).** Mahjong opts into the shell's
 `openButton`, which replaces the gate with one button, right-aligned in the
 bar. It shows **+** for a code nobody holds and the sit glyph for a table that
 exists. Inside a table it is gone (the toolbar owns the bar) until Enter reads
@@ -357,11 +374,10 @@ hands a returning token its seat). A click spins the + a quarter turn (the
 sit arrow dips instead). Then the table unfurls top-down (`--unfurl`) and the
 lobby's rows wave in (`--wave-in`, `--wave-step`). Each rebuild pins the new
 rows' animations to the same start time, so a broadcast mid-wave doesn't
-restart it. Each row animates from one keyframe to its own resting opacity:
-an explicit `opacity: 1` end once lit the dimmed rows (open seats, a disabled
-Start) and snapped them back, a second wave. A click always reads the code
-again: a remembered read went stale after a table closed, and the + tried to
-join it ("No such table."). An empty box makes up a word-word code
+restart it. Each row animates from one keyframe to its own resting opacity,
+so the dimmed rows (open seats, a disabled Start) land dim. A click always
+reads the code again, since a remembered read goes stale once a table
+closes. An empty box makes up a word-word code
 (`jade-heron`). A guest with no name opens as "Guest". A taken name comes in
 as "Name 2" (then 3, …). Either way, a seated arrival lands with its seat's
 rename editor open.
@@ -452,16 +468,11 @@ still swapped for the "needs a wider screen" note (shared shell). Contents:
   the dealer's first turn, the break roll and the deal. The worker and
   the mock both grant it through `deadlineBonusMs`. The shell's readout
   never shows more than the budget, so the clock holds at full while the
-  page plays and starts counting when the dealer can act. Measured in the
-  mock at 45 s: the dealer has 44.8 s when the Roll appears and 44.1 s at
-  their first discard. The lengths in `OPENING_MS` mirror the default
-  skin's tokens; retune them together. Two fixes came with it. The
-  table base now stamps the deadline before it builds a broadcast; it
-  used to carry the previous obligation's. And held messages no longer
-  reset the clock skew, which had made the readout run about 3 s long.
-  Also: the deal keeps its own end timer. It once rode the tile queue's
-  beat, which a hidden tab clears, and the dealer's drawn tile stayed
-  hidden.
+  page plays and starts counting when the dealer can act. The lengths in
+  `OPENING_MS` mirror the default skin's tokens; retune them together.
+  The table base stamps the deadline before it builds a broadcast, and
+  held messages never reset the clock skew. The deal keeps its own end
+  timer, not the tile queue's beat, which a hidden tab clears.
 - **Players tile**: seat strips (the shared `--gseat` accent edge, the
   shell's `.gt-ring` timer on **every** active dot — a claim window waits
   on several seats at once — Away dimming, bot tags, score + tile count,
@@ -480,7 +491,7 @@ still swapped for the "needs a wider screen" note (shared shell). Contents:
   a win is on and then glows alone, and Scoring opens the guide. The
   guide is the viewer's own layer over the board (`[data-mj-guide]`),
   rebuilt only when what it shows changes, so a bot's move never eats a
-  click on it or on Scoring (2026-10-27). A
+  click on it or on Scoring. A
   **Kong** pill shows above it only while a kong is declarable (his
   calls, 2026-10-25). Below 48rem the controls leave the column for a
   row under the hand: the split button and Kong on the left, Auto-Arrange
@@ -528,11 +539,7 @@ still swapped for the "needs a wider screen" note (shared shell). Contents:
 
 ### Tile flights
 
-(Built 2026-10-26 from his contact-sheet review: a perfectly neat pond, no
-sound, everything else as proposed.) Before this, every tile was already in
-its final place when its chip launched, so a copy flew over the real tile;
-chips flew centre to centre, popped in from scale 0 and shrank out; and a
-discard and the next draw left on the same frame, overlapping the next turn.
+His calls: a perfectly neat pond, no sound.
 
 **The turn plays in order.** A broadcast still renders the instant it
 arrives. What it *moved* becomes steps in a client-side queue (`TQ` in
@@ -587,7 +594,7 @@ To step through a flight: [tooling.md](tooling.md) §3 (`clock/freeze`,
 `clock/step`, `trap`). The tab must be visible: a window behind others
 goes hidden, and hidden tabs don't fly.
 
-Token discipline: chrome rides theme/skin tokens (all 30 combos); the
+Token discipline: chrome rides theme/skin tokens (all 18 combos); the
 **tile faces, backs, dice, and felt are the carve-out** (`--mj*` literals
 on `.mj`). Seat colors are NOT part of this carve-out — they fill the
 shared `--gseat-N` slots every game table uses (styles/table.css).
@@ -597,8 +604,7 @@ shared `--gseat-N` slots every game table uses (styles/table.css).
 One table deadline at a time (`turnEndsAt` in every broadcast, ticked
 client-side off `serverNow` skew): seating rolls, the break roll, the
 discard turn — all `timerSec` when a HUMAN must act. Claim windows have
-no deadline: they wait until the asked tier answers (his call, 2026-10-27;
-before, they capped at 10 s and auto-passed). The hand-over interstitial has none: `nextHand` is a host verb
+no deadline: they wait until the asked tier answers (his call). The hand-over interstitial has none: `nextHand` is a host verb
 (`HOST_VERBS`, [games.md](games.md)), so the table can talk between hands
 and moves on when the host deals (his call, 2026-10-27).
 
@@ -631,9 +637,9 @@ Bots act on their own ~700 ms cadence, timer or no timer.
 
 `strings.js`, radio/cities convention: Claude adds only `[ph]`-prefixed
 placeholders; Aditya rewrites and drops the prefix; nothing carrying
-`[ph]` ships. Aditya's copy pass landed 2026-07-23 — every string in the
-file is now handwritten, so Claude edits none of them; only newly wired
-UI arrives as `[ph]` and waits for him.
+`[ph]` ships. Every string in the file is handwritten (zero `[ph]` left),
+so Claude edits none of them; only newly wired UI arrives as `[ph]` and
+waits for him.
 
 ## Art
 
@@ -650,11 +656,10 @@ The tile box has its own face and edge colors under the sprite, so Blue
 also sets `data-mj-deck` on `<html>`, and mahjong.css recolors `.mj-tilef`
 from it. That palette and `BLUE` in the script must match. Dice and the
 wind chips stay ivory.
-Every file of both decks is probed once at load; a face with no sprite
+Every file of every deck is probed once at load; a face with no sprite
 falls back to the CSS glyph. The deck is a **per-viewer** setting, not a
-table one (`deets-mahjong-deck` in localStorage; `"blue"` default for now, his call
-2026-11-04, to revisit in a few days; it was `"numeral"`. A viewer who ever
-picked a deck keeps it) —
+table one (`deets-mahjong-deck` in localStorage; `"blue"` is the default,
+his call. A viewer who ever picked a deck keeps it) —
 tile art is a legibility call, so no host picks it for anyone else and it
 never touches the wire. Two mirrored controls write it: the lobby chips
 (live for guests, unlike the host-only faan/winds/timer rows above them)
@@ -705,7 +710,7 @@ at once.
 **Not built — Aditya's passes.**
 
 - **Art**: tiles render as generated placeholders under
-  `assets/sprites/mahjong/{numeral,traditional}/`. Drop in
+  `assets/sprites/mahjong/{numeral,traditional,blue}/`. Drop in
   `tile-{id}.png` / `back.png` at the same sizes to replace them;
   `scripts/build-mahjong-tiles.py` regenerates the templates.
 - **A real four-browser game** — the mock models no disconnects, so

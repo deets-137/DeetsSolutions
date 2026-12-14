@@ -1,14 +1,20 @@
 ---
 status: live
 sources: [poker/engine.js, games/table.js, styles/table.css, scripts/build-poker-chips.py]
-updated: 2026-08-05
+updated: 2026-12-13
 ---
 # DeetsPoker — no-limit hold'em, 2–12 seats
 
-The poker tab: no-limit Texas Hold'em played as a **cash game** on the
+The poker page: no-limit Texas Hold'em played as a **cash game** on the
 shared table foundation ([games.md](games.md) — read that first; this file
-covers only what makes poker itself). Built on branch `gamba`,
-design settled with Aditya in chat 2026-08-03.
+covers only what makes poker itself). Dated history (build phases,
+measurements, first attempts) lives in
+[archive/poker-history.md](archive/poker-history.md).
+
+**An unlisted page** (his call, 2026-11-24). Poker is not in the Games
+nav menu, which lists only Cities and Mahjong. `/poker/` still loads,
+and Portfolio (`portfolio/index.html`) and the Profile page
+(`profile/profile.js`) link to it.
 
 ```
 poker/index.html         the page (bar + bento)
@@ -21,29 +27,23 @@ assets/sprites/poker/    chip art (templates: scripts/build-poker-chips.py)
 ../DeetsPoker/           the worker repo (src/index.js is the mock's port)
 ```
 
-`node poker/engine.js` runs the engine's self-checks (387 at last count).
+`node poker/engine.js` runs the engine's self-checks (390 passes).
 `node scripts/poker-bot-duel.js` measures the bot tiers ([bots.md](bots.md)).
 
-## Build phases
+## The worker and the mock
 
-**Phase 1: mock-first.** The whole game was built and reviewed against
-the in-page mock, which ran WITHOUT `?mock` behind a `mockDefault: true`
-flag in poker.js's shell config. Everything the worker would need was
-shaped for vendoring from the start: `engine.js` is the contract file,
-the mock spec is the DO subclass hook-for-hook. The flag is gone now, but
-the shell hook stays — the next game gets to build this way too.
+`../DeetsPoker` is live at `poker-api.deets.solutions` — a `PokerTable`
+subclass of the shared `GameTable` base, vendoring `table-do.js`,
+`colors.js` and `poker/engine.js` byte-identically, and porting
+`transport-mock.js` hook for hook (the mock is the reference
+implementation; where the two disagree, the mock is right). It carries
+the away-seat half of the base (see "Stepping away") and the stats hooks
+(`poker_seats` counters on the accounts D1, `score` = net cents).
 
-**Phase 2: the worker (LIVE).** `../DeetsPoker` is deployed at
-`poker-api.deets.solutions` — a `PokerTable` subclass of the shared
-`GameTable` base, vendoring `table-do.js`, `colors.js` and
-`poker/engine.js` byte-identically, and porting `transport-mock.js` hook
-for hook (the mock is the reference implementation; where the two
-disagree, the mock is right). The away-seat half of the base landed with
-it (see "Stepping away"), as did the stats hooks (`poker_seats` counters
-on the accounts D1, `score` = net cents).
-
-The mock is still one `?mock` away and is still where a rules change gets
-tried first. Three checks guard the pair, all dependency-free:
+The mock is one `?mock` away and is where a rules change gets tried
+first. The shell's `cfg.mockDefault` hook (a mock without `?mock`) stays
+for the next game built mock-first; poker no longer sets it. Three
+checks guard the pair, all dependency-free:
 `node src/engine.js` (the rules), `scripts/check.mjs` (the results
 payload maps onto the D1 columns), `scripts/check-table.mjs` (the away
 paths, through the real DO over fake sockets — the mock models no
@@ -122,9 +122,7 @@ grace-expiry bug and somebody's stack).
   assigned by **`Colors.freeColor`** — see docs/games.md, "Seat colors".
   poker.js still auto-recolors its own seat when a PROFILE color lands on
   someone (the table can't see that one coming), now drawing from the
-  same generator. The old "two bots past seat six share a preset" gap is
-  closed: it was every seat past the sixth, not two, and they shared an
-  identical hex rather than a near one.
+  same generator, so no two seats share a hex.
 
 ## Hand Rankings + the made hand (chat 2026-08-04)
 
@@ -133,12 +131,10 @@ cards at 1.5x, **what you actually hold**, and a **Hand Rankings** button
 pinned to the bottom (`margin-top: auto`).
 
 That line's slot is also where **"You're in at the next deal"** goes when
-you are waiting to be dealt in (his call, 2026-08-05). It used to sit
-beside the empty card slots, where it read as a caption on the
-right-hand one; it is the same kind of sentence as the made hand — what
-you are holding, or why you are holding nothing — so it takes the same
-place, blanked when there is nothing to say so the two branches reserve
-identical height.
+you are waiting to be dealt in (his call). It is the same kind of
+sentence as the made hand — what you are holding, or why you are
+holding nothing — so it takes the same place, blanked when there is
+nothing to say so the two branches reserve identical height.
 
 The made-hand line is computed CLIENT-SIDE from your own two cards plus
 the public board — `Engine.bestOf` is already exported, and asking the
@@ -177,18 +173,15 @@ so the **Rotation** toolbar pill lets the viewer pick:
 
 Display only — a per-viewer localStorage preference
 (`deets-poker-rotate`), nothing on the wire, and two people at the same
-table may read it differently. Rotate Seats was the original and only
-behavior; it is a real convention (the button anchors the geometry) but
-it means the table rearranges itself every hand, which is the opposite
-of what a table is for. Hence the default flip.
+table may read it differently. Why Rotate Dealer is the default: Rotate
+Seats is a real convention (the button anchors the geometry), but the
+table rearranges itself every hand, which is the opposite of what a
+table is for.
 
-Related, same conversation: the **1** and **2** blind badges now wear the
-dealer's dress. They were a transparent variant inked in `--pkface` —
-ivory on a seat pill whose background is `--menu-surface`, which is ivory
-in all three light themes. 10–26 redmean units apart, against
-`colors.js`'s own `MIN_DIST` of 60: not subtle, *invisible*, and only in
-half the themes. A carve-out literal used as a foreground is the failure
-mode to watch for here.
+The **1** and **2** blind badges wear the dealer's dress. A carve-out
+literal used as a foreground is the failure mode to watch for here: an
+ivory `--pkface` ink on a `--menu-surface` pill vanishes in the light
+themes.
 
 ## The settings cascade (chat 2026-08-03)
 
@@ -217,8 +210,8 @@ also why the old "top chip ≈ a tenth of the buy-in" heuristic is *not* in
 the code — it would be a second rule able to contradict the first.
 
 - `Engine.suggestBlind(buyIn)` and `Engine.suggestChips(bigBlind, count)`
-  are pure and exported, so the lobby, the mock and (phase 2) the worker
-  all derive the same table.
+  are pure and exported, so the lobby, the mock and the worker all
+  derive the same table.
 - **`chipCount` is the lobby's `4 | 5` pill** — the ladder's only knob.
   It is a *parameter* of the cascade, not an override: flipping it
   re-derives. Typing a chip value is what freezes the ladder.
@@ -321,13 +314,11 @@ a label over your own chips only said what the chips already say. Both
 his call, chat 2026-08-03.
 
 **A bet pile** is the third, and the smallest: 5 × 2 over 3px bands, and
-no `×N` line at all. The size is measured, not chosen. The pot sits at
-`top: 60%` and reserves a full column plus its amount; the six o'clock
-seat is centred at 92% and stands ~82px tall, which leaves the bottom
-pile about 7% of the felt — some 29px. A felt tray reserves 40px on its
-own (`--pkside × 10`), so reusing it would have run chips through the
-pot at the seat a host most often takes. Five chips over 3px reserve
-15px. The amount **stays under the pile** (unlike the rail) because what
+no `×N` line at all. The size is measured, not chosen: the pile has to
+fit between the pot (`top: 54%`, a full column plus its amount) and the
+six o'clock seat (centred at 92%), and a felt tray's 40px
+(`--pkside × 10`) would run chips through the pot there. Five chips over
+3px reserve 15px. The amount **stays under the pile** (unlike the rail) because what
 a call costs you is a number you read, not a heap you judge.
 
 The pile is a **felt-level child**, not a row inside the seat. A seat is
@@ -339,23 +330,16 @@ need a target that exists before the chips land, and `visibility:
 hidden` keeps the layout `FLY.point` measures.
 
 **It sits on the seat's own ray, pulled `BET_PULL` PIXELS toward the
-middle** — `calc(<seat>% - cos(θ)·62px)`. A percentage ring was the
-first attempt and it overlapped the seat at the diagonals: a seat's box
-is sized in px (name + tag + a 40px tray ≈ 70px tall) and reaches ~35px
-inward whatever the felt measures, so a percentage pull clears it at 12
-and 6 o'clock, where the pull is mostly vertical, and not at all at 10
-and 2, where `sin` is small. A fixed pixel pull gives every angle the
-same clearance; the ring still scales with the felt because the anchor
-is a percentage.
+middle** — `calc(<seat>% - cos(θ)·62px)`. Why pixels: a seat's box is
+sized in px and reaches the same distance inward whatever the felt
+measures, so only a fixed pixel pull gives every angle the same
+clearance (a percentage pull overlaps the seat at the diagonals). The
+ring still scales with the felt because the anchor is a percentage.
 
-**The pot moved from `top: 60%` to `54%`** to pay for this. On a
-minimum-height felt the pot reserves ~58px, the six o'clock seat reaches
-~35px up from its 92% anchor and the pile between them wants ~28px:
-121px of content for the 125px between 60% and 92%, which is not a
-layout, it is a coincidence. 54% spends the dead gap that was sitting
-between the board and the pot and leaves the bottom pile ~24px of air.
+**The pot sits at `top: 54%`**, which leaves the bottom pile room
+between it and the six o'clock seat on a minimum-height felt.
 
-Two rules keep a stack from *looking* wrong, both learned the hard way:
+These rules keep a stack from *looking* wrong:
 
 - `flex: none` runs all the way down the tray, over a `max-content`
   width. A tray short of room would otherwise shrink its groups, and flex
@@ -404,10 +388,10 @@ costs you, and who may sit down after the cards are out.
 | **Rejoin** *(default)* | seat goes **away**, stack stays on the felt | only you: same token, or the same account from any device | nothing — the table is closed to newcomers |
 | **None** | seat **cashes out** | spectate only | nothing |
 
-The old separate **Seating** row (`open` / `lobby`) is gone: it was the
-same axis wearing a second name, and two controls that could contradict
-each other (a "lobby only" table at an `"anyone"` re-join) is a bug
-waiting to be filed.
+There is no separate **Seating** row: it would be the same axis wearing
+a second name, and two controls that could contradict each other (a
+"lobby only" table at an `"anyone"` re-join) is a bug waiting to be
+filed.
 
 An away seat is not dealt in, holds its chips, and keeps its name, color
 and token on the roster. `away` rides the seat view as a public boolean
@@ -448,7 +432,7 @@ call. Log line reads `… posts $X (ante)`; the event is
 
 ### What the worker does with an away seat
 
-`games/table-do.js` now carries the DO half — `AWAY_ACTION` /
+`games/table-do.js` carries the DO half — `AWAY_ACTION` /
 `ADOPT_ACTION` and the `awaySeat(i)` helper, the same pair the mock
 spells in lower case ([games.md](games.md), "Away seats"):
 
@@ -716,6 +700,15 @@ slot when bust). Card faces are geometric placeholders in the `--pk*`
 carve-out (felt, faces, backs); everything else rides the tokens, `gt-`
 nodes untouched.
 
+**The toolbar** keeps the shell's word pills (poker does not opt into
+`iconToolbar`). The shared **Fullscreen** pill (`fullscreenPill` in
+`games/table.js`, right after View Settings) reads "Fullscreen" /
+"Minimize" from `poker/strings.js`: the browser's F11 as a button, the
+whole page fullscreen, the layout unchanged. It follows
+`fullscreenchange`, so Esc and F11 keep it right, and a browser with no
+fullscreen (iPhone Safari) gets no pill. Poker's own pills (Rotation,
+End game) follow it through the `extraPills` hook ([games.md](games.md)).
+
 The big tile wears **three boxes**, toggled in `paint()`, because the
 three things it holds want different ones:
 
@@ -794,16 +787,16 @@ Two things the bot work turned up that are not about bots:
 
 | Change | File | Why |
 | --- | --- | --- |
-| `cfg.mockDefault` | `games/table.js` | phase-1 mock without `?mock` (poker no longer sets it — the hook stays for the next game) |
+| `cfg.mockDefault` | `games/table.js` | a mock without `?mock`, for building mock-first (poker no longer sets it — the hook stays for the next game) |
 | `S.standHover` → title on the mid-game Stand pill | `games/table.js` | "Cash out" |
 | `standCopy()` re-words that pill per render | `games/table.js` | "Sit out" outside `"none"` |
 | `awayAction` / `adoptAction` spec keys | `games/table-mock.js` | away seats (no live bots) |
 | Seat-row controls all one size (`1.6em`/font-inherit) | `styles/table.css` | Add Bot was the outlier at `0.78rem` |
 | `--gseat-6..11` fallbacks + `.pk` root | `styles/table.css` | 12-seat tables |
 
-`table-do.js` picked up one more in phase 2: **`AWAY_ACTION` /
+`table-do.js` carries one more: **`AWAY_ACTION` /
 `ADOPT_ACTION`** (additive, a no-op for a game that defines neither, so
-cities/mahjong/ships behave exactly as before — but they carry vendored
+cities and mahjong behave exactly as before — but they carry vendored
 copies and should be re-vendored when each is next touched). The rest of
 the worker-side halves — `sitIn`, `sitBack`, `endGame` — are poker's own,
 in `../DeetsPoker/src/index.js`.
@@ -870,11 +863,9 @@ width rather than guessing at it).
   as everyone else, and a counter would start from zero.
 
 **Both piles square up** and grow straight upward, like a deck someone
-has tapped level. The burn was fanned sideways at first — a heap of dead
-cards nobody tidies — but sitting next to the deck it read as a
-different-shaped *object* rather than as a second pile, so he squared it
-(chat 2026-08-04). `cardPile`'s `dx` still fans a pile; both callers
-pass 0.
+has tapped level (his call: a fanned burn read as a different-shaped
+*object* beside the deck). `cardPile`'s `dx` still fans a pile; both
+callers pass 0.
 
 A pile is one card box with its cards absolutely stacked inside it and
 offset by JS, so depth costs no size — both piles are pinned by their
@@ -912,17 +903,13 @@ and the `win` above already flew them.
 - The `handOverSec` dwell is a LOBBY setting only — like every other
   table setting, it can't be re-tuned once the game starts. The host's
   mid-game lever is the Next hand button.
-- **The worker's two secrets are SET** (2026-08-03, by rotation — the old
-  values were unrecoverable, so a fresh pair went to all five workers at
-  once via `DeetsPoker/scripts/put-secrets.mjs`; they must match
-  DeetsAccounts or auth degrades silently). Without `SESSION_SECRET`
-  every seat is a guest and cross-device return doesn't work; without
-  `INGEST_SECRET` a finished game waits in the DO's outbox.
+- **The worker's two secrets are set** and must match DeetsAccounts
+  (`DeetsPoker/scripts/put-secrets.mjs` sets them), or auth degrades
+  silently. Without `SESSION_SECRET` every seat is a guest and
+  cross-device return doesn't work; without `INGEST_SECRET` a finished
+  game waits in the DO's outbox.
 - The profile page prints poker's money counters only once it grows a
   cents formatter — `net`, `bought` and `biggest_pot` land in the
   database now but carry no label yet ([stats.md](stats.md)).
-- The copy pass is **done — three passes** (2026-08-03, 2026-08-04 ×2):
-  79 placeholders in the first, the showdown-polish batch in the second,
-  and the six bot-tier labels approved 2026-08-04 with the bots merge.
-  **Zero `[ph]` in `poker/strings.js`** — every string is his and off
-  limits to reword.
+- **Copy: done.** Zero `[ph]` in `poker/strings.js` — every string is
+  his and off limits to reword.

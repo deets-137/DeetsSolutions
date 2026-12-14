@@ -71,7 +71,7 @@
   /* Injected into <body> by controls.js, that a skin opts into; js/ocean.js
      paints the three depth bands from these colors (DeetsMusic's skin.css
      ocean block, values one to one). The swell, the glow and the neon
-     album light are ported: no heave or ripples (docs/deetsmusic-page-pass.md §7). */
+     album light are ported: no heave or ripples (docs/archive/deetsmusic-page-pass.md §7). */
   --ocean-display:      none;             /* ocean opts in */
   --ocean-water-top:    var(--canvas);    /* the water at the horizon … */
   --ocean-water-bottom: var(--canvas);    /* … and at the bottom (the deepest) */

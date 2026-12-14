@@ -19,8 +19,9 @@ a project-level reminder, and don't copy the full technical docs here.
 
 ## Rules to keep in view
 
-- Don't add dependencies, frameworks, build steps, or browser-loaded scripts.
-  The existing local-only `wrangler` dev dependency is an explicit exception;
+- Don't add dependencies, frameworks, build steps, or third-party/CDN
+  scripts; nothing the browser loads may come from `node_modules`. The
+  existing local-only `wrangler` dev dependency is an explicit exception;
   see `CLAUDE.md`.
 - Use the semantic color, shape, type, and motion tokens. Preserve support
   across the site's theme and skin combinations; follow the game-art

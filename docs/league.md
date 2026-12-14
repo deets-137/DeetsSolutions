@@ -1,9 +1,12 @@
 ---
 status: live
 sources: [league/index.html, league/league.js]
-updated: 2026-11-24
+updated: 2026-12-13
 ---
 # League tab
+
+> **Retiring, not maintained (his call).** The page still ships but has no nav link: it is
+> reached from Portfolio's League card (and the sitemap).
 
 The `league/` tab shows League of Legends stats for anyone who's been
 looked up — champion aggregates, Arena augment winrates, mastery, rank,
@@ -13,7 +16,7 @@ runtime: the worker holds the Riot API key, stores trimmed match rows in
 D1, and backfills each player's history in the background.
 
 **Status**: worker deployed and crawling at `api.deets.solutions`; the
-page works locally but isn't committed/published yet.
+page is published.
 
 ## Constraints that drive the design
 

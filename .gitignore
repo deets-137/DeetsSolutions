@@ -29,7 +29,3 @@ package-lock.json
 # Apple Music signing credentials (DeetsRadio) — only the README is tracked.
 scripts/secrets/*
 !scripts/secrets/README.md
-
-# Local-only working notes / archives (not part of the site).
-# Top-level docs/*.md is tracked — that's the repo's tech documentation.
-docs/archive/

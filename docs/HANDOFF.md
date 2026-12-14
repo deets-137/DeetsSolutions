@@ -1,7 +1,7 @@
 ---
 status: sop
 sources: []
-updated: 2026-12-07
+updated: 2026-12-13
 ---
 # Deets.Solutions — Handoff / Status
 
@@ -78,15 +78,15 @@ search and kept drafts. A `mock.js` bug that hung every mock thread read is fixe
 [support.md](support.md), "Organized for one look and depth".
 - *Next:* nothing open. Check `/deetsmusic/admin/` live once Pages has deployed.
 
-**2026-12-02 — DeetsHealth demo page (BUILT on branch `deetshealth-demo`, not merged, not
-pushed; his visual pass done).** `/deetshealth/demo/`: the DeetsHealth console's shell build in
+**2026-12-02 — DeetsHealth demo page (MERGED to `master` and pushed, so LIVE on Pages; his
+visual pass done).** `/deetshealth/demo/`: the DeetsHealth console's shell build in
 a frame (`app/` is a build copy from the DeetsHealth repo, `npm run shell:publish` there: never
 hand-edit), a role picker standing in for a login, and Start over. Its `_headers` block carries
 the console's own CSP, enforced. Words approved (zero `[ph]`); a DeetsHealth nav group (Demo)
 after DeetsBall's on every page; in the sitemap. Design: DeetsHealth repo
 `docs/ops/PUBLIC-DEMO.md` §11. Same branch: the site-wide CSP's missing space before
 `https://www.youtube.com` (the browser dropped that source).
-- *Next:* his word to merge and push; the Portfolio's DeetsHealth card could link it.
+- *Next:* nothing open. The Portfolio's DeetsHealth card links it (`05ac782`).
 
 **2026-11-25 — DeetsBall demo pages (MERGED: `re-dezine` into `master` at `92059f5` and
 pushed 2026-11-25, so LIVE on Pages).** A DeetsBall nav group, `/ball/` (a team's players from a JSON snapshot)
@@ -648,7 +648,7 @@ worth sharing). If he hands over his own DeetsMusic screenshot, add it as that c
 
 **2026-10-11 — Ocean's album light on the site: PUSHED (855f413); his visual pass done.** The app's neon crests
 + stronger glow, a Settings › Album light slider (default 80), and Ocean's edges now default
-Soft. [deetsmusic-page-pass.md](deetsmusic-page-pass.md) §7f. Owed: the weak-machine
+Soft. [deetsmusic-page-pass.md](archive/deetsmusic-page-pass.md) §7f. Owed: the weak-machine
 check and the slider hint's `[ph]`. **Then the same day:** Settings › Card opacity (the
 app's row, default 60%), pushed (d13a3ff); his visual pass owed (the nested home-card tiles
 stack a touch darker).
@@ -656,7 +656,7 @@ stack a touch darker).
 **2026-10-06 — The DeetsMusic page's product pass, and the site's Ocean: SHIPPED (pushed to master).**
 Two reviews by another AI agent (a page review and a market read) were checked against the app;
 the verdicts, his decisions and the forks he settled (§2a) are in
-**[deetsmusic-page-pass.md](deetsmusic-page-pass.md)**. **Pass 1:** a tagline under the bar, a
+**[deetsmusic-page-pass.md](archive/deetsmusic-page-pass.md)**. **Pass 1:** a tagline under the bar, a
 Features box (six tiles 3 + 3, then the "Only in DeetsMusic" pair centered, all one size), Demos
 (three screenshots that follow the visitor's own theme × skin: 72 WebPs in
 `assets/deetsmusic/shots/`, four skins, Vanilla shows Press), and a Requirements and trust box
@@ -850,7 +850,7 @@ Last recorded state, from session memory — **verify against git before acting.
 
 | Item | State | Doc / where |
 |---|---|---|
-| **DeetsShips** | Built + worker deployed (private repo). Site branch `DeetsShips` unmerged, last commit 2026-08-01. His copy pass owed (`ships/strings.js` all `[ph]`). Merge is his call. | `docs/ships.md` on the branch |
+| **DeetsShips** | Site branch deleted unmerged (his call, 2026-12-13); last commit `922f106`, recoverable by hash while GitHub keeps it. Worker still deployed at `ships-api.deets.solutions` (private repo). | `docs/ships.md` at `922f106` |
 | **King of the Coop** | Scaffold on branch `King-Of-The-Coop` (2026-07-22). Waiting on his hand-edit of `docs/coop-mechanics.csv` and his answers on the Farmer, techs and objectives. Never invent mechanics. | `docs/coop.md` on the branch; prototype in `../KingOfTheCoop` |
 | **`deets-imperium` branch** | Last commit 2026-08-21 (a SOTD refresh). Purpose unrecorded — ask him. | — |
 | **Radio seek armor r3** | Unverified since 2026-07-16; his two-browser test is the gate. YouTube Data API key parked (null). | [youtube.md "Sync armor"](youtube.md) |

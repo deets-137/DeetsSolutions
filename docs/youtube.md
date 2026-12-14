@@ -1,9 +1,13 @@
 ---
 status: live
 sources: [radio/youtube.js, radio/yt-key.js, radio/transport.js]
-updated: 2026-07-15
+updated: 2026-12-13
 ---
 # DeetsRadio — YouTube (v1.0, shipped 2026-07-15)
+
+> **Retiring with DeetsRadio, not maintained.** [rooms-web.md](rooms-web.md) drops YouTube, and
+> this doc becomes history when Rooms ships. Not re-checked against the code since 2026-07-15
+> (one later change: the room volume knob, 2026-08-07).
 
 YouTube is DeetsRadio's **free full-track tier**: the keyless IFrame
 player plays label-delivered recordings for listeners with no Apple

@@ -1,7 +1,7 @@
 ---
 status: foundation
 sources: [js/controls.js, js/account.js, js/toast.js, js/ocean.js, js/section-nav.js, styles/chrome.css]
-updated: 2026-11-30
+updated: 2026-12-13
 ---
 # UI
 
@@ -10,7 +10,8 @@ classes they use, and the tokens they lean on. This is the component-level
 companion to [architecture.md](architecture.md) — that file explains the
 theme × skin token tiers and the page layout; this one documents the
 interactive chrome that sits on top of them. Start there for the token
-system; come here to change a control.
+system; come here to change a control. Dated history and the retired Glass
+skin's prose are in [archive/ui-history.md](archive/ui-history.md).
 
 Every component below must survive all 18 theme × skin combos and reference
 only tier-2/3 tokens (no hex codes, no hardcoded geometry) — see the token
@@ -56,7 +57,7 @@ The menu is a **two-level accordion + flyout**, not a flat list:
 └─ .menu                      popover, hugs the right edge (right: 0)
    ├─ .menu__group            one per axis; gets .is-open when expanded
    │  ├─ .menu__row           clickable header button (Theme / Skin) + ‹ chev
-   │  └─ .flyout              chip panel; opens LEFT (right: 100%)
+   │  └─ .flyout              chip panel; opens LEFT (right: 100%), RIGHT in the dock
    │     └─ .flyout__item     one chip per option (role menuitemradio)
    └─ .menu__group            (the second axis)
 ```
@@ -67,9 +68,13 @@ the others (accordion — only one axis open at a time). The `.flyout` is shown
 purely by CSS (`.menu__group.is-open .flyout { display: flex }`) — there are
 no hover targets or dead-zone gaps to chase.
 
-The flyout opens to the **left** because the menu is pinned to the right edge
-of the header (under the right-aligned Vibe button); the ‹ chevron points at
-where it will appear.
+In the top header the flyout opens to the **left**, because the menu is
+pinned to the right edge (under the right-aligned Vibe button). In the wide
+layout's dock (82rem and up) the menu opens upward from the bottom left and
+the flyout opens to the **right** (`.site-dock .flyout` in `chrome.css`).
+Either way the chevron points where it will appear (it is mirrored in the
+dock). `fitFlyout()` in `controls.js` slides an open flyout up to keep it
+inside the window, and caps and scrolls one taller than the window.
 
 ### Self-tasting chips
 
@@ -87,17 +92,24 @@ right gutter (`.flyout__item::after`).
 `localStorage` under `deets-theme` / `deets-skin`. A saved choice wins;
 otherwise **both** axes follow the OS light/dark preference, landing on one
 of two curated pairs: **Lilac × Press** in light, **Black & Red × Ocean** in
-dark (his call, 2026-10-23; before that Glass × Lilac / Ocean × Moonlight
-from 2026-09-15, and Press × Lilac / Cyber × Black & Red before that). Each pair ships tuned: the settings defaults carry his Glass slider
-values and Ocean's sand edges. Settings › Reset to default clears the saved
-theme, skin and settings, so the visitor lands back on these.
+dark (his call, 2026-10-23; the earlier pairs are in the history file). The
+dark pair ships tuned: the settings defaults carry Ocean's values (see
+"Settings"). Settings › Reset to default clears the saved theme, skin and
+settings, so the visitor lands back on these.
 
 A saved choice is resolved through `RETIRED`, a map of retired ids to their
 successor, before it is applied — and `apply()` then writes the successor
 back, so the migration self-heals on first load. One map serves both axes
-(safe only while no id sits on both). It currently carries the retired `desk`
-skin plus the five ids renamed on 2026-08-08; see
-[architecture.md](architecture.md), "Renaming a theme or skin id".
+(safe only while no id sits on both). The map today:
+
+| Old id | New id | Why |
+| --- | --- | --- |
+| `desk` | `press` | retired skin |
+| `fairy`, `glade`, `hornet`, `viper` | `lilac`, `green`, `black-yellow`, `black-red` | the 2026-08-08 theme rename |
+| `cyberstorm`, `retro-future` | `cyber` | the 2026-08-08 and 2026-09-17 skin renames |
+| `vanilla`, `glass`, `metal` | `press`, `ocean`, `cyber` | skins retired 2026-11-24 (his call) |
+
+See [architecture.md](architecture.md), "Renaming a theme or skin id".
 
 That default logic lives in **two places on purpose**: the `AXES[...].def`
 fields in `controls.js`, and the inline pre-paint `<script>` in every page's
@@ -118,31 +130,33 @@ copying that head script too.
 ### Material tokens
 
 The menu and flyouts adopt the skin's panel material through two skin tokens
-(`skin.css`): `--menu-surface` (opaque `--surface` for most skins; a
-translucent `color-mix` for Glass) and `--menu-backdrop` (`none`, except
-Glass's `blur(16px) saturate(1.4)`). Shape comes from `--radius-panel` /
+(`skin.css`): `--menu-surface` (opaque `--surface` in every current skin) and
+`--menu-backdrop` (`none` in every current skin; a skin may opt into a
+translucent mix and a blur). Shape comes from `--radius-panel` /
 `--shadow-panel`, matching the page bar and journal control bars.
 
 ### Known constraints (read before a revamp)
 
-- **The picker itself isn't responsive**, and no longer needs to be: the menu
-  hugs the right edge and its flyout opens left (into the screen), so it fits
-  down to phone widths. What *is* responsive is the nav beside it — see the
-  mobile nav menu below.
+- **The picker itself isn't responsive**, and no longer needs to be: in the
+  top header the menu hugs the right edge and its flyout opens left (into the
+  screen), so it fits down to phone widths; in the dock the flyout opens
+  right and `fitFlyout()` keeps it on screen. What *is* responsive is the nav
+  beside it — see the mobile nav menu below.
 - **Click-only chips.** Despite radio semantics there's no arrow-key roving
   between chips, and the accordion rows aren't arrow-navigable either.
   Selection and dismissal are keyboard-reachable via Tab/Enter/Escape, but
   in-menu arrow navigation is not implemented.
 - **Two axes are assumed.** The DOM and accordion behavior generalize to N
-  groups, but the "menu hugs right, flyout opens left" geometry is tuned for
-  the button's right-of-header placement.
+  groups, but the flyout geometry is tuned for the two placements above (the
+  right end of the top header, the dock).
 - **Every combo, every token.** Any new surface, chip state, or animation
-  must resolve through tier-2/3 roles and hold up across all 30 combos — add
+  must resolve through tier-2/3 roles and hold up across all 18 combos — add
   a role rather than a literal.
 
 ## The mobile nav menu: the compact bar
 
-Below the 56rem breakpoint the six inline nav links plus the Vibe button
+Below the 56rem breakpoint the inline nav (Home plus six groups: DeetsMusic,
+DeetsBall, DeetsHealth, Games, Blog, About Me) plus the Vibe button
 don't fit (they overflow tablet widths, not just phones — which is why this
 sits wider than the 41rem skin-default breakpoint), so the nav collapses:
 the inline `.site-nav` is hidden and a **second header row, the compact bar**,
@@ -180,10 +194,8 @@ decisions keep it honest:
   label becomes a small heading (`.nav-menu__group`) over clones of that
   group's links. Links marked **`data-nav-desktop`** stay off it — DeetsRadio,
   which he is retiring and not keeping up for phones — and a group left with
-  no links drops its heading. (2026-11-22: DeetsRadio moved under DeetsMusic,
-  and the Utilities group is gone; League has no nav link. 2026-11-24:
-  DeetsPoker left the Games menu the same way, his call; `/poker/` still
-  loads.) The menu caps at the viewport height and scrolls, for landscape
+  no links drops its heading. League and Poker have no nav link (both pages
+  still load). The menu caps at the viewport height and scrolls, for landscape
   phones. `account.js` appends Sign in last.
 - **Keyboard and touch are DeetsHealth's:** ↓ or ↑ on a pill opens its menu on
   the current row; ↑ ↓ Home End move; Escape closes and refocuses the pill;
@@ -192,24 +204,25 @@ decisions keep it honest:
 
 ## Motion
 
-Ported from DeetsMusic 2026-09-15 ([ui-direction.md](ui-direction.md), steps 1–3).
+From DeetsMusic ([ui-direction.md](ui-direction.md), steps 1–3).
 
-- **Base durations** are DeetsMusic's: `--dur-fast .12s`, `--dur-med .18s`. Skins still
-  override (Press `.1/.16`, Glass `.2`, Cyber `.08`).
+- **Base durations** are DeetsMusic's: `--dur-fast .12s`, `--dur-med .18s`. Press
+  overrides them (`.1/.16`), Cyber its fast one (`.08`); Ocean keeps the base.
 - **Pop.** Every floating panel (`.menu`, `.nav-menu`, `.tb-pop`) fades and scales in from
   the corner it hangs from, driven by its `hidden` attribute: `@starting-style` plus
   `transition: display … allow-discrete`, no JS. Tokens are `--pop-in/-out/-shift/-scale/-ease`
   in `skin.css`. A left-anchored panel sets `--pop-origin: top left` in its own rule.
   `.flyout` (keyed on `.menu__group.is-open`) and `.nav-group__menu` (keyed on `:hover` /
-  `:focus-within`) carry twin rules. `.pop-enter` with `--pop-i` staggers rows in, for the
-  settings panel to come.
+  `:focus-within`) carry twin rules. `.pop-enter` with `--pop-i` staggers rows in: the
+  Settings panel's rows when it opens, and a section's rows when it unfolds
+  (`enterRows()` in `controls.js`, first 12 only).
   - **Measuring a pop:** use `offsetWidth`/`offsetHeight`, never
     `getBoundingClientRect()`, right after showing it. The rect reads the 0.97 starting
     scale (radio.js / deetsmusic.js context menus).
-- **Ambient layers** (ocean, aurora, storm) are injected by `controls.js` and animate only
+- **Ambient layers** (ocean, storm) are injected by `controls.js` and animate only
   `transform` and `opacity`:
   - Ocean: DeetsMusic's swell (the app's `docs/features/OCEAN.md` §3, ported 2026-10-06;
-    plan and decisions in [deetsmusic-page-pass.md](deetsmusic-page-pass.md) §7).
+    plan and decisions in [deetsmusic-page-pass.md](archive/deetsmusic-page-pass.md) §7).
     `controls.js` injects `.ocean` (three `.ocean__bob--{far,mid,near}` boxes, each around
     an `.ocean__train--*`, then `.ocean__glow`) and loads `js/ocean.js` the first time the
     skin is Ocean (path resolved from its own `src`, same `?v=`), so no page carries a tag
@@ -240,16 +253,14 @@ Ported from DeetsMusic 2026-09-15 ([ui-direction.md](ui-direction.md), steps 1�
     3 s after load so the home page and the SOTD journal can hand their copy over first
     (`DeetsAppearance.offerSotd`). No heave, ripples or neon (they need a player).
   - While the radio shell is open the parent page's sea is `display: none` (the framed
-    page runs its own). (The Tanks designer's "classic" masked-wave sea was removed with
-    Tanks, 2026-11-23: [archive/tanks.md](archive/tanks.md).)
-  - Glass's aurora: its own `.aurora` layer of three drifting blobs (`--aurora-*` tokens),
-    no longer a `background-position` drift on `body::before`. `--canvas-bg` is for still
-    patterns only.
+    page runs its own).
+  - `--canvas-bg` (Press's halftone, Cyber's grid) is for still patterns only; a canvas
+    that moves draws on an ambient layer.
   - Storm: a clip wipe (strike box slides, hold box counter-slides) instead of a
     `stroke-dashoffset` draw under a drop-shadow.
   - Loops step at `--ambient-fps` (30) where `round()` and unit division are supported,
     and pause while the tab is hidden (`data-ambient="paused"`).
-- **Reduced motion:** aurora freezes, ocean holds still but stays visible, storm hides,
+- **Reduced motion:** ocean holds still but stays visible, storm hides,
   pops appear instantly, `--hover-lift` is `none`, and spinners slow to `--dur-spin: 2.4s`
   rather than stopping.
 - **Focus ring** covers `a`, `button`, `summary`, `select`, `[role=switch]`,
@@ -257,7 +268,7 @@ Ported from DeetsMusic 2026-09-15 ([ui-direction.md](ui-direction.md), steps 1�
 
 ## Settings (the Vibe menu's last row)
 
-Ported from DeetsMusic's settings card 2026-09-15 ([ui-direction.md](ui-direction.md),
+From DeetsMusic's settings card ([ui-direction.md](ui-direction.md),
 steps 4, 6 and 8). Built by `controls.js`'s `buildSettings()`; styles in `chrome.css`
 §Settings.
 
@@ -282,17 +293,21 @@ steps 4, 6 and 8). Built by `controls.js`'s `buildSettings()`; styles in `chrome
   via `window.DeetsSettings.get / set / onChange`. Theme and skin keep their own
   `deets-theme` / `deets-skin` keys. `DeetsSettings.request(rowId)` opens the menu at a
   row and flashes it (`set-flash`), for a toast's [Settings] action.
-- **Rows today** (section "Look and feel"): Animate look changes · Animate backgrounds
-  (On / Reduced / Off → `data-bg-motion`) · Draw card edges + Sand width (Ocean only) ·
-  Canvas glow, Dim canvas, Backlight, Tint cards (Glass only, back to front) · Show notices
-  (Everything / Failures, gated in `toast.js`; a sticky toast with actions always shows).
+- **Rows today** (one section, "Look and feel"; `SECTIONS` in `controls.js`), in order:
+  - Animate look changes (toggle, `appearanceMotion`).
+  - Animate backgrounds (On / Reduced / Off → `data-bg-motion`; `backgroundMotion`).
+  - Ocean only, in the app's order: Card opacity (`oceanCardOpacity`), Album light
+    (`oceanLight`), Draw card edges (Sand / Soft, `oceanEdges`), and Sand width
+    (`oceanSand`, shown only when edges are Sand).
+  - Show notices (Everything / Failures, gated in `toast.js`; a sticky toast with
+    actions always shows).
+
   Last, under a hairline: **Reset to default** (confirm by re-arming: "Sure?" for 3 s).
   It writes every `DEFAULTS` value back and clears `deets-theme` / `deets-skin`, so the OS
   pair applies again under the cover.
-- **Defaults are tuned per first-visit pair** (his call, 2026-09-15): Glass › Canvas glow
-  74, Dim canvas 21, Backlight 65, Tint 26. Ocean › **soft** edges (sand width 20 when he
-  picks Sand), **Card opacity 95** (his call, 2026-11-30; 60 from 2026-10-11, solid
-  before) and **Album light 80** (his call, 2026-10-11; edges were sand before). Card
+- **Defaults are tuned for the dark first-visit pair** (his calls; `DEFAULTS` in
+  `controls.js`): Ocean › **soft** edges (sand width 20 when he picks Sand), **Card
+  opacity 95** (2026-11-30) and **Album light 80** (2026-10-11). Card
   opacity is the app's row: `--ocean-card-opacity`
   mixes `--ocean-card` (the card fill and the sand fill) toward transparent, so the
   swell shows through. The tiles inside a home card (`.project`, `.song`) are cards
@@ -305,16 +320,19 @@ steps 4, 6 and 8). Built by `controls.js`'s `buildSettings()`; styles in `chrome
 - **Sun / moon row** (his call, 2026-09-15): the Vibe menu's top row, above Theme and
   Skin, is a sun and a moon split by a hairline. Each is one click to its default look
   from `LOOK_PAIRS` in `controls.js`: the theme and the skin, plus that skin's own settings
-  back to `DEFAULTS` (Glass's four sliders / Ocean's edges and sand). It is saved like a
-  chip pick and plays the cover. The half whose pair is showing is `aria-pressed`.
-  `LOOK_PAIRS` is also where the OS default (`AXES` `def`) reads the pairs from; the head
-  scripts still carry their own copy. Its two labels are `[ph]`.
+  back to `DEFAULTS` (Press has none; Ocean's card opacity, edges, sand and album light).
+  It is saved like a chip pick and plays the cover. The half whose pair is showing is
+  `aria-pressed`. `LOOK_PAIRS` is also where the OS default (`AXES` `def`) reads the pairs
+  from; the head scripts still carry their own copy. Its two labels ("Light default
+  look", "Dark default look") are plain, with no `[ph]`.
 - **An unpicked look is never saved.** Before 2026-09-15 the Vibe menu wrote the OS
   default into `deets-theme` / `deets-skin` on every load. Visitors from before then are
   pinned to the old pairs until they pick or reset.
 - **Copy** lives in the `S` table at the top of `controls.js` (shared chrome has no
-  `strings.js`). Labels and hints are DeetsMusic's own; the one site-only hint carries
-  `[ph]`.
+  `strings.js`). Labels and hints are DeetsMusic's own or his; the table has no `[ph]`
+  left. Known leftovers, his call to clear (open in HANDOFF): the four unused Glass keys
+  (`glassCanvas`, `glassDim`, `glassBacklight`, `glassTint` and their hints), and
+  `bgMotionHint`, which still names Glass.
 - **Not yet pre-paint.** The slider values, `data-bg-motion` and `data-ocean-edges` apply
   when `controls.js` runs (deferred). A visitor who changed them can see the defaults for
   a frame. The shared `js/prepaint.js` (ui-direction step 5) is where they move.
@@ -331,20 +349,13 @@ motion. `--boot-safety` lifts the cover by CSS alone.
 
 ### Skin sliders
 
-- **Glass** (tokens in `skin.css`):
-  - Canvas glow scales the aurora stops.
-  - Dim canvas drives `--canvas-dim` on `body::after`, which sits over the ambient layers
-    and under the content. The card frost undoes it with `brightness()`.
-  - Backlight and Tint are the card's two background layers (`--card`), the tint over a
-    glow of the accent roles. Every card rule already paints `background: var(--card)`, so
-    no card rule changed.
 - **Ocean sand**: under `data-ocean-edges="sand"` the card box paints nothing, and
   `::before` / `::after` draw the grainy fill and specks. The card list is in `main.css`
   §Ocean sand edges; add a new card material there.
 
 ## The page bar and shared chrome
 
-The header panel that opens Home, Resume, and Cool Stuff (`.page-bar`), and
+The header panel that opens most pages (`.page-bar`), and
 its relationship to the journals' sticky `.sotd__bar`, is documented in
 [architecture.md](architecture.md#page-bar). The journal toolbar/popover kit
 (pills, facet popovers, search — duplicated between `sotd.js` and
@@ -376,9 +387,6 @@ disconnect-grace countdown ticks through it).
   never times out — give it an action; **Dismiss is an ordinary action
   button** on sticky toasts (timed ones get none). Fly-in from the right
   on `--dur-med`/`--ease-ui`; reduced-motion drops the slide.
-- **Zero copy in the module.** Callers own their strings — the radio page
-  feeds `strings.js` entries (its transient pops migrated 2026-07-14:
-  invite copied, perm denied, disconnected sticky + reconnect,
-  kicked, room closed, and the sticky audio-blocked toast that the
-  unblocking click retires; the meta line keeps persistent status).
-  Ephemeral by design: no history, no queue beyond the visible stack.
+- **Zero copy in the module.** Callers own their strings, fed from their
+  page's `strings.js`. Ephemeral by design: no history, no queue beyond the
+  visible stack.

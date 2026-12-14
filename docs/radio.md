@@ -1,9 +1,14 @@
 ---
 status: live
 sources: [radio/radio.js, radio/transport.js, radio/strings.js, scripts/radio-token.ps1]
-updated: 2026-08-07
+updated: 2026-12-13
 ---
 # DeetsRadio — design (phase 3 built)
+
+> **Retiring, not maintained (his call).** The page still ships. In the nav it sits in the
+> DeetsMusic group and shows on desktop only (`data-nav-desktop`). DeetsMusic Rooms is set to
+> replace it: [rooms-web.md](rooms-web.md). Below is the doc as of 2026-08-07, not re-checked
+> against the code since (2026-12-13).
 
 **Status (2026-07-14):** all three build phases are in and the worker is
 **deployed** at `radio-api.deets.solutions`. Rooms run on the real

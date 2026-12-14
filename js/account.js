@@ -239,9 +239,10 @@
       vibe.parentNode.insertBefore(slot, vibe);
     }
 
-    /* The mobile menu needs its own append: buildNavMenu() clones
-       `a[data-nav-core]`, so a <button> never comes along for the ride
-       and the control would silently vanish below the 56rem breakpoint. */
+    /* The mobile menu needs its own append: buildNavMenu() copies the
+       links it finds walking the nav groups, so a <button> never comes
+       along for the ride and the control would silently vanish below the
+       56rem breakpoint. */
     var navMenu = document.querySelector(".nav-menu");
     if (navMenu) {
       var mItem = makeButton("nav-menu__item account-btn");

@@ -1,23 +1,19 @@
 ---
-status: built
+status: live
 sources: [deetsmusic/index.html, deetsmusic/strings.js]
-updated: 2026-09-21
+updated: 2026-12-13
 ---
-# The Rooms status row — what this site needs to set it up
+# The Rooms status row on the DeetsMusic page
 
-> **Written 2026-09-17. The site side was built the same day** — §2b's markup is in
-> `deetsmusic/index.html`, §2c's string is in `deetsmusic/strings.js` (approved by him the
-> same day, no `[ph]` left), and `?mock`
-> serves the row as healthy in every mode but `empty`. **§2a, the D1 insert, has not been
-> run**, so the row reads "Not monitored" until it is. The worker it watches
-> **is live**: `rooms.deets.solutions` (repo
-> [DeetsMusicRooms](https://github.com/deets-137/DeetsMusicRooms), design in
-> `../DeetsMusic/docs/integrations/ROOMS.md`). This doc is the site's side only — one more row in the
-> DeetsMusic page's Status box, with its own dot, word, line and strip.
->
-> It is **one insert and a paste**: one D1 row, one markup block, one string, and no new
-> JavaScript. The page already loops over every `[data-dm-status-row]` and asks
-> `/status?app=<id>` for each ([support.md](support.md), "The page").
+> **Live.** The row is monitored: `GET https://support.deets.solutions/status?app=deetsmusic-rooms`
+> answers `monitored: true`, status `up` (checked 2026-12-13). It watches the rooms worker,
+> `rooms.deets.solutions` (repo [DeetsMusicRooms](https://github.com/deets-137/DeetsMusicRooms),
+> design in `../DeetsMusic/docs/integrations/ROOMS.md`). This doc is the site's side only — one
+> row in the DeetsMusic page's Status box, with its own dot, word, line and strip. The page
+> loops over every `[data-dm-status-row]` and asks `/status?app=<id>` for each
+> ([support.md](support.md), "The page"); `?mock` serves the row as healthy in every mode but
+> `empty`. The setup steps are in
+> [archive/rooms-status-history.md](archive/rooms-status-history.md).
 
 **Terms used here.** **Rooms** — DeetsMusic's listening rooms: several copies of the app
 follow one queue and one clock, each playing through its own Apple Music subscription.
@@ -53,57 +49,18 @@ network between Support and Rooms is a live suspect.
 
 ---
 
-## 2. The three changes
+## 2. What was set up
 
-### 2a. One D1 row in DeetsSupport
+Three changes, no new JavaScript (the step-by-step, with the exact SQL and markup, is in
+[archive/rooms-status-history.md](archive/rooms-status-history.md)):
 
-The cron probes every app that has a `health_url` ([support.md](support.md), "What we
-store"). Adding the row is the whole of the worker-side work:
-
-```sql
-INSERT INTO apps (id, label, health_url, sort)
-VALUES ('deetsmusic-rooms', 'DeetsMusic rooms',
-        'https://rooms.deets.solutions/health', 2);
-```
-
-```bash
-npx wrangler d1 execute deets-support --remote --command "INSERT INTO apps (id, label, health_url, sort) VALUES ('deetsmusic-rooms', 'DeetsMusic rooms', 'https://rooms.deets.solutions/health', 2);"
-```
-
-`sort` 2 puts it under the Gatekeeper (0) and the installer (1). Checks start on the next
-five-minute tick, and the strip fills over six hours; until then the row reads
-`statusEmpty` on its own.
-
-### 2b. One markup block in `deetsmusic/index.html`
-
-Paste under the `deetsmusic-installer` row. It is the same block with two attributes
-changed — nothing new to style, and `deetsmusic.js` picks it up with no edit:
-
-```html
-<div class="dm-status__row" data-dm-status-row="deetsmusic-rooms">
-  <div class="dm-status__now">
-    <span class="dm-dot" data-dm-status-dot data-state="unknown" aria-hidden="true"></span>
-    <span class="dm-status__subject" data-s="statusSubject_rooms"></span>
-    <span class="dm-status__word" data-dm-status-word></span>
-  </div>
-  <p class="dm-lead" data-dm-status-line hidden></p>
-  <div class="dm-strip" data-dm-strip aria-hidden="true" hidden></div>
-  <div class="dm-strip__legend" data-dm-strip-legend aria-hidden="true" hidden>
-    <span data-s="stripOld"></span><span data-s="stripNow"></span>
-  </div>
-</div>
-```
-
-### 2c. Strings in `deetsmusic/strings.js`
-
-One new string — the row's subject, **approved by Aditya in chat on 2026-09-17**:
-
-```js
-statusSubject_rooms: "DeetsMusic rooms:",
-```
-
-The words under the dot (`status_up`, `status_degraded`, `status_down`, `status_unknown`)
-and the strip legend are already written and shared by every row.
+- **The D1 row** in DeetsSupport's `apps` table: id `deetsmusic-rooms`, label "DeetsMusic
+  rooms", `health_url` `https://rooms.deets.solutions/health`, `sort` 2 (under the
+  Gatekeeper at 0 and the installer at 1). The cron probes it every five minutes.
+- **The markup block** in `deetsmusic/index.html`, `[data-dm-status-row="deetsmusic-rooms"]`,
+  under the installer row: the same block as the other rows with two attributes changed.
+- **One string**, `statusSubject_rooms` in `deetsmusic/strings.js` (his words, 2026-09-17).
+  The words under the dot and the strip legend are shared by every row.
 
 ---
 
@@ -155,8 +112,8 @@ would not be. Do not add one without deciding which it is.
 
 ## 6. Not in scope here
 
-The **Radio tab moving onto this worker** is a separate, older plan and is **not part of
-this row** — see [HANDOFF.md](HANDOFF.md), "Next up". DeetsMusic decided on 2026-09-17
-that the site is out of scope for rooms (`../DeetsMusic/docs/integrations/ROOMS.md` §13), so the Radio
-tab keeps its own worker and its own name until this site decides otherwise. This doc adds
-a status row for a worker the site does not otherwise talk to.
+**Rooms on the site** is its own project: the rooms web port is set to replace the Radio tab
+([rooms-web.md](rooms-web.md); Radio is retiring and not maintained). That work is not part of
+this row. This doc covers only the status row, which reads `/status` and never talks to the
+rooms worker itself. (Its 2026-09-17 note, from when the site was out of scope for rooms, is in
+the history file.)
