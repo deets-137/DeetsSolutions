@@ -8,8 +8,13 @@ a project-level reminder, and don't copy the full technical docs here.
 
 - Read [docs/HANDOFF.md](docs/HANDOFF.md) first for current status and **Next
   up**. It is a board, not a log: in the same commit as the work, starting or
-  parking a task adds or changes one line, and finishing it deletes its line.
-  Never append a dated entry; `node scripts/docs-check.js` enforces this.
+  parking a task adds or changes one line, and finishing it deletes its line
+  and appends one line to the "Finished" list in
+  `docs/archive/handoff-history.md`. Never append a dated entry to HANDOFF;
+  `node scripts/docs-check.js` enforces this.
+- A live doc says what is true now. When a change replaces how something
+  works, move the replaced text verbatim to `docs/archive/<doc>-history.md`
+  in the same commit (CLAUDE.md, "Docs upkeep").
 - Read [CLAUDE.md](CLAUDE.md) for the full rules of the house: copy, CSS,
   generated data, resume, games, deployment, and workflow.
 - Read [docs/LESSONS.md](docs/LESSONS.md) before making changes; it records

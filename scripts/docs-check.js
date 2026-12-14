@@ -25,6 +25,10 @@
 //   5. a `<name>.md` mentioned in a doc's prose with no such file anywhere
 //      here. Plans (idea, project, parked) and other repos' docs are
 //      skipped: a plan names files not made yet.
+//   9. a live (not archived) doc with a log-entry phrase: "uncommitted",
+//      "not merged", "on branch `x`", "not published", "UPDATE <date>".
+//      History moves to archive/<doc>-history.md when it is replaced
+//      (CLAUDE.md, "Docs upkeep")
 //
 // Fenced code blocks are skipped everywhere (examples, not claims).
 //
@@ -123,6 +127,15 @@ for (const f of fs.readdirSync(DOCS).filter((x) => x.endsWith('.md'))) {
       if (/\.\.\/|Deets[A-Z]\w+|https?:\/\//.test(para)) continue;
       seen.add(name);
       warns.push(`${where}:${lineOf(src, m.index)}  mentions ${name}, which is not in this repo`);
+    }
+  }
+  // 9. a live doc that reads like a log entry: these phrases are almost
+  // always stale by the next session (the 2026-12-13 audit found a dozen)
+  if (fm.status !== 'archived') {
+    const src = unfence(raw);
+    const LOGGY = /\buncommitted\b|\bnot (?:yet )?merged\b|(?<!was )\bon (?:the )?branch `[^`]+`|\bnot (?:yet )?published\b|\bUPDATE \d{4}-\d{2}-\d{2}/gi;
+    for (const m of src.matchAll(LOGGY)) {
+      warns.push(`${where}:${lineOf(src, m.index)}  "${m[0]}" reads like a log entry: say what is true now, and move the history to archive/${f.replace(/\.md$/, '')}-history.md`);
     }
   }
 }

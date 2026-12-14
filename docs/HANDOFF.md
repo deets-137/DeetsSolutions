@@ -1,16 +1,17 @@
 ---
 status: sop
 sources: []
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Deets.Solutions — Handoff
 
 > **A board, not a log.** It says where things stand now, what's next, and what waits on
-> him. Rewrite it; never append a dated entry. When work finishes, **delete its line**: the
-> record lives in the commit message and the topic doc. When work starts or parks, add or
+> him. Rewrite it; never append a dated entry. When work finishes, **delete its line** and
+> append one line (date, what, the commit's subject line) to "Finished" at the end of
+> [archive/handoff-history.md](archive/handoff-history.md). When work starts or parks, add or
 > change one line here in the same commit. `node scripts/docs-check.js` fails if this file
-> passes 150 lines, or if a Next up line says SHIPPED, MERGED, LIVE or DONE.
-> The old log (2026-07 to 2026-12-13) is [archive/handoff-history.md](archive/handoff-history.md).
+> passes 150 lines, or if a Next up line says SHIPPED, MERGED, LIVE or DONE. The same file
+> holds the old log (2026-07 to 2026-12-13).
 
 ## Now (2026-12-13)
 

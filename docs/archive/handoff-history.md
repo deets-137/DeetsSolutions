@@ -9,6 +9,10 @@ updated: 2026-12-13
 > (his call): every dated entry, verbatim. Only relative links were repointed. What was
 > still open moved to the new [HANDOFF.md](../HANDOFF.md); Run it, Ship it and Known gotchas
 > moved to [tooling.md](../tooling.md). Read this to find why something is the way it is.
+>
+> **"Finished", at the end, is kept from 2026-12-13 on:** one line per piece of finished
+> work (date, what, the commit's subject line: its hash is not known yet), appended in the same commit that deletes its HANDOFF line.
+> Newest at the bottom. Append only.
 
 # Deets.Solutions — Handoff / Status
 
@@ -892,3 +896,16 @@ Last recorded state, from session memory — **verify against git before acting.
   one, detach it first with `! Header-Name` (the feeds do).
 - **A re-vendor can strip live features.** Check what the deployed workers carry before
   re-vendoring `games/table-do.js` while a games branch sits unmerged.
+
+---
+
+## Finished
+
+One line each: date, what, and the commit's subject line (find it with `git log --grep`). Newest at the bottom.
+
+- 2026-12-13 — Remote branches cleaned up: 29 deleted, DeetsShips unmerged (last commit `922f106`); origin holds only `master`. No commit (a git operation).
+- 2026-12-13 — AGENTS.md (Codex instructions) brought onto `master` from the local `re-dezine`. `de50f0d`
+- 2026-12-13 — `_headers` revalidates `/deetshealth/*`. `54d6ee1`
+- 2026-12-13 — Docs pass: each doc's history to `archive/<doc>-history.md`, every doc checked against the code. `b523792`
+- 2026-12-13 — HANDOFF rebuilt as a board, with docs-check fact 8. `adace2e`
+- 2026-12-14 — How history reaches the archive: replaced text moves verbatim to `archive/<doc>-history.md`, this Finished list, docs-check warning 9. "Docs: history moves to the archive as it is replaced"

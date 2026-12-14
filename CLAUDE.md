@@ -39,8 +39,9 @@ served flat.
 and **Next up**. When asked "what's next", answer from it. **It is a board,
 not a log: replace, never append.** In the same commit as the work: starting
 or parking work adds or changes one line; finishing it **deletes** its line
-(the record is the commit message and the topic doc). Never add a dated
-entry. docs-check enforces it (150 lines max, no dated entries, no SHIPPED /
+and appends one line (date, what, the commit's subject line) to the "Finished" list at the end
+of [handoff-history.md](docs/archive/handoff-history.md). Never add a dated
+entry to HANDOFF itself. docs-check enforces it (150 lines max, no dated entries, no SHIPPED /
 MERGED / LIVE / DONE in Next up). The old log is
 [docs/archive/handoff-history.md](docs/archive/handoff-history.md).
 
@@ -77,6 +78,23 @@ HANDOFF. **Lessons already paid for: [docs/LESSONS.md](docs/LESSONS.md).**
 `updated`). When you change a doc against its code, bump `updated`.
 `node scripts/docs-check.js` must report 0 facts before a docs commit. Its
 "stale?" warnings mean re-read the doc against the newer code.
+
+**A live doc says what is true now; history goes to the archive as it is
+replaced** (his call, 2026-12-13: history is for debugging and coming back).
+- When a change replaces how something works or reverses a decision, move
+  the replaced text **verbatim** to `docs/archive/<doc>-history.md` in the
+  same commit, under `## YYYY-MM-DD: <what changed>`, ending with one line
+  naming the commit or reason that replaced it. Append only; never edit what
+  is there. A new history file starts with front matter (`status: archived`).
+- The live doc keeps each decision as it stands, with "(his call, date)" and
+  a one-line why. The debate, dead ends and "first we tried" go to the
+  archive. No "uncommitted", "not merged", "on branch", "not published" or
+  "UPDATE <date>" in a live doc: docs-check warns on them.
+- A whole retired feature: its doc moves to `docs/archive/<name>.md` with a
+  RETIRED note on top (like `tanks.md`).
+- Where else a record goes: a rule learned the hard way that binds future
+  work → [LESSONS.md](docs/LESSONS.md). What was done and why, his calls
+  quoted → the commit message.
 
 ## CSS
 
