@@ -66,15 +66,9 @@
 }
 
 /* ── Song card ──────────────────────────────────────────────── */
-.song {
+.song {   /* card material: the shared list (chrome.css, "Card material") */
   display: flex;
   flex-direction: column;
-  background: var(--card);
-  border: var(--card-border-width) solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: var(--card-backdrop);
-  backdrop-filter: var(--card-backdrop);
   overflow: hidden;
   transition: transform var(--dur-fast) var(--ease-ui),
               box-shadow var(--dur-med) var(--ease-ui);
@@ -559,17 +553,11 @@
 }
 
 /* ── Project card ───────────────────────────────────────────── */
-.project {
+.project {   /* card material: the shared list (chrome.css, "Card material") */
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4);
-  background: var(--card);
-  border: var(--card-border-width) solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: var(--card-backdrop);
-  backdrop-filter: var(--card-backdrop);
   transition: transform var(--dur-fast) var(--ease-ui),
               box-shadow var(--dur-med) var(--ease-ui);
 }
@@ -637,17 +625,11 @@
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
   gap: var(--space-4);
 }
-.feature {
+.feature {   /* card material: the shared list (chrome.css, "Card material") */
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4);
-  background: var(--card);
-  border: var(--card-border-width) solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: var(--card-backdrop);
-  backdrop-filter: var(--card-backdrop);
   transition: transform var(--dur-fast) var(--ease-ui),
               box-shadow var(--dur-med) var(--ease-ui);
 }
@@ -825,18 +807,12 @@
      height leaves, its shelf and cards stretching to fill it. */
   .home__side { grid-template-rows: minmax(auto, 1fr) auto; }
 }
-.home-card {
+.home-card {   /* card material: the shared list (chrome.css, "Card material") */
   display: flex;
   flex-direction: column;
   min-width: 0;               /* a grid item; lets the strip inside scroll instead of widening it */
   gap: var(--space-2);
   padding: var(--space-5);
-  background: var(--card);
-  border: var(--card-border-width) solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: var(--card-backdrop);
-  backdrop-filter: var(--card-backdrop);
   color: var(--text);
   text-decoration: none;
   transition: transform var(--dur-fast) var(--ease-ui),
@@ -1039,17 +1015,11 @@
    The showcase column: card material around a hero (reusing the
    journal's song__cover / chips / links species), stat chips, and the
    cover calendar. Hidden until home.js confirms songs.json loaded. */
-.sotd-hub {
+.sotd-hub {   /* card material: the shared list (chrome.css, "Card material") */
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-5);
-  background: var(--card);
-  border: var(--card-border-width) solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: var(--card-backdrop);
-  backdrop-filter: var(--card-backdrop);
   min-width: 0;
 }
 .sotd-hub[hidden] { display: none; }
@@ -1327,17 +1297,11 @@ html:has(.section-nav) { scroll-behavior: smooth; }
   html:has(.section-nav) { scroll-behavior: auto; }
 }
 
-.section-nav {
+.section-nav {   /* card material: the shared list (chrome.css, "Card material") */
   position: sticky;
   top: var(--space-5);
   z-index: 1;
   padding: var(--space-2);
-  background: var(--card);
-  border: var(--card-border-width) solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: var(--card-backdrop);
-  backdrop-filter: var(--card-backdrop);
 }
 /* The list is NOT positioned: the items' offsets are then measured from
    the nav itself, the same box the pill is placed in. */
@@ -1477,13 +1441,7 @@ html:has(.section-nav) { scroll-behavior: smooth; }
    card is flush with the canvas (invisible, by design); Press gets
    stock over an offset plate, Glass frost, CyberStorm a smoked plate
    over the grid. */
-.resume__sheet {
-  background: var(--card);
-  border: var(--card-border-width) solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: var(--card-backdrop);
-  backdrop-filter: var(--card-backdrop);
+.resume__sheet {   /* card material: the shared list (chrome.css, "Card material") */
   padding: var(--space-6);
 }
 
@@ -1713,15 +1671,9 @@ html:has(.section-nav) { scroll-behavior: smooth; }
 
 /* Stats table — sits on the resume sheet's panel material so the rows
    stay readable over every skin's canvas; wide content scrolls inside. */
-.lol-scroll {
+.lol-scroll {   /* card material: the shared list (chrome.css, "Card material") */
   overflow-x: auto;
   margin-bottom: var(--space-6);
-  background: var(--card);
-  border: var(--card-border-width) solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: var(--card-backdrop);
-  backdrop-filter: var(--card-backdrop);
   padding: var(--space-2) var(--space-4);
 }
 .lol-table {
@@ -1982,18 +1934,12 @@ html:has(.section-nav) { scroll-behavior: smooth; }
 
 /* Now-playing strip — transport, countdown, progress. A card panel
    pinned above the columns; anatomy ported from DeetsMusic's .np. */
-.radio-np {
+.radio-np {   /* card material: the shared list (chrome.css, "Card material") */
   display: flex;
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-3) var(--space-4);
   margin-bottom: var(--space-4);
-  background: var(--card);
-  border: var(--card-border-width) solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: var(--card-backdrop);
-  backdrop-filter: var(--card-backdrop);
 }
 .radio-np__art {
   position: relative;
@@ -2214,13 +2160,7 @@ html:has(.section-nav) { scroll-behavior: smooth; }
   gap: var(--space-4);
   align-items: start;
 }
-.radio-col {
-  background: var(--card);
-  border: var(--card-border-width) solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: var(--card-backdrop);
-  backdrop-filter: var(--card-backdrop);
+.radio-col {   /* card material: the shared list (chrome.css, "Card material") */
   padding: var(--space-3) var(--space-3) var(--space-4);
   min-height: 12rem;
 }
@@ -2635,14 +2575,8 @@ html:has(.section-nav) { scroll-behavior: smooth; }
   align-items: start;
 }
 .radio-service .radio-crew { width: 100%; }
-.radio-desk {
+.radio-desk {   /* card material: the shared list (chrome.css, "Card material") */
   margin-top: var(--space-4);
-  background: var(--card);
-  border: var(--card-border-width) solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: var(--card-backdrop);
-  backdrop-filter: var(--card-backdrop);
   padding: var(--space-3);
 }
 .radio-desk__cols {
@@ -2773,15 +2707,9 @@ html:has(.section-nav) { scroll-behavior: smooth; }
   .radio-desk__cols { grid-template-columns: minmax(0, 1fr); }
 }
 
-.radio-crew {
+.radio-crew {   /* card material: the shared list (chrome.css, "Card material") */
   width: min(100%, 34rem);
   margin-top: var(--space-4);
-  background: var(--card);
-  border: var(--card-border-width) solid var(--card-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: var(--card-backdrop);
-  backdrop-filter: var(--card-backdrop);
   padding: var(--space-3);
 }
 .radio-crew__head {
@@ -3099,18 +3027,12 @@ html:has(.section-nav) { scroll-behavior: smooth; }
      so no one game's long tail sets the row height for everyone */
   align-items: stretch;
 }
-.profile-box {
+.profile-box {   /* card material: the shared list (chrome.css, "Card material") */
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-3);
   padding: var(--space-4);
-  background: var(--card);
-  -webkit-backdrop-filter: var(--card-backdrop);
-  backdrop-filter: var(--card-backdrop);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
 }
 .profile-box__title {
   font-family: var(--font-title);
@@ -3481,19 +3403,13 @@ html:has(.section-nav) { scroll-behavior: smooth; }
   gap: var(--space-4);
   align-items: stretch;   /* boxes sharing a row share its height */
 }
-.dm-box {
+.dm-box {   /* card material: the shared list (chrome.css, "Card material") */
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-3);
   min-width: 0;
   padding: var(--space-4);
-  background: var(--card);
-  -webkit-backdrop-filter: var(--card-backdrop);
-  backdrop-filter: var(--card-backdrop);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
 }
 .dm-box--wide { grid-column: 1 / -1; }
 .dm-box__head {
@@ -3572,13 +3488,9 @@ html:has(.section-nav) { scroll-behavior: smooth; }
   margin: 0 0 var(--space-4);
   padding: var(--space-3) var(--space-4);
   color: var(--text);
-  background: var(--card);
-  -webkit-backdrop-filter: var(--card-backdrop);
-  backdrop-filter: var(--card-backdrop);
-  border: 1px solid var(--border);
+  /* card material: the shared list (chrome.css, "Card material"); the
+     colored left edge is this card's own */
   border-left: 4px solid var(--pause);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
 }
 .dm-notice__label { color: var(--title); font-weight: 600; }
 
@@ -3593,39 +3505,57 @@ html:has(.section-nav) { scroll-behavior: smooth; }
      --sand-reach) is added on top.
    ::after — light sand specks (--sand-ink) in the rim band only.
    The grain tiles and reach are skin tokens. z-index −1 puts the layers
-   under the card's content; nothing here animates. */
-:root[data-skin="ocean"][data-ocean-edges="sand"] :is(.song, .project, .feature, .home-card, .sotd-hub, .resume__sheet, .lol-mchip, .lol-scroll, .lol-match, .radio-np, .radio-col, .radio-desk, .radio-crew, .profile-box, .dm-box, .dm-notice) {
-  position: relative;
-}
-:root[data-skin="ocean"][data-ocean-edges="sand"] :is(.song, .project, .feature, .home-card, .sotd-hub, .resume__sheet, .lol-mchip, .lol-scroll, .lol-match, .radio-np, .radio-col, .radio-desk, .radio-crew, .profile-box, .dm-box, .dm-notice)::before,
-:root[data-skin="ocean"][data-ocean-edges="sand"] :is(.song, .project, .feature, .home-card, .sotd-hub, .resume__sheet, .lol-mchip, .lol-scroll, .lol-match, .radio-np, .radio-col, .radio-desk, .radio-crew, .profile-box, .dm-box, .dm-notice)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  --sand-core: calc(100% - 2 * var(--sand-reach)) calc(100% - 2 * var(--sand-reach));
-}
-:root[data-skin="ocean"][data-ocean-edges="sand"] :is(.song, .project, .feature, .home-card, .sotd-hub, .resume__sheet, .lol-mchip, .lol-scroll, .lol-match, .radio-np, .radio-col, .radio-desk, .radio-crew, .profile-box, .dm-box, .dm-notice)::before {
-  background: var(--sand-fill);
-  mask-image:
-    linear-gradient(#000 0 0),
-    var(--sand-grain),
-    linear-gradient(to right, transparent, #000 var(--sand-reach), #000 calc(100% - var(--sand-reach)), transparent),
-    linear-gradient(to bottom, transparent, #000 var(--sand-reach), #000 calc(100% - var(--sand-reach)), transparent);
-  mask-size: var(--sand-core), var(--sand-tile), 100% 100%, 100% 100%;
-  mask-position: center, 0 0, 0 0, 0 0;
-  mask-repeat: no-repeat, repeat, no-repeat, no-repeat;
-  mask-composite: add, intersect, intersect, add;
-}
-:root[data-skin="ocean"][data-ocean-edges="sand"] :is(.song, .project, .feature, .home-card, .sotd-hub, .resume__sheet, .lol-mchip, .lol-scroll, .lol-match, .radio-np, .radio-col, .radio-desk, .radio-crew, .profile-box, .dm-box, .dm-notice)::after {
-  background: var(--sand-ink);
-  mask-image: var(--sand-speck), linear-gradient(#000 0 0), linear-gradient(#000 0 0);
-  mask-size: var(--sand-tile), 100% 100%, var(--sand-core);
-  mask-position: 0 0, 0 0, center;
-  mask-repeat: repeat, no-repeat, no-repeat;
-  mask-composite: intersect, subtract, add;
+   under the card's content; nothing here animates.
+
+   THE LIST is every page card in chrome.css's card-material list, plus
+   League's mastery chips and match rows (they paint --card too, so sand
+   is all they have). A new card goes in both lists. Not here: the wide
+   layout's dock and nav panel (chrome), which are display: contents or the
+   top header's nav below 82rem, where a ::before would draw sand over the
+   header; under Sand they paint nothing yet (docs/ui.md, "Skin sliders").
+   Written once with nesting (2026-12-14; it was four copies, and it had
+   lost .section-nav and the DeetsBall panels, which then had no fill at
+   all under Sand). position: relative sits in :where(&), so it counts for
+   nothing: a sticky card (.section-nav) stays sticky, and sticky is
+   already a containing block for the layers. */
+:root[data-skin="ocean"][data-ocean-edges="sand"] :is(
+  .song, .project, .feature, .home-card, .sotd-hub,
+  .section-nav, .resume__sheet, .profile-box, .dm-box, .dm-notice,
+  .ball-panel, .draft-team, .draft-gm__panel,
+  .lol-scroll, .lol-mchip, .lol-match,
+  .radio-np, .radio-col, .radio-desk, .radio-crew
+) {
+  :where(&) { position: relative; }
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    --sand-core: calc(100% - 2 * var(--sand-reach)) calc(100% - 2 * var(--sand-reach));
+  }
+  &::before {
+    background: var(--sand-fill);
+    mask-image:
+      linear-gradient(#000 0 0),
+      var(--sand-grain),
+      linear-gradient(to right, transparent, #000 var(--sand-reach), #000 calc(100% - var(--sand-reach)), transparent),
+      linear-gradient(to bottom, transparent, #000 var(--sand-reach), #000 calc(100% - var(--sand-reach)), transparent);
+    mask-size: var(--sand-core), var(--sand-tile), 100% 100%, 100% 100%;
+    mask-position: center, 0 0, 0 0, 0 0;
+    mask-repeat: no-repeat, repeat, no-repeat, no-repeat;
+    mask-composite: add, intersect, intersect, add;
+  }
+  &::after {
+    background: var(--sand-ink);
+    mask-image: var(--sand-speck), linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    mask-size: var(--sand-tile), 100% 100%, var(--sand-core);
+    mask-position: 0 0, 0 0, center;
+    mask-repeat: repeat, no-repeat, no-repeat;
+    mask-composite: intersect, subtract, add;
+  }
 }
 
 /* ── Install ──────────────────────────────────────────────────────── */
@@ -5456,12 +5386,7 @@ button.dm-poll__opt:hover { border-color: var(--title); }
   gap: var(--space-3);
   max-width: var(--measure);
   padding: var(--space-4);
-  background: var(--card);
-  -webkit-backdrop-filter: var(--card-backdrop);
-  backdrop-filter: var(--card-backdrop);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+  /* card material: the shared list (chrome.css, "Card material") */
 }
 .ball-panel__bar { display: flex; }
 /* The Team control spans the panel as one rounded box, a .tb-pill's
@@ -5594,13 +5519,8 @@ button.dm-poll__opt:hover { border-color: var(--title); }
   align-items: stretch;
   gap: var(--space-2);
   padding: var(--space-4);
-  background: var(--card);
-  -webkit-backdrop-filter: var(--card-backdrop);
-  backdrop-filter: var(--card-backdrop);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
   min-width: 0;
+  /* card material: the shared list (chrome.css, "Card material") */
 }
 .draft-team > .home__cta { align-self: flex-start; }
 .draft-team__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
@@ -5699,17 +5619,11 @@ button.dm-poll__opt:hover { border-color: var(--title); }
   .draft-gm__ballot { grid-column: 1; grid-row: span 2; }
   .draft-gm [data-gm-view]:has(> .draft-gm__ballot:not([hidden])) > .draft-gm__side { grid-column: 2; }
 }
-.draft-gm__panel {
+.draft-gm__panel {   /* card material: the shared list (chrome.css, "Card material") */
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4);
-  background: var(--card);
-  -webkit-backdrop-filter: var(--card-backdrop);
-  backdrop-filter: var(--card-backdrop);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
 }
 .draft-gm__panel[hidden], .draft-note[hidden] { display: none; }
 .draft-gm__head {

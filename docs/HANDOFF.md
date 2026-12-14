@@ -68,13 +68,18 @@ Top first. One line each: what, the first step, the doc.
 
 Low priority: whole-page layout shifts on arrival in Edge (he sees no flash); the header's
 `display: contents` may cost the banner landmark in older screen readers; the game tables
-inside the wide layout are unchecked.
+inside the wide layout are unchecked; under Ocean › Sand edges the wide layout's dock and nav
+panel paint nothing ([ui.md](ui.md), "Skin sliders").
 
 ## Waiting on him
 
 **Looks**
 - [ ] Home on a wide screen (2026-12-14): bigger posters and album art, the project cards
       filling Cool Stuff, the 72px icon; and the DeetsMusic releases row's scrollbar, now themed.
+- [ ] One card look (2026-12-14): the DeetsMusic page's boxes, Profile, the DeetsBall panels
+      and the DeetsHealth demo's box now follow the skin. On Ocean they lose their 1px line;
+      on Press they take its stronger outline. Under Ocean › Sand edges, Portfolio/Resume's
+      section nav and the DeetsBall panels now get the sand fill (they had none).
 - [ ] The DeetsBall demo pages, and a draft on real phones ([ball.md](ball.md)).
 - [ ] The phone header (the pill row) on a real phone.
 - [ ] The Fullscreen pill, and Settings › Card opacity (the nested home tiles stack darker).

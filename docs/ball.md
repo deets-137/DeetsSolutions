@@ -1,7 +1,7 @@
 ---
 status: built
 sources: [ball/index.html, ball/ball.js, ball/strings.js, ball/snapshot.json, ball/draft/index.html, ball/draft/room/index.html, ball/draft-common.js, ball/draft-host.js, ball/draft-gm.js, _redirects]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # DeetsBall pages (`/ball/`) — a demo
 

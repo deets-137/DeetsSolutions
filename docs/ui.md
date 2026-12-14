@@ -1,7 +1,7 @@
 ---
 status: foundation
 sources: [js/controls.js, js/account.js, js/toast.js, js/ocean.js, js/section-nav.js, styles/chrome.css]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # UI
 
@@ -351,7 +351,12 @@ motion. `--boot-safety` lifts the cover by CSS alone.
 
 - **Ocean sand**: under `data-ocean-edges="sand"` the card box paints nothing, and
   `::before` / `::after` draw the grainy fill and specks. The card list is in `main.css`
-  §Ocean sand edges; add a new card material there.
+  §Ocean sand edges, written once (nesting): every page card in `chrome.css`'s "Card
+  material" list, plus League's chips and match rows. A new card goes in both lists
+  ([css-split.md](css-split.md), "Card material lives in one place"). Known gap: the wide
+  layout's dock and nav panel aren't in it (below 82rem they are `display: contents` and
+  the header's nav, where a `::before` would draw sand over the header), so under Sand they
+  paint nothing.
 
 ## The page bar and shared chrome
 

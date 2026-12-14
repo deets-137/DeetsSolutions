@@ -1,7 +1,7 @@
 ---
 status: live
 sources: [deetsmusic/index.html, deetsmusic/strings.js]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # The Rooms status row on the DeetsMusic page
 

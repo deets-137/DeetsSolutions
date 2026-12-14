@@ -1,7 +1,7 @@
 ---
 status: foundation
 sources: [styles/chrome.css, styles/main.css, styles/table.css]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # The stylesheets — the split, and what's left
 
@@ -34,6 +34,7 @@ styles/table.css         game pages only — the gt- table shell
 
 `chrome.css` carries, in order: the four `@import`s and the structural
 tokens; the canvas texture, the ambient ocean/storm layers, sprite walkers;
+**card material** (the one list of every card on the site, see below);
 header, wordmark, nav, the grouped nav dropdowns, the mobile nav menu; **the
 compact bar** (`--compact-bar-h`) and **the `.pick` pill kit**; the settings
 menu; the main canvas; `.page-bar`; the `.sotd__bar` / `.sotd-toolbar` bar
@@ -42,6 +43,21 @@ Animate backgrounds and the look-change cover; toasts; the focus ring;
 `.account-btn`; `.prose` / `.auth-done`; and last **the wide layout** (82rem
 and up, [architecture.md](architecture.md), "The wide layout"), with **the
 page transitions** at its end.
+
+**Card material lives in one place (2026-12-14).** The card look (fill,
+keyline, corner, shadow, blur: all skin tokens) is one rule in `chrome.css`,
+"Card material", listing every card selector on the site, grouped by page.
+A card's own rule keeps only what is its own (padding, layout, hover, an
+extra such as `.dm-notice`'s colored left edge). **A new kind of card goes
+in two lists:** that one, and the Ocean Sand list in `main.css`, "Ocean sand
+edges" (under Sand, `--card` is transparent and that section draws the card;
+a card missing there has no fill at all). Before this, the look was copied
+into 20 rules: six hardcoded a 1px border and drifted from the skin, and the
+Sand list had lost four cards. Two exceptions, each marked in place: the wide
+layout's nav panel (`.site-nav`) keeps its own copy, because below 82rem it
+is the top header's nav; and boxes inside a card that skip the blur or the
+shadow (League's chips and match rows, the draft room's inner grid, a
+DeetsHealth role pick) are not cards and stay out of the list.
 
 **`main.css` must never be linked without `chrome.css`** — it has no imports,
 so on its own it resolves no tokens at all.
@@ -53,9 +69,9 @@ copy it. See the "Change radius" table in [games.md](games.md).
 Three pages are chrome-only: `privacy/index.html`, `privacy/deetsfilm/` and
 `auth/done.html`.
 
-**Stamps.** Every link carries a `?v=<date>` stamp, and they differ by file
-and by page: most pages link one `main.css` stamp, the DeetsBall pages and the
-DeetsMusic admin page others. Bump a file's stamp in every page that links it
+**Stamps.** Every link carries a `?v=<date>` stamp, and they can differ by
+file and by page (since 2026-12-14 every page links the same `main.css` and
+`chrome.css` stamps). Bump a file's stamp in every page that links it
 when you change it ([architecture.md](architecture.md), "Token stamps").
 
 ### `.sotd__bar` is chrome, not journal CSS

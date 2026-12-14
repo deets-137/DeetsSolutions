@@ -1,7 +1,7 @@
 ---
 status: live
 sources: [league/index.html, league/league.js]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # League tab
 

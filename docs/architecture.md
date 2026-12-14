@@ -56,6 +56,13 @@ If a rule needs a value that doesn't exist as a token, the fix is a new role
 in tier 2/3, not a literal in tier 4. `themes.css` and `skin.css` open with
 banners documenting every role.
 
+**One card look.** The card tokens (`--card`, `--card-border-width`,
+`--card-border`, `--radius-card`, `--shadow-card`, `--card-backdrop`) are applied
+by one rule, `chrome.css` "Card material", which lists every card on the site.
+A card never repeats them. A new kind of card is added to that list and to
+`main.css` §Ocean sand edges ([css-split.md](css-split.md), "Card material lives
+in one place").
+
 `js/controls.js` renders the Vibe settings menu (its structure, state, and
 known constraints are documented in [ui.md](ui.md)), persists both choices
 in `localStorage` (`deets-theme` / `deets-skin`), and injects two inert

@@ -386,6 +386,49 @@ body::before {
   .walker { display: none; }   /* walkers.js also never spawns them */
 }
 
+/* ── Card material ───────────────────────────────────────────────
+   The one card look (2026-12-14): fill, keyline, corner, shadow, and the
+   skin's frosted blur, every value a skin token (skin.css: --card,
+   --card-border-width, --card-border, --radius-card, --shadow-card,
+   --card-backdrop), so each skin decides what a card is. Every card on
+   the site takes it from this list; a card rule keeps only what is its
+   own (padding, layout, a hover, an extra like .dm-notice's colored
+   left edge), and wins over this list because it comes later.
+
+   A NEW KIND OF CARD: add its selector here, in its page's group, and
+   leave the five properties out of its own rule. Add it as well to the
+   one other list, main.css §Ocean sand edges: under Ocean's Sand edges
+   --card is transparent and that section draws the card, so a card
+   missing there has no fill at all. Don't copy the properties: when
+   they were copied, six cards hardcoded a 1px border and drifted from
+   the skin (a line on Ocean, which has none; the wrong ink on Press).
+
+   Not cards, so not here: boxes inside a card that skip the blur or the
+   shadow on purpose (League's mastery chips and match rows, the draft
+   room's inner grid, a DeetsHealth role pick). And one card that can't
+   join: the wide layout's nav panel (.site-nav, "The wide layout"
+   below), because below 82rem .site-nav is the top header's own nav and
+   must not look like a card. Its copy is marked there.
+
+   .site-dock is safe here at every width: below 82rem it is
+   display: contents, which draws no box. */
+.site-dock,                                        /* chrome: the wide layout's dock */
+.song, .project, .feature,                         /* journals, Portfolio, Home's strips */
+.home-card, .sotd-hub,                             /* Home */
+.section-nav, .resume__sheet,                      /* Portfolio, Resume */
+.profile-box,                                      /* Profile */
+.dm-box, .dm-notice,                               /* DeetsMusic page, DeetsHealth demo */
+.ball-panel, .draft-team, .draft-gm__panel,        /* DeetsBall demo */
+.lol-scroll,                                       /* League (retiring) */
+.radio-np, .radio-col, .radio-desk, .radio-crew {  /* Radio (retiring) */
+  background: var(--card);
+  border: var(--card-border-width) solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  backdrop-filter: var(--card-backdrop);
+}
+
 /* Content sits above the canvas texture + storm. The header outranks main so
    its dropdown menu isn't covered by main's (later, same-context) content. */
 .site-header { position: relative; z-index: 10; }
@@ -1908,12 +1951,7 @@ select:focus-visible,
     height: var(--dock-h);
     margin-top: var(--space-4);
     padding: 0 var(--space-2);
-    background: var(--card);
-    border: var(--card-border-width) solid var(--card-border);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
-    -webkit-backdrop-filter: var(--card-backdrop);
-    backdrop-filter: var(--card-backdrop);
+    /* card material: the shared list ("Card material", above) */
   }
   /* (the top header's row-2 rules give these align-self: start and a
      negative margin; in the dock's row they sit centered) */
@@ -1975,6 +2013,9 @@ select:focus-visible,
     gap: var(--space-4);
     margin: 0;
     padding: var(--space-3) var(--space-2);
+    /* Card material, the one copy outside the shared list ("Card material",
+       above): .site-nav is the top header's nav below 82rem, so it can only
+       be a card in here. Keep these five lines the same as the list's. */
     background: var(--card);
     border: var(--card-border-width) solid var(--card-border);
     border-radius: var(--radius-card);
