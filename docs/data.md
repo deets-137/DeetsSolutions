@@ -1,7 +1,7 @@
 ---
 status: foundation
 sources: [scripts/nightly-sotd.ps1, scripts/build-project-dates.py]
-updated: 2026-11-23
+updated: 2026-12-14
 ---
 # Data pipelines
 

@@ -9,9 +9,12 @@ updated: 2026-12-14
 > its CSP hosts (Data Dragon, Community Dragon) went; `/league/` redirects to `/portfolio/`,
 > where the DeetsLeague project card stays (without its link). The `.lol-match` row the
 > DeetsMusic admin borrowed moved to main.css as `.dm-archive__*`. **Restore from
-> `359055c`**, the last commit with the page. The DeetsLeague worker (`api.deets.solutions`,
-> the Riot key) was still deployed then; see [HANDOFF](../HANDOFF.md) for its takedown. The
-> rest of this doc is the page as it was.
+> `359055c`**, the last commit with the page. **The worker was taken down the same day:**
+> `deets-league`, its D1 and its `CACHE` KV deleted, so `api.deets.solutions` no longer
+> answers. The D1 was exported first (4 players, 1,653 matches, 21,704 participations; the
+> row counts matched the live database):
+> `~/Documents/GitHub/DeetsWorkerExports/deets-league-2026-12-14.sql`. The code is in the
+> DeetsLeague repo. The rest of this doc is the page and worker as they were.
 >
 > **Before retiring: retiring, not maintained (his call).** The page still ships but has no nav link: it is
 > reached from Portfolio's League card (and the sitemap).

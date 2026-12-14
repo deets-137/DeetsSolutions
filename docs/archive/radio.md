@@ -10,8 +10,10 @@ updated: 2026-12-14
 > token stayed (`radio/dev-token.js` and `scripts/radio-token.ps1`): DeetsMusic Rooms reuses it.
 > `/radio/` redirects to `/deetsmusic/` until DeetsMusic Rooms takes it over
 > ([rooms-web.md](../rooms-web.md)). **Restore from `359055c`**, the last commit with the
-> page. The DeetsRadio worker (`radio-api.deets.solutions`) was still deployed then; see
-> [HANDOFF](../HANDOFF.md) for its takedown. His hand-drawn blank cover,
+> page. **The worker was taken down the same day:** `deets-radio` (with its two Durable
+> Object classes) and its `deets-radio-matches` D1 deleted, so `radio-api.deets.solutions`
+> no longer answers. The D1 (6 matches) was exported first:
+> `~/Documents/GitHub/DeetsWorkerExports/deets-radio-matches-2026-12-14.sql`. His hand-drawn blank cover,
 > `assets/sprites/radio/cover-blank.svg`, stays in the repo. The rest of this doc is the
 > page as it was.
 >

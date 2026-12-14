@@ -211,11 +211,12 @@ hand-drawn sprite: keep the path, never redraw it. It outlived DeetsRadio
 ## Backends
 
 Sibling Cloudflare Worker repos, each deployed with `npx wrangler deploy`.
+(DeetsLeague and DeetsRadio were taken down on 2026-12-14 with their pages:
+workers, D1s and League's KV deleted; the D1 exports are in
+`~/Documents/GitHub/DeetsWorkerExports/`.)
 
 | Worker | Host | Notes |
 | --- | --- | --- |
-| [DeetsLeague](https://github.com/deets-137/DeetsLeague) | `api.deets.solutions` | Riot proxy behind a 100-req/2-min key. **Its page retired 2026-12-14**; the worker is still deployed until he decides its takedown (HANDOFF) |
-| [DeetsRadio](https://github.com/deets-137/DeetsRadio) | `radio-api.deets.solutions` | one DO per listening room. **Its page retired 2026-12-14**; the worker is still deployed until he decides its takedown (HANDOFF) |
 | DeetsCities | `cities-api.deets.solutions` | |
 | DeetsMahjong | `mahjong-api.deets.solutions` | |
 | DeetsAccounts | `id.deets.solutions` | private repo; sole owner of the D1 |

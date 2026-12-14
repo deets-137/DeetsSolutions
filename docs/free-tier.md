@@ -1,9 +1,14 @@
 ---
 status: idea
 sources: []
-updated: 2026-09-21
+updated: 2026-12-14
 ---
 # Free-tier costs, across the account — and the case for retiring the League crawler
+
+> **Settled 2026-12-14:** the League page and the `deets-league` worker (with its `*/30`
+> crawler) were retired, and DeetsRadio's worker with them
+> ([archive/league.md](archive/league.md)). The account numbers below are from 2026-09-19
+> and still count them.
 
 > **Written 2026-09-19, from DeetsMusic.** The numbers below were re-read from Cloudflare's own
 > docs that day while designing DeetsMusic Friends (`../DeetsMusic/docs/integrations/FRIENDS.md` §13–§15).

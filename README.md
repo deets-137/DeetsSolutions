@@ -79,8 +79,8 @@ deetsmusic/           DeetsMusic page, its admin screens, and the web demo
                       (demo/app/ is a build copy; talks to DeetsSupport)
 ball/                 DeetsBall demo pages (talks to the DeetsBall demo worker)
 deetshealth/          DeetsHealth demo (demo/app/ is a build copy)
-radio/                DeetsRadio listening rooms (talks to the DeetsRadio worker)
-league/               League of Legends stats (talks to the DeetsLeague worker)
+radio/                only dev-token.js: the Apple Music token kept for
+                      DeetsMusic Rooms (the Radio page retired 2026-12-14)
 games/                the shared game foundation (table shell, transport,
                       seat colors, the worker's DO base) — docs/games.md
 cities/               DeetsCities board game (talks to the DeetsCities worker)

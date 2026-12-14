@@ -161,11 +161,12 @@ current strings are all his; take out only the ones whose feature goes (§5).
    new button. Until then the live worker refuses a room made from this page. A rooms deploy
    drops every live room socket.
 5. **The desk test:** WebRooms.md §10.5, then on a Mac in Safari against deets.solutions.
-6. **The old Radio tab out** (§5), in the same commit as step 3 or right after.
-7. **The old worker offline** (WebRooms.md §6.1): export the `deets-radio-matches` D1 to a
-   file; delete the `deets-radio` worker, its custom domain, its two Durable Object classes
-   and the D1; archive the DeetsRadio repo; revoke the YouTube key; update this repo's
-   CLAUDE.md "Backends" table and HANDOFF.
+6. **The old Radio tab out** (§5): **done 2026-12-14**, ahead of Rooms (see the top).
+7. **The old worker offline** (WebRooms.md §6.1): **done 2026-12-14**: the D1 exported
+   (`~/Documents/GitHub/DeetsWorkerExports/deets-radio-matches-2026-12-14.sql`), the
+   `deets-radio` worker with its custom domain and Durable Objects deleted, the D1 deleted,
+   CLAUDE.md and HANDOFF updated. Still his: archive the DeetsRadio repo and revoke the
+   YouTube key (HANDOFF).
 
 ---
 

@@ -93,13 +93,13 @@ inside the wide layout are unchecked.
 - [ ] Unused strings to keep or delete: mahjong's `nextHandAuto`, `seatingYou`, `seatingWaiting`.
 - [ ] The home card still titled "Cool Stuff I Did" (his call, for now).
 - [ ] Portfolio's DeetsRadio and DeetsLeague cards still say "operates the radio page on
-      this site" / "behind the League tab", and "live" (2026-12-14: the pages retired; their
-      links were removed, the text is his).
+      this site" / "behind the League tab", and "live". Since 2026-12-14 the pages and both
+      workers are gone (links removed; the text is his): reword as past work, or drop them.
 
 **Decisions**
 - [ ] Rooms: his two forks, [rooms-web.md](rooms-web.md) §4.
-- [ ] Take down the DeetsRadio and DeetsLeague workers? Their pages retired 2026-12-14; the
-      workers, their storage and the Riot key are still live.
+- [ ] Archive the DeetsLeague and DeetsRadio repos on GitHub (their workers were taken down
+      2026-12-14)?
 - [ ] DeetsBets: the Cities payout table ([bets.md](bets.md)).
 - [ ] The DeetsMusic admin's flag thresholds, still drafts (`deetsmusic/admin/flags.js`).
 - [ ] A thread's size on its board card: worth the space? ([support.md](support.md))
@@ -109,7 +109,10 @@ inside the wide layout are unchecked.
 **Art:** the shut eye on mahjong's claim panel is Claude's drawing of his open one.
 
 **Off the repo:** DeetsHealth's GitHub description is stale; LinkedIn Post Inspector on
-`/portfolio/`.
+`/portfolio/`. After the League/Radio takedown (2026-12-14): deactivate the Riot API key at
+developer.riotgames.com, and delete the parked YouTube Data API key in the Google Cloud
+console. Keep the Apple MusicKit key and the "DeetsRadio Token Re-sign" task: Rooms reuses the
+token, which expired 2026-12-10 and needs a re-sign before Rooms ships.
 
 **Live tests, when he releases:** a real signed-in comment and moderation, a real poll vote,
 and Cities' disconnect and rejoin.
@@ -132,4 +135,6 @@ still sets the inert `--title-underline: none` (clear it at the next PDF rebuild
 - **DeetsShips** — never merged; the branch was deleted 2026-12-13 (last commit `922f106`).
 - **King of the Coop** — was on branch `King-Of-The-Coop`, now gone from origin with no hash
   recorded; prototype in `../KingOfTheCoop`. Waits on his mechanics and answers.
-- **DeetsRadio and League** — pages retired 2026-12-14 (restore from `359055c`; [archive/radio.md](archive/radio.md), [archive/league.md](archive/league.md)). Their workers are still deployed: see Waiting on him.
+- **DeetsRadio and League** — retired 2026-12-14, pages and workers (restore the pages from
+  `359055c`; D1 exports in `~/Documents/GitHub/DeetsWorkerExports/`;
+  [archive/radio.md](archive/radio.md), [archive/league.md](archive/league.md)).
