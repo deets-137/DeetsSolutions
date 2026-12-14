@@ -116,30 +116,12 @@
     motion: "Animate look changes",
     motionHint: "Theme and skin changes fade the page out and back in. Off: they change at once",
     bgMotion: "Animate backgrounds",
-    bgMotionHint: "The moving Ocean, Glass, and Cyber backgrounds. Reduced: fewer updates, less CPU. Off: they hold still",
+    // Glass dropped from this hint, and the Ocean and Glass rows' strings
+    // deleted with their rows: his call in chat, 2026-12-14.
+    bgMotionHint: "The moving Ocean and Cyber backgrounds. Reduced: fewer updates, less CPU. Off: they hold still",
     on: "On",
     reduced: "Reduced",
     off: "Off",
-    oceanEdges: "Draw card edges",
-    oceanEdgesHint: "Ocean only. Sand: the card edges break into grains, like a dark beach",
-    sand: "Sand",
-    soft: "Soft",
-    oceanSand: "Sand width",
-    oceanSandHint: "Ocean only. How far the sand reaches into each card",
-    oceanCards: "Card opacity",      // DeetsMusic's row label and hint
-    oceanCardsHint: "Ocean only. How solid the sunken cards are. Lower: the sea shows through",
-    oceanLight: "Album light",       // DeetsMusic's row label
-    oceanLightHint: "Ocean only. How strongly today's Song of the Day cover lights the sea. High: the waves glow like neon, and cost more on a PC without a graphics card",
-    // Glass's four rows: unused since Glass retired (2026-11-24). His
-    // words, so his call to delete them (and bgMotionHint still names Glass).
-    glassCanvas: "Canvas glow",
-    glassCanvasHint: "Glass only. How brightly the colors glow on the background. The cards do not change",
-    glassDim: "Dim canvas",
-    glassDimHint: "Glass only. Darkens the space between the cards. The cards stay as bright",
-    glassBacklight: "Backlight",
-    glassBacklightHint: "Glass only. A light behind each card, under its tint",
-    glassTint: "Tint cards",
-    glassTintHint: "Glass only. The card color over the backlight. Less tint: more glow",
     toasts: "Show notices",
     toastsHint: "Everything: confirmations too. Failures: only when an action couldn't do what it said",
     everything: "Everything",
@@ -157,13 +139,11 @@
      (dark), his call 2026-10-23 (Glass × Lilac and Ocean × Moonlight before).
      The OS light/dark default (AXES) and the Vibe menu's sun / moon row both
      read this table; the inline pre-paint script in each page's <head>
-     mirrors it. `keys` are the settings that belong to the pair's skin: a
-     sun / moon click puts them back to DEFAULTS, so one click lands exactly
-     on the default look (Press has none). */
+     mirrors it. (No skin has settings of its own since 2026-12-14, so a
+     sun / moon click is just the theme and the skin.) */
   var LOOK_PAIRS = [
-    { theme: "lilac", skin: "press", label: S.lightLook, icon: "sun", keys: [] },
-    { theme: "black-red", skin: "ocean", label: S.darkLook, icon: "moon",
-      keys: ["oceanCardOpacity", "oceanEdges", "oceanSand", "oceanLight"] },
+    { theme: "lilac", skin: "press", label: S.lightLook, icon: "sun" },
+    { theme: "black-red", skin: "ocean", label: S.darkLook, icon: "moon" },
   ];
   function osPair() { return LOOK_PAIRS[prefersDark() ? 1 : 0]; }
 
@@ -175,28 +155,28 @@
      from storage. */
   var SETTINGS_KEY = "deets-settings";
   var FOLDS_KEY = "deets-settings-folds";
-  // The skins' tuned values (his call, 2026-09-15): Ocean (the dark
-  // first-visit look, now with Black & Red) with
-  // soft edges, cards at 95% (his call, 2026-11-30; 60 before) and the
-  // album light at 80 (his calls, 2026-10-11; 80 is his app's value). The CSS var() fallbacks and the sand selector mirror these, so
-  // the first frame (before this deferred script runs) already matches.
   var DEFAULTS = {
     appearanceMotion: true,    // theme/skin changes play the cover; OS reduced motion still wins
     backgroundMotion: "on",    // ambient layers: on = 30 fps, reduced = 15, off = still (storm hides)
-    oceanEdges: "soft",        // Ocean: "sand" breaks the card edges into grains; "soft" is the glow
-    oceanSand: 20,             // Ocean sand: 0–100 across --sand-reach-min…max
-    oceanCardOpacity: 95,      // Ocean, 0–100: how solid the sunken cards are (100 = solid)
-    oceanLight: 80,           // Ocean album light: 0 = the plain sea, 100 = neon crests (js/ocean.js)
     toasts: "all",             // "failures" = warn + error (+ questions) only
   };
+  /* Settings that no longer exist: dropped from a visitor's store on load, so
+     they don't sit in localStorage for good. Ocean's four rows went on
+     2026-12-14 (his call); Ocean now always has its tuned look, fixed in
+     skin.css and ocean.js (cards 95%, album light 80, soft edges). */
+  var RETIRED_SETTINGS = ["oceanEdges", "oceanSand", "oceanCardOpacity", "oceanLight"];
   function readJSON(key) {
     try { return JSON.parse(localStorage.getItem(key) || "{}") || {}; }
     catch (e) { return {}; }
   }
   var store = (function () {
-    var saved = readJSON(SETTINGS_KEY), out = {}, k;
-    for (k in saved) out[k] = saved[k];          // keep keys a later version added
+    var saved = readJSON(SETTINGS_KEY), out = {}, k, pruned = false;
+    for (k in saved) {
+      if (RETIRED_SETTINGS.indexOf(k) >= 0) { pruned = true; continue; }
+      out[k] = saved[k];                         // keep keys a later version added
+    }
     for (k in DEFAULTS) if (!(k in out)) out[k] = DEFAULTS[k];
+    if (pruned) { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(out)); } catch (e) {} }
     return out;
   })();
   var settingListeners = [];
@@ -215,30 +195,12 @@
     };
   }
 
-  /* Settings that restyle the page, published on <html>: data-bg-motion,
-     data-ocean-edges, and the skin sliders as custom properties the skin
-     blocks in skin.css read (other skins ignore them). Applied at once, so a
-     returning visitor's values land as early as this deferred script runs. */
-  var SKIN_PROPS = {
-    oceanSand:       ["--ocean-sand", ""],
-    oceanCardOpacity: ["--ocean-card-opacity", ""],
-    oceanLight:     ["--ocean-light", ""],
-  };
-  function clamp100(v) { return Math.max(0, Math.min(100, Math.round(Number(v) || 0))); }
-  // Show a slider value without writing the store (a drag). The album light
-  // also tells the sea, whose first move above 0 paints the neon.
-  function previewSkin(key, v) {
-    var p = SKIN_PROPS[key];
-    document.documentElement.style.setProperty(p[0], clamp100(v) + p[1]);
-    if (key === "oceanLight" && window.DeetsOcean) DeetsOcean.setLight(clamp100(v));
-  }
+  /* The one setting that restyles the page, published on <html> as
+     data-bg-motion. Applied at once, so a returning visitor's value lands
+     as early as this deferred script runs. */
   function applySettings(key) {
-    var root = document.documentElement;
-    if (!key || key === "backgroundMotion") root.setAttribute("data-bg-motion", setting("backgroundMotion"));
-    if (!key || key === "oceanEdges") root.setAttribute("data-ocean-edges", setting("oceanEdges"));
-    Object.keys(SKIN_PROPS).forEach(function (k) {
-      if (!key || key === k) previewSkin(k, setting(k));
-    });
+    if (!key || key === "backgroundMotion")
+      document.documentElement.setAttribute("data-bg-motion", setting("backgroundMotion"));
   }
   applySettings();
   onSettingsChange(applySettings);
@@ -450,10 +412,11 @@
   /* ── The Settings panel (the Vibe menu's last row) ─────────────────
      Ported from DeetsMusic's settings card. A control lives in exactly one
      place: theme and skin stay in their flyouts above. Everything applies
-     live; there is no Save. Row kinds: toggle (key: boolean), choice (key +
-     up to three [value, label] options, a split pill), range (key 0–100; a
-     drag previews through previewSkin, the release writes the store). A row
-     with `when` shows only while it holds (the skin-only rows). */
+     live; there is no Save. Row kinds: toggle (key: boolean) and choice (key +
+     up to three [value, label] options, a split pill). No row belongs to one
+     skin: Ocean's four (card opacity, album light, card edges, sand width)
+     and the slider row kind they used went on 2026-12-14 (his call; the code
+     is in docs/archive/ocean-settings.md). */
   function skinIs(id) { return document.documentElement.getAttribute("data-skin") === id; }
   var SECTIONS = [
     {
@@ -463,61 +426,12 @@
         { kind: "toggle", id: "motion", label: S.motion, hint: S.motionHint, key: "appearanceMotion" },
         { kind: "choice", id: "bgmotion", label: S.bgMotion, hint: S.bgMotionHint, key: "backgroundMotion",
           options: [["on", S.on], ["reduced", S.reduced], ["off", S.off]] },
-        // Ocean: the app's order (its settings-card.ts): cards, light, edges.
-        { kind: "range", id: "oceancards", label: S.oceanCards, hint: S.oceanCardsHint, key: "oceanCardOpacity", unit: "%",
-          when: function () { return skinIs("ocean"); } },
-        { kind: "range", id: "oceanlight", label: S.oceanLight, hint: S.oceanLightHint, key: "oceanLight", unit: "%",
-          when: function () { return skinIs("ocean"); } },
-        { kind: "choice", id: "oceanedges", label: S.oceanEdges, hint: S.oceanEdgesHint, key: "oceanEdges",
-          options: [["sand", S.sand], ["soft", S.soft]],
-          when: function () { return skinIs("ocean"); } },
-        { kind: "range", id: "oceansand", label: S.oceanSand, hint: S.oceanSandHint, key: "oceanSand", unit: "%",
-          when: function () { return skinIs("ocean") && setting("oceanEdges") === "sand"; } },
         { kind: "choice", id: "toasts", label: S.toasts, hint: S.toastsHint, key: "toasts",
           options: [["all", S.everything], ["failures", S.failures]] },
       ],
     },
   ];
 
-  // A range row's slider: pointer drag previews, release commits; arrows step
-  // 1 (Shift 10), Home / End jump to the ends.
-  function wireRange(el, out, r) {
-    var dragging = false, last = clamp100(setting(r.key));
-    function valueAt(x) {
-      var b = el.getBoundingClientRect();
-      return b.width > 0 ? clamp100((x - b.left) / b.width * 100) : last;
-    }
-    function show(v) {
-      last = v;
-      el.style.setProperty("--slider-fill", v + "%");
-      el.setAttribute("aria-valuenow", String(v));
-      out.textContent = v + r.unit;
-      previewSkin(r.key, v);
-    }
-    el.addEventListener("pointerdown", function (e) {
-      dragging = true;
-      try { el.setPointerCapture(e.pointerId); } catch (x) {}
-      el.focus({ preventScroll: true });
-      show(valueAt(e.clientX));
-    });
-    el.addEventListener("pointermove", function (e) { if (dragging) show(valueAt(e.clientX)); });
-    function end() {
-      if (!dragging) return;
-      dragging = false;
-      setSetting(r.key, last);
-    }
-    el.addEventListener("pointerup", end);
-    el.addEventListener("pointercancel", end);
-    el.addEventListener("keydown", function (e) {
-      var step = e.shiftKey ? 10 : 1;
-      var delta = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step }[e.key];
-      var to = e.key === "Home" ? 0 : e.key === "End" ? 100
-             : delta === undefined ? null : clamp100(setting(r.key)) + delta;
-      if (to === null) return;
-      e.preventDefault();
-      setSetting(r.key, clamp100(to));
-    });
-  }
 
   function buildSettings(groups) {
     var NS = "http://www.w3.org/2000/svg";
@@ -544,7 +458,6 @@
     function saveFolds() {
       try { localStorage.setItem(FOLDS_KEY, JSON.stringify(folds)); } catch (e) {}
     }
-    function shownRows(s) { return s.rows.filter(function (r) { return !r.when || r.when(); }); }
     function opened() { return group.classList.contains("is-open"); }
 
     // The row a request() opened fades a wash; a negative delay keeps its
@@ -585,7 +498,7 @@
         node.appendChild(label);
         node.appendChild(make("span", "set__dot")).setAttribute("aria-hidden", "true");
         node.addEventListener("click", function () { setSetting(r.key, !setting(r.key)); });
-      } else if (r.kind === "choice") {
+      } else {   // choice
         node = make("div", "set__row set__row--choice");
         node.appendChild(label);
         var split = node.appendChild(make("div", "set__split"));
@@ -598,23 +511,6 @@
           half.setAttribute("data-focus", "row:" + r.id + ":" + o[0]);
           half.addEventListener("click", function () { setSetting(r.key, o[0]); });
         });
-      } else {
-        var v = clamp100(setting(r.key));
-        node = make("div", "set__row set__row--range");
-        node.appendChild(label);
-        var slider = node.appendChild(make("div", "set__range"));
-        slider.tabIndex = 0;
-        slider.setAttribute("role", "slider");
-        slider.setAttribute("aria-label", r.label);
-        slider.setAttribute("aria-valuemin", "0");
-        slider.setAttribute("aria-valuemax", "100");
-        slider.setAttribute("aria-valuenow", String(v));
-        slider.setAttribute("data-focus", "row:" + r.id);
-        slider.style.setProperty("--slider-fill", v + "%");
-        slider.appendChild(make("div", "set__range-track")).appendChild(make("div", "set__range-fill"));
-        slider.appendChild(make("span", "set__range-handle")).setAttribute("aria-hidden", "true");
-        var out = node.appendChild(make("span", "set__range-val", v + r.unit));
-        wireRange(slider, out, r);
       }
       node.setAttribute("data-set-row", r.id);
       if (r.hint) node.title = r.hint;   // hints are a tooltip only; labels stand alone
@@ -666,7 +562,7 @@
       var top = body.scrollTop;
       body.textContent = "";
       SECTIONS.forEach(function (s, i) {
-        var rows = shownRows(s), open = isOpen(s);
+        var rows = s.rows, open = isOpen(s);
         var sec = body.appendChild(make("section", "set__section"));
         sec.setAttribute("data-section", String(i));
         sec.appendChild(headEl(s, rows.length, open, i));
@@ -696,8 +592,6 @@
       }
     });
     onSettingsChange(function () { if (opened()) render(); });
-    // Skin-only rows come and go with the skin.
-    document.addEventListener("deets:appearance", function () { if (opened()) render(); });
 
     // Deep link: open Settings, unfold the row's section, bring the row into
     // view, and flash it. The caller opens the menu first.
@@ -719,8 +613,8 @@
   }
 
   /* The Vibe menu's top row: a sun and a moon split by a hairline. Each is
-     one click to its default look (LOOK_PAIRS) — theme, skin, and that skin's
-     tuned settings — saved like a chip pick, under the look-change cover.
+     one click to its default look (LOOK_PAIRS), theme and skin, saved like a
+     chip pick, under the look-change cover.
      The half whose pair is showing reads as pressed. */
   var LOOK_ICONS = {
     sun: [["circle", { cx: 12, cy: 12, r: 4 }],
@@ -746,7 +640,6 @@
       });
       b.addEventListener("click", function () {
         lookChange(function () {
-          pair.keys.forEach(function (k) { setSetting(k, DEFAULTS[k]); });
           apply(AXES.theme, pair.theme);
           apply(AXES.skin, pair.skin);
         }, pair.skin);

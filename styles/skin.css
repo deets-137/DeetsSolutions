@@ -97,8 +97,9 @@
   --ocean-glow-h:       75%;
   --ocean-glow-at:      50% 108%;
   --ocean-glow-reach:   85%;              /* where the glow has faded out */
-  /* The album light (Settings › Album light; the app's OCEAN.md §7): controls.js
-     sets --ocean-light (0–100) on <html>, and the fallback is its default. */
+  /* The album light (the app's OCEAN.md §7), 0–100: 0 is the plain sea, 100 neon
+     crests. Fixed at the app's 80 since 2026-12-14, when its Settings row went. */
+  --ocean-light:        80;
   --ocean-light-glow:   0.7;              /* the glow at full Album light (--ocean-glow at 0) */
   --ocean-light-reach:  35%;              /* how much taller the glow rises at full Album light */
   --ocean-neon-fade:    1.1s;             /* the neon crossfades to a new cover's color */
@@ -197,8 +198,6 @@
   /* -- settings panel (docs/ui-direction.md; not built yet) --- */
   --set-section-gap: var(--space-3);
   --set-row-h:       1.5rem;          /* one consistent row height */
-  --set-range-w:     7.5rem;          /* a range row's slider */
-  --set-range-val-w: 3.5em;           /* its value, "100%" fits */
   --set-pill-pad:    var(--space-1) var(--space-2);
   --set-pill-radius: 999px;           /* the split pill's outer radius */
   --set-menu-min-w:  7.5rem;          /* the small menu behind a menu half */
@@ -206,13 +205,6 @@
   --set-flash-dur:   1600ms;          /* a row opened from a toast: its highlight fades over this */
   --set-panel-w:     20rem;           /* the Vibe menu's width while Settings is open */
   --set-clearance:   9rem;            /* viewport height the open panel leaves for the header + menu rows */
-
-  /* -- range slider (settings rows; handle is a skin-swappable SVG mask) -- */
-  /* The handle is a --title-filled box masked by this SVG, so the shape is
-     arbitrary and still themes via --title. Skins override the url() only. */
-  --scrubber-track-h:     3px;
-  --scrubber-handle:      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23000'/%3E%3C/svg%3E");
-  --scrubber-handle-size: 12px;
 
   /* -- look-change cover (controls.js; DeetsMusic appearance.ts) -- */
   /* A theme or skin change: an opaque --canvas cover fades in over the old
@@ -300,10 +292,6 @@
   --tile-beat:    50ms;
   --cover-in-dur: 0.16s;
 
-  /* slider handle — a trimmed block riding the rail, corners square */
-  --scrubber-handle:      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='2' width='12' height='20' fill='%23000'/%3E%3C/svg%3E");
-  --scrubber-handle-size: 12px;
-  --scrubber-track-h:     4px;
   --set-pill-radius:      0;
 }
 
@@ -318,11 +306,11 @@
   --fs-title:   1.5rem;      /* all-caps reads large; size down */
 
   --radius-card: 14px;       /* softer, water-smoothed corners */
-  /* the recessed card, also the sand fill. Settings › Card opacity sets
-     --ocean-card-opacity (0–100) on <html>; the fallback is the default.
-     100 is the solid sunken card, lower lets the swell through (the app's
-     --panel). */
-  --ocean-card:  color-mix(in srgb, color-mix(in srgb, var(--surface), black 18%) calc(var(--ocean-card-opacity, 95) * 1%), transparent);
+  /* the recessed card (the app's --panel). --ocean-card-opacity, 0–100: 100
+     is the solid sunken card, lower lets the swell through. 95 is his call
+     (2026-11-30); fixed since 2026-12-14, when its Settings row went. */
+  --ocean-card-opacity: 95;
+  --ocean-card:  color-mix(in srgb, color-mix(in srgb, var(--surface), black 18%) calc(var(--ocean-card-opacity) * 1%), transparent);
   --card:        var(--ocean-card);
 
   /* look change — cards come up from beneath the surface: long, deep, unhurried */
@@ -337,9 +325,6 @@
   --cover-in-dur:  0.3s;
   --cover-in-ease: cubic-bezier(0.37, 0, 0.63, 1);
 
-  /* slider handle — a lens swell: the rail bulges to a fat middle and tapers
-     back at the pointed tips */
-  --scrubber-handle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1 12Q12 5 23 12Q12 19 1 12Z' fill='%23000'/%3E%3C/svg%3E");
   --shadow-card: 0 0 8px 1px var(--border), 0 12px 32px rgba(0, 0, 0, 0.16);
 
   /* surface — the sea (.ocean in chrome.css, painted by js/ocean.js).
@@ -361,28 +346,6 @@
 
   /* micro-motion — cards float on the surface; a touch buoys them up */
   --hover-lift: translateY(-1px);
-}
-/* Ocean's sand edges (Settings › Draw card edges: Sand; controls.js sets
-   data-ocean-edges; Soft is the default, so a first frame without the
-   attribute is soft) — a dark beach: each card's edge breaks into grains over
-   --sand-reach, and light specks (--border ink) scatter through that band.
-   The card box paints nothing; the fill moves to its ::before (main.css
-   §Ocean sand edges). No glow ring or drop shadow: an outer shadow would
-   trace the hard box edge the grains remove. The grain tiles are SVG noise
-   thresholded to hard 0/1 alpha, so each grain is a crisp ~1px dot. */
-:root[data-skin="ocean"][data-ocean-edges="sand"] {
-  --card:         transparent;
-  --shadow-card:  none;
-  --sand-fill:    var(--ocean-card);
-  /* Settings › Sand width sets --ocean-sand (0–100) on <html>; the fallback
-     is the default. It maps onto the min…max reach. */
-  --sand-reach-min: 4px;
-  --sand-reach-max: 40px;
-  --sand-reach:   calc(var(--sand-reach-min) + (var(--sand-reach-max) - var(--sand-reach-min)) * var(--ocean-sand, 20) / 100);
-  --sand-ink:     color-mix(in srgb, var(--border) 70%, transparent);
-  --sand-tile:    128px 128px;
-  --sand-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 1 1 1 1 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23g)'/%3E%3C/svg%3E");
-  --sand-speck: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23s)'/%3E%3C/svg%3E");
 }
 
 /* Ocean's swell — motion for the injected layer. Roll owns the horizontal
@@ -455,9 +418,6 @@
   --boot-stagger:   50ms;
   --cover-in-dur:   0.1s;
 
-  /* slider handle — the thumb is a lightning bolt */
-  --scrubber-handle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 2 L6 14 h5 l-2 8 L18 9 h-5 l3 -7 Z' fill='%23000'/%3E%3C/svg%3E");
-  --scrubber-handle-size: 14px;
   --set-pill-radius:      2px;
 }
 

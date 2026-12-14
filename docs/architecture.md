@@ -59,9 +59,8 @@ banners documenting every role.
 **One card look.** The card tokens (`--card`, `--card-border-width`,
 `--card-border`, `--radius-card`, `--shadow-card`, `--card-backdrop`) are applied
 by one rule, `chrome.css` "Card material", which lists every card on the site.
-A card never repeats them. A new kind of card is added to that list and to
-`main.css` §Ocean sand edges ([css-split.md](css-split.md), "Card material lives
-in one place").
+A card never repeats them. A new kind of card is added to that list
+([css-split.md](css-split.md), "Card material lives in one place").
 
 `js/controls.js` renders the Vibe settings menu (its structure, state, and
 known constraints are documented in [ui.md](ui.md)), persists both choices

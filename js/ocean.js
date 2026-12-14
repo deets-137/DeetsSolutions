@@ -13,10 +13,10 @@
      background. A theme change, a new sea height or a new display scale repaints them.
    - The glow from the deep, in the color of today's Song of the Day cover, set as
      --ocean-glow-color on .ocean (transparent with no cover, the app's "no album").
-   - The album light (Settings › Album light, default 80). Above 0, the worker also
-     paints each band's crest lines alone, as neon in the cover's color, onto a layer
-     inside the band. CSS sets how bright (--ocean-light) and raises the glow. At 0
-     nothing is painted.
+   - The album light (fixed at the app's 80 since 2026-12-14; it was a Settings
+     row). The worker also paints each band's crest lines alone, as neon in the
+     cover's color, onto a layer inside the band. CSS sets how bright (--ocean-light
+     in skin.css) and raises the glow.
 
    The glow's source. The newest song in sotd/songs.json that has artwork is "today's".
    songs.json is large, so it is not fetched on every view: the derived color, the art
@@ -275,11 +275,9 @@
   }
 
   // ── the album light ────────────────────────────────────────────────────────────
-  /* Settings › Album light, 0–100 (controls.js; its default is 80). */
-  var lightLevel = (function () {
-    var v = window.DeetsSettings && DeetsSettings.get("oceanLight");
-    return typeof v === "number" ? v : 80;
-  })();
+  /* Always on: Settings › Album light (0–100) went on 2026-12-14 with Ocean's other
+     rows (his call), and the look stays at its default of 80. How bright the neon
+     shows is CSS (--ocean-light in skin.css); this file only paints it. */
   /* What the lit neon layers show (colors, height, scale); "" = nothing current. */
   var neonPainted = "", neonSeq = 0;
 
@@ -289,9 +287,9 @@
 
   /* Paint the crest lines in the cover's color and crossfade to them: the new lines
      go on the unlit layer of each band, then all three bands swap at once. No cover:
-     the neon fades out. At 0 nothing is painted. */
+     the neon fades out. */
   function paintNeon() {
-    if (!active() || lightLevel <= 0 || !paintedHeight) return;
+    if (!active() || !paintedHeight) return;
     if (!glowSource) {
       Array.prototype.forEach.call(sea.querySelectorAll(".ocean__neon[data-on]"), function (n) { n.removeAttribute("data-on"); });
       neonPainted = "";
@@ -337,12 +335,6 @@
         });
       });
     });
-  }
-
-  function setLight(v) {
-    var was = lightLevel;
-    lightLevel = v;
-    if (v > 0 && was <= 0) paintNeon();
   }
 
   // ── the glow from the deep ─────────────────────────────────────────────────────
@@ -481,8 +473,6 @@
     offer: function (songs) {
       if (active()) useSong(latest(songs));
     },
-    /* Settings › Album light, 0–100: each step of a drag and each stored value. */
-    setLight: setLight,
   };
 
   if (active()) enter();

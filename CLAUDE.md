@@ -113,8 +113,7 @@ narrowest file that needs it.
 - **One card look.** Every card's fill, keyline, corner, shadow and blur come
   from one selector list in `chrome.css`, "Card material". Never write those
   properties into a card's own rule. A new kind of card is added to that list
-  **and** to `main.css` §Ocean sand edges, or it has no fill under Ocean's
-  Sand edges ([css-split.md](docs/css-split.md)).
+  ([css-split.md](docs/css-split.md)).
 - `_headers` (repo root) holds CSS/JS to `max-age=0, must-revalidate`,
   overriding Cloudflare Pages' 4-hour asset default. Without it a deploy
   serves fresh HTML against a stale stylesheet. Don't lengthen it without

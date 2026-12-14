@@ -49,11 +49,10 @@ keyline, corner, shadow, blur: all skin tokens) is one rule in `chrome.css`,
 "Card material", listing every card selector on the site, grouped by page.
 A card's own rule keeps only what is its own (padding, layout, hover, an
 extra such as `.dm-notice`'s colored left edge). **A new kind of card goes
-in two lists:** that one, and the Ocean Sand list in `main.css`, "Ocean sand
-edges" (under Sand, `--card` is transparent and that section draws the card;
-a card missing there has no fill at all). Before this, the look was copied
-into 20 rules: six hardcoded a 1px border and drifted from the skin, and the
-Sand list had lost four cards. Two exceptions, each marked in place: the wide
+in that list**, and nowhere else. Before this, the look was copied into 20
+rules, and six of them hardcoded a 1px border and drifted from the skin.
+(Ocean's Sand edges kept a second card list, which had lost four cards; Sand
+retired the same day with Ocean's other settings rows.) Two exceptions, each marked in place: the wide
 layout's nav panel (`.site-nav`) keeps its own copy, because below 82rem it
 is the top header's nav; and boxes inside a card that skip the blur or the
 shadow (League's chips and match rows, the draft room's inner grid, a

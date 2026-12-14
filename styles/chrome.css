@@ -20,7 +20,7 @@
 @import "./fonts.css?v=2026-11-24";
 @import "./palette.css?v=2026-11-24";
 @import "./themes.css?v=2026-11-24";
-@import "./skin.css?v=2026-11-24b";
+@import "./skin.css?v=2026-12-14";
 
 /* Structural site tokens — NOT skin-varied (page frame + spacing scale).
    Everything type / shape / material / motion lives in skin.css. */
@@ -183,14 +183,14 @@ body::before {
 .ocean__train--far  { --roll-s: var(--ocean-roll-far); }
 .ocean__train--mid  { --roll-s: var(--ocean-roll-mid); }
 .ocean__train--near { --roll-s: var(--ocean-roll-near); }
-/* The album light (Settings › Album light; the app's OCEAN.md §7): the band's
-   crest lines in the cover's color, with a bloom. ocean.js paints them only
-   while Album light is above 0. Two per band: a new cover's lines fade in on
+/* The album light (the app's OCEAN.md §7; --ocean-light in skin.css): the band's
+   crest lines in the cover's color, with a bloom, painted by ocean.js. Two
+   per band: a new cover's lines fade in on
    one while the old one fades out. Each is its own layer (will-change), so a
    fade never re-rasters the band; it rolls with the band because it sits
    inside it. No heave, so no pulse (the app's --ocean-neon-pulse). */
 .ocean {
-  --ocean-lit: calc(var(--ocean-light, 80) / 100);
+  --ocean-lit: calc(var(--ocean-light) / 100);
 }
 .ocean__neon {
   position: absolute;
@@ -396,10 +396,9 @@ body::before {
    left edge), and wins over this list because it comes later.
 
    A NEW KIND OF CARD: add its selector here, in its page's group, and
-   leave the five properties out of its own rule. Add it as well to the
-   one other list, main.css §Ocean sand edges: under Ocean's Sand edges
-   --card is transparent and that section draws the card, so a card
-   missing there has no fill at all. Don't copy the properties: when
+   leave the five properties out of its own rule. This is the only list
+   (Ocean's Sand edges, which kept a second one, retired 2026-12-14).
+   Don't copy the properties: when
    they were copied, six cards hardcoded a 1px border and drifted from
    the skin (a line on Ocean, which has none; the wrong ink on Press).
 
@@ -1313,9 +1312,10 @@ body::before {
    Ported from DeetsMusic's settings card (settings.css). The "Settings"
    row expands IN PLACE: the menu grows wider and taller (--pop-grow) and
    the rows slide in. One scrolling column with section headers. Row kinds:
-   a TOGGLE (label + dot, the chips' idiom), a CHOICE (label + a split
-   pill), a RANGE (label + a slider + its value). Color through theme
-   roles, geometry through skin tokens. */
+   a TOGGLE (label + dot, the chips' idiom) and a CHOICE (label + a split
+   pill). (The RANGE slider row went with Ocean's rows on 2026-12-14:
+   docs/archive/ocean-settings.md.) Color through theme roles, geometry
+   through skin tokens. */
 .menu__group--settings {
   margin-top: var(--space-1);
   padding-top: var(--space-1);
@@ -1473,55 +1473,6 @@ body::before {
 }
 .set__row--action:hover { background: var(--surface-hover); }
 .set__row--action.is-armed { color: var(--stop); }
-
-/* Range: a track + fill + a --title box masked by the skin's
-   --scrubber-handle, then the value. --slider-fill is set by controls.js. */
-.set__range {
-  position: relative;
-  display: flex;
-  align-items: center;
-  flex: 0 1 var(--set-range-w);
-  min-width: 0;
-  height: var(--scrubber-handle-size);
-  cursor: pointer;
-  touch-action: none;
-}
-.set__range:focus-visible { border-radius: var(--set-pill-radius); }
-.set__range-track {
-  position: relative;
-  width: 100%;
-  height: var(--scrubber-track-h);
-  border-radius: var(--set-pill-radius);
-  background: var(--panel-border);
-}
-.set__range-fill {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--slider-fill, 0%);
-  height: 100%;
-  border-radius: inherit;
-  background: var(--title);
-}
-.set__range-handle {
-  position: absolute;
-  top: 50%;
-  left: var(--slider-fill, 0%);
-  width: var(--scrubber-handle-size);
-  height: var(--scrubber-handle-size);
-  transform: translate(-50%, -50%);
-  background: var(--title);
-  -webkit-mask: var(--scrubber-handle) center / contain no-repeat;
-  mask: var(--scrubber-handle) center / contain no-repeat;
-  pointer-events: none;
-}
-.set__range-val {
-  flex: 0 0 var(--set-range-val-w);
-  text-align: right;
-  font-size: 0.8rem;
-  color: var(--subtext);
-  font-variant-numeric: tabular-nums;
-}
 
 /* A row opened from elsewhere (DeetsSettings.request, e.g. a toast's
    [Settings] button): one wash and ring that fade. A negative

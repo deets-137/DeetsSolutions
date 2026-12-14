@@ -909,3 +909,6 @@ One line each: date, what, and the commit's subject line (find it with `git log 
 - 2026-12-13 — Docs pass: each doc's history to `archive/<doc>-history.md`, every doc checked against the code. `b523792`
 - 2026-12-13 — HANDOFF rebuilt as a board, with docs-check fact 8. `adace2e`
 - 2026-12-14 — How history reaches the archive: replaced text moves verbatim to `archive/<doc>-history.md`, this Finished list, docs-check warning 9. "Docs: history moves to the archive as it is replaced"
+- 2026-12-14 — Home fills the wide layout; a shared `.shelf` for scrolling card rows. "Home: content grows into the wide layout; a shared .shelf"
+- 2026-12-14 — One card look: card material in a single `chrome.css` list that follows the skin. "One card look: card material in a single list that follows the skin"
+- 2026-12-14 — Ocean's four Settings rows retired, with Sand edges and the slider row; unused Ocean and Glass strings deleted (his call). "Settings: retire Ocean's rows, Sand edges and the slider row"

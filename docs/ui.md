@@ -236,9 +236,10 @@ From DeetsMusic ([ui-direction.md](ui-direction.md), steps 1–3).
     (debounced), and a `devicePixelRatio` change; old blob URLs are released. Without
     Worker or OffscreenCanvas it loads `ocean-worker.js` as a plain script and paints on
     the main thread, one band per task.
-  - Ocean's **album light** (the app's OCEAN.md §7, ported 2026-10-11; Settings › Album
-    light, 0–100, default 80): each `.ocean__train--*` holds two `.ocean__neon` layers.
-    Above 0, `ocean.js` has the worker paint each band again in neon mode (`neonColumn`,
+  - Ocean's **album light** (the app's OCEAN.md §7, ported 2026-10-11): always on at the
+    app's 80, the `--ocean-light` token in `skin.css` (it was a Settings row until
+    2026-12-14). Each `.ocean__train--*` holds two `.ocean__neon` layers. `ocean.js` has
+    the worker paint each band again in neon mode (`neonColumn`,
     the band's own rows and seed), only the crest lines and their bloom in the cover's
     color (`asNeon`), on the unlit layer; then all three bands crossfade at once
     (`--ocean-neon-fade` 1.1 s). `--ocean-light` on `<html>` sets the neon's opacity and
@@ -282,10 +283,11 @@ steps 4, 6 and 8). Built by `controls.js`'s `buildSettings()`; styles in `chrome
   row count; folds persist per section title in `deets-settings-folds`. Row kinds:
   - toggle: the whole row is `role="switch"`, with a `•` in the right gutter.
   - choice: a split pill of up to three halves (`radiogroup`, `aria-pressed`).
-  - range: a slider (`role="slider"`), with the handle as the skin's
-    `--scrubber-handle` mask. A drag previews, and the release saves. Arrow keys step 1,
-    Shift steps 10, and Home / End jump to the ends.
-  - A row with `when` shows only under its skin.
+
+  No row belongs to one skin. Ocean's four rows went on 2026-12-14 (his call), and with
+  them the slider row kind (`range`), the `when` (skin-only) rows and the skins'
+  `--scrubber-*` handle tokens. Their code is in
+  [archive/ocean-settings.md](archive/ocean-settings.md), for a slider that ever comes back.
 
   Everything applies live, with no Save. Focus and scroll survive every re-render.
   Hints are `title` tooltips only.
@@ -296,32 +298,26 @@ steps 4, 6 and 8). Built by `controls.js`'s `buildSettings()`; styles in `chrome
 - **Rows today** (one section, "Look and feel"; `SECTIONS` in `controls.js`), in order:
   - Animate look changes (toggle, `appearanceMotion`).
   - Animate backgrounds (On / Reduced / Off → `data-bg-motion`; `backgroundMotion`).
-  - Ocean only, in the app's order: Card opacity (`oceanCardOpacity`), Album light
-    (`oceanLight`), Draw card edges (Sand / Soft, `oceanEdges`), and Sand width
-    (`oceanSand`, shown only when edges are Sand).
+    This is also the control for a slow PC under Ocean: Off pauses the sea (neon
+    included), Reduced steps it at 15 fps.
   - Show notices (Everything / Failures, gated in `toast.js`; a sticky toast with
     actions always shows).
 
   Last, under a hairline: **Reset to default** (confirm by re-arming: "Sure?" for 3 s).
   It writes every `DEFAULTS` value back and clears `deets-theme` / `deets-skin`, so the OS
   pair applies again under the cover.
-- **Defaults are tuned for the dark first-visit pair** (his calls; `DEFAULTS` in
-  `controls.js`): Ocean › **soft** edges (sand width 20 when he picks Sand), **Card
-  opacity 95** (2026-11-30) and **Album light 80** (2026-10-11). Card
-  opacity is the app's row: `--ocean-card-opacity`
-  mixes `--ocean-card` (the card fill and the sand fill) toward transparent, so the
-  swell shows through. The tiles inside a home card (`.project`, `.song`) are cards
-  too, so they stack (95 over 95 ≈ 99.75%) and read a touch darker than their card. The CSS
-  `var()` fallbacks (`--ocean-light, 80` in chrome.css) and the opt-in sand selector
-  (`[data-ocean-edges="sand"]`) mirror them, so the first frame matches before
-  `controls.js` runs. A visitor whose stored `deets-settings` already holds
-  `oceanEdges: "sand"` keeps it: the store saves every key on any change, so the new
-  default reaches only fresh stores (and Reset / the moon).
+- **Ocean's look is fixed** (his calls, kept when its rows went on 2026-12-14): soft
+  card edges, **card opacity 95** (2026-11-30; `--ocean-card-opacity` in `skin.css`
+  mixes `--ocean-card` toward transparent, so the swell shows through) and **album light
+  80** (2026-10-11; `--ocean-light`). The tiles inside a home card (`.project`, `.song`)
+  are cards too, so they stack (95 over 95 ≈ 99.75%) and read a touch darker than their
+  card. **Retired settings are pruned:** `RETIRED_SETTINGS` in `controls.js` drops
+  `oceanEdges`, `oceanSand`, `oceanCardOpacity` and `oceanLight` from a visitor's stored
+  `deets-settings` on load, so someone who had picked Sand or 30% cards gets the fixed
+  look and nothing stale stays in storage. Add a key there when a setting goes.
 - **Sun / moon row** (his call, 2026-09-15): the Vibe menu's top row, above Theme and
   Skin, is a sun and a moon split by a hairline. Each is one click to its default look
-  from `LOOK_PAIRS` in `controls.js`: the theme and the skin, plus that skin's own settings
-  back to `DEFAULTS` (Press has none; Ocean's card opacity, edges, sand and album light).
-  It is saved like a chip pick and plays the cover. The half whose pair is showing is
+  from `LOOK_PAIRS` in `controls.js`: the theme and the skin. It is saved like a chip pick and plays the cover. The half whose pair is showing is
   `aria-pressed`. `LOOK_PAIRS` is also where the OS default (`AXES` `def`) reads the pairs
   from; the head scripts still carry their own copy. Its two labels ("Light default
   look", "Dark default look") are plain, with no `[ph]`.
@@ -330,12 +326,11 @@ steps 4, 6 and 8). Built by `controls.js`'s `buildSettings()`; styles in `chrome
   pinned to the old pairs until they pick or reset.
 - **Copy** lives in the `S` table at the top of `controls.js` (shared chrome has no
   `strings.js`). Labels and hints are DeetsMusic's own or his; the table has no `[ph]`
-  left. Known leftovers, his call to clear (open in HANDOFF): the four unused Glass keys
-  (`glassCanvas`, `glassDim`, `glassBacklight`, `glassTint` and their hints), and
-  `bgMotionHint`, which still names Glass.
-- **Not yet pre-paint.** The slider values, `data-bg-motion` and `data-ocean-edges` apply
-  when `controls.js` runs (deferred). A visitor who changed them can see the defaults for
-  a frame. The shared `js/prepaint.js` (ui-direction step 5) is where they move.
+  left and no unused key: the Ocean and Glass row strings were deleted, and Glass dropped
+  from `bgMotionHint`, on his go-ahead in chat (2026-12-14).
+- **Not yet pre-paint.** `data-bg-motion` applies when `controls.js` runs (deferred). A
+  visitor who changed it can see the default motion for a frame. The shared
+  `js/prepaint.js` (ui-direction step 5) is where it moves.
 
 ### Look-change cover
 
@@ -346,17 +341,6 @@ skin's fonts load under it. The incoming skin's `--boot-*` times the rise of
 `table.css` sets `--boot-from-opacity: 1; --boot-from: none` on `.site-main`. It never
 runs on page load. It is skipped when "Animate look changes" is off or under reduced
 motion. `--boot-safety` lifts the cover by CSS alone.
-
-### Skin sliders
-
-- **Ocean sand**: under `data-ocean-edges="sand"` the card box paints nothing, and
-  `::before` / `::after` draw the grainy fill and specks. The card list is in `main.css`
-  §Ocean sand edges, written once (nesting): every page card in `chrome.css`'s "Card
-  material" list, plus League's chips and match rows. A new card goes in both lists
-  ([css-split.md](css-split.md), "Card material lives in one place"). Known gap: the wide
-  layout's dock and nav panel aren't in it (below 82rem they are `display: contents` and
-  the header's nav, where a `::before` would draw sand over the header), so under Sand they
-  paint nothing.
 
 ## The page bar and shared chrome
 

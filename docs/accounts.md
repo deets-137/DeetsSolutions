@@ -1,7 +1,7 @@
 ---
 status: live
 sources: [js/account.js, auth/done.html, profile/profile.js, games/table-do.js]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Deets accounts — sign in with Google
 

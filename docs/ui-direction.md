@@ -1,7 +1,7 @@
 ---
 status: project
 sources: [js/controls.js, styles/skin.css]
-updated: 2026-10-06
+updated: 2026-12-14
 ---
 # UI direction: pulling DeetsMusic's UI back into the site
 
@@ -308,7 +308,11 @@ Per step:
   - Boot/cover and Glass/Ocean slider tokens were not added yet; they land with steps 6
     and 8.
 - **Steps 4, 6 and 8 landed 2026-09-15** (settings store + panel, look-change cover, range
-  rows + Glass/Ocean sliders). Described in [ui.md](ui.md), "Settings". Steps 5 (look
+  rows + Glass/Ocean sliders). Described in [ui.md](ui.md), "Settings". **Step 8 is
+  undone** (his call, 2026-12-14): the Glass rows went with Glass, and Ocean's four rows,
+  the range row kind and the scrubber tokens went after. Ocean keeps its tuned values,
+  fixed. Here the site now differs from the app on purpose. The code:
+  [archive/ocean-settings.md](archive/ocean-settings.md). Steps 5 (look
   schedule, `js/prepaint.js`) and 7 (keyboard pass) are still open. Differences from the
   brief:
   - Copy reuses DeetsMusic's labels and hints without `[ph]` (his call). Only the

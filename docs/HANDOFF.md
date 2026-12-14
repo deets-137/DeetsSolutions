@@ -68,28 +68,28 @@ Top first. One line each: what, the first step, the doc.
 
 Low priority: whole-page layout shifts on arrival in Edge (he sees no flash); the header's
 `display: contents` may cost the banner landmark in older screen readers; the game tables
-inside the wide layout are unchecked; under Ocean › Sand edges the wide layout's dock and nav
-panel paint nothing ([ui.md](ui.md), "Skin sliders").
+inside the wide layout are unchecked.
 
 ## Waiting on him
 
 **Looks**
-- [ ] Home on a wide screen (2026-12-14): bigger posters and album art, the project cards
-      filling Cool Stuff, the 72px icon; and the DeetsMusic releases row's scrollbar, now themed.
+- [ ] Home on a wide screen (2026-12-14): bigger posters, the project cards filling Cool
+      Stuff, the 72px icon; and the DeetsMusic releases row's scrollbar, now themed.
 - [ ] One card look (2026-12-14): the DeetsMusic page's boxes, Profile, the DeetsBall panels
       and the DeetsHealth demo's box now follow the skin. On Ocean they lose their 1px line;
-      on Press they take its stronger outline. Under Ocean › Sand edges, Portfolio/Resume's
-      section nav and the DeetsBall panels now get the sand fill (they had none).
+      on Press they take its stronger outline.
+- [ ] Settings without Ocean's four rows (2026-12-14): three rows and Reset. Ocean is
+      fixed at cards 95, album light 80, soft edges.
 - [ ] The DeetsBall demo pages, and a draft on real phones ([ball.md](ball.md)).
 - [ ] The phone header (the pill row) on a real phone.
-- [ ] The Fullscreen pill, and Settings › Card opacity (the nested home tiles stack darker).
+- [ ] The Fullscreen pill, and Ocean's nested home tiles (cards at 95% over a 95% card
+      stack darker).
 - [ ] Resume and Portfolio across theme × skin (only Ocean × Black & Red was seen).
 - [ ] Mahjong's Blue deck as the default ("for a few days", 2026-11-04; one word in
       `mahjong.js`, `deckPref`).
 
 **Words** (Claude only adds `[ph]`)
 - [ ] `cities/strings.js` `gameClockLabel`: the one `[ph]` left in Cities.
-- [ ] `controls.js`: Glass's four unused labels in `S`, and `bgMotionHint` still names Glass.
 - [ ] Unused strings to keep or delete: mahjong's `nextHandAuto`, `seatingYou`, `seatingWaiting`.
 - [ ] The home card still titled "Cool Stuff I Did" (his call, for now).
 
