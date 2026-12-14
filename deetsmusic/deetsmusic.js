@@ -426,8 +426,8 @@
     var wrap = el("section", "dm-earlier");
     wrap.appendChild(el("h3", "dm-rels__earlier", s("relEarlier")));
 
-    // Past four cards the row scrolls sideways, the poll options' rule.
-    var strip = el("div", "dm-vers" + (rows.length > 4 ? " is-scroll" : ""));
+    // Past four cards the row is a shared .shelf (main.css), like the poll options.
+    var strip = el("div", "dm-vers" + (rows.length > 4 ? " shelf" : ""));
     var detail = el("div", "dm-collapse dm-vers__detail");
     detail.id = "dm-vers-detail";
     var inner = el("div", "dm-collapse__inner");
@@ -1935,7 +1935,7 @@
        cursor when a vote lands on it. Sort is stable, so a tie keeps the order
        the options were added in. Past four, the row scrolls sideways rather
        than shrinking every card to fit (his call, 2026-09-15). */
-    var list = el("div", "dm-poll__options" + (poll.options.length > POLL_SHOWN ? " is-scroll" : ""));
+    var list = el("div", "dm-poll__options" + (poll.options.length > POLL_SHOWN ? " shelf" : ""));
     poll.options.slice()
       .sort(function (a, b) { return (b.votes || 0) - (a.votes || 0); })
       .forEach(function (o) { list.appendChild(pollOption(poll, o)); });

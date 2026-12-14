@@ -28,6 +28,10 @@ Rules of the house: [CLAUDE.md](../CLAUDE.md). Run, ship, gotchas: [tooling.md](
 
 Top first. One line each: what, the first step, the doc.
 
+0. **Fit each page to the wide layout (82rem+).** Home is built (content grows into the
+   space; the shared `.shelf`). Next, his pick: the DeetsMusic page (still on its old width),
+   then the games' side panels. First step: his look at Home. [architecture.md](architecture.md),
+   "Home"
 1. **Catch the Cities and Poker workers up on `games/table-do.js`.** Both run copies
    several revisions behind (archive, away seats, `timerBonus`, the `HOST_VERBS` hook).
    First step: check DeetsCities' `master` has `c404b3a` (the gate fix, pushed on its
@@ -69,6 +73,8 @@ inside the wide layout are unchecked.
 ## Waiting on him
 
 **Looks**
+- [ ] Home on a wide screen (2026-12-14): bigger posters and album art, the project cards
+      filling Cool Stuff, the 72px icon; and the DeetsMusic releases row's scrollbar, now themed.
 - [ ] The DeetsBall demo pages, and a draft on real phones ([ball.md](ball.md)).
 - [ ] The phone header (the pill row) on a real phone.
 - [ ] The Fullscreen pill, and Settings › Card opacity (the nested home tiles stack darker).

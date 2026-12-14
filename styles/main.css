@@ -12,6 +12,41 @@
    Rules reference ONLY semantic tokens — never a raw hex, font
    name, or geometry value.
    ============================================================ */
+
+/* ── Shelf ───────────────────────────────────────────────────────
+   One row of cards that scrolls sideways (2026-12-14). Each card is a
+   share of the shelf's width, never narrower than a floor: --shelf-n
+   cards fit across (a fraction shows the next one peeking in, which
+   says "scroll me"), and --shelf-min wins on a narrow screen, where
+   fewer fit and the scroll does more of the work. The gaps come out
+   of the same sum, so --shelf-n cards fill the width exactly. Users
+   set the two (plus --shelf-gap); the rest is shared: snap, and the
+   site's thin themed scrollbar. Used by Home's side strips and the
+   DeetsMusic page's earlier releases and polls. */
+.shelf {
+  --shelf-n: 4;
+  --shelf-min: 10rem;
+  --shelf-gap: var(--space-2);
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: max(var(--shelf-min),
+    calc((100% - var(--shelf-gap) * (var(--shelf-n) - 1)) / var(--shelf-n)));
+  gap: var(--shelf-gap);
+  padding-bottom: var(--space-1);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--subtext) transparent;
+}
+.shelf > * { min-width: 0; scroll-snap-align: start; }
+.shelf::-webkit-scrollbar { height: var(--space-2); }
+.shelf::-webkit-scrollbar-track { background: transparent; }
+.shelf::-webkit-scrollbar-thumb { background: var(--subtext); border-radius: 999px; }
+.shelf::-webkit-scrollbar-thumb:hover { background: var(--title); }
+
 /* ============================================================
    Song of the Day — the card grid rendered by sotd/sotd.js from
    the DeetsDiscordBot journal. Rules reference ONLY semantic tokens, so
@@ -785,6 +820,10 @@
 }
 @media (min-width: 60rem) {
   .home__grid { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr); }
+  /* Cool Stuff is the spring (2026-12-14): Movies keeps the height its
+     posters need, and Cool Stuff takes whatever else the left column's
+     height leaves, its shelf and cards stretching to fill it. */
+  .home__side { grid-template-rows: minmax(auto, 1fr) auto; }
 }
 .home-card {
   display: flex;
@@ -846,13 +885,16 @@
   align-items: center;
   gap: var(--space-2) var(--space-3);
 }
-.dm-homecard__icon {
-  width: 3.5rem;
-  height: 3.5rem;
+/* The DeetsMusic icon, here and on the DeetsMusic page's install row: one
+   size, so both use the same exact-size files (icon-72/108/144.png). The
+   Deets head is pixel art, served at this exact size per density (srcset);
+   any other density scales it by whole pixels, not smoothed. */
+.dm-homecard__icon,
+.dm-install__icon {
+  width: 4.5rem;
+  height: 4.5rem;
   flex: none;
-  border-radius: var(--radius-control);
-  /* The Deets head is pixel art, served at this exact size per density (srcset);
-     any other density scales it by whole pixels, not smoothed. */
+  border-radius: var(--radius-card);
   image-rendering: pixelated;
 }
 .dm-homecard__id {
@@ -874,31 +916,19 @@
 
 /* ── Side strips ──────────────────────────────────────────────
    A sideways-scrolling row of that tab's real cards (.project from
-   Cool Stuff, .song.movie from Movies), newest on the left. The cards
-   keep their own species + tokens; the strip only sizes them, snaps
-   the scroll, and dresses the scrollbar in the site's thin themed
-   recipe (the one the radio and league lists use). */
+   Cool Stuff, .song.movie from Movies), newest on the left. Each is a
+   .shelf (top of this file), so its cards grow with the card around
+   it: two projects across, two and a half posters, never below the
+   sizes they had when the strip was a fixed row (16rem, 11rem). The
+   cards keep their own species + tokens; the strip only sizes them. */
 .home-strip {
-  display: flex;
-  gap: var(--space-3);
+  --shelf-gap: var(--space-3);
   margin: var(--space-2) calc(-1 * var(--space-2)) 0;
-  padding: var(--space-1) var(--space-2) var(--space-3);
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
-  scrollbar-color: var(--subtext) transparent;
+  padding: var(--space-1) var(--space-2) var(--space-3);   /* room for the hover lift */
 }
+.home-strip[data-strip="cool"]   { --shelf-n: 2;   --shelf-min: 16rem; }
+.home-strip[data-strip="movies"] { --shelf-n: 2.5; --shelf-min: 11rem; }
 .home-strip[hidden] { display: none; }
-.home-strip::-webkit-scrollbar { height: var(--space-2); }
-.home-strip::-webkit-scrollbar-track { background: transparent; }
-.home-strip::-webkit-scrollbar-thumb { background: var(--subtext); border-radius: 999px; }
-.home-strip::-webkit-scrollbar-thumb:hover { background: var(--title); }
-.home-strip > * {
-  flex: 0 0 auto;
-  scroll-snap-align: start;
-  min-width: 0;
-}
 /* The strip's place-holder (index.html): one card of the real anatomy, so
    the row is its final height from the first paint, unseen and unread. */
 .home-strip__ghost { visibility: hidden; }
@@ -918,7 +948,7 @@
    and a single footer line pins to the bottom: last-commit date (from
    cool-stuff/projects.json) left, the card's own links right. The full
    text is one click away. */
-.home-strip .project { width: 16rem; padding: var(--space-3); }
+.home-strip .project { padding: var(--space-3); }
 .home-strip .project__name,
 .home-strip .project__pitch,
 .home-strip .project__desc {
@@ -947,13 +977,32 @@
 }
 .project__updated { color: var(--subtext); font-size: 0.8rem; }
 .project__foot .project__links { flex-wrap: nowrap; margin-top: 0; }
+/* Two columns: Cool Stuff's shelf takes the card's free height (the
+   spring, .home__side above) and the project cards stretch with it. The
+   description gets all of the new room: no line count, as many lines as
+   the card holds. Its height is 0 + grow, so a long description never
+   makes the card taller; a description that still runs out of room fades
+   its last line rather than cutting it. The mask is alpha only, so its
+   color is no color. Below 60rem nothing stretches and the three-line
+   clamp above stands. */
+@media (min-width: 60rem) {
+  .home-card--lead .home-strip { flex: 1 1 auto; }
+  .home-strip .project__desc {
+    display: block;
+    -webkit-line-clamp: none;
+    line-clamp: none;
+    flex: 1 1 0;
+    height: 0;
+    -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 1.45em), transparent);
+    mask-image: linear-gradient(to bottom, black calc(100% - 1.45em), transparent);
+  }
+}
 
 /* Film cards: a poster-width column with the journal's 2:3 cover, cut to
    a fixed anatomy so every card is the same height: title clamped to two
    lines (and reserving two), year, one chip row (always present, one
    chip tall even when empty), and a single footer line — watched date
    left, Letterboxd right — pinned to the bottom. */
-.home-strip .song { width: 11rem; }
 .home-strip .song__body { flex: 1; padding: var(--space-3); gap: var(--space-1); }
 .home-strip .song__mono { font-size: 1.8rem; }
 .home-strip .song__track {
@@ -1020,10 +1069,12 @@
   gap: var(--space-2) var(--space-3);
 }
 
-/* Hero — art beside details; art stacks on top when narrow. */
+/* Hero — art beside details; art stacks on top when narrow. The art
+   grows to a third of the hero once that is past 12rem (2026-12-14), so
+   a wide hub has a bigger cover, not a wider gap beside the details. */
 .sotd-hub__hero {
   display: grid;
-  grid-template-columns: minmax(7rem, 12rem) minmax(0, 1fr);
+  grid-template-columns: minmax(7rem, max(12rem, 34%)) minmax(0, 1fr);
   gap: var(--space-4);
   align-items: start;
 }
@@ -3585,13 +3636,7 @@ html:has(.section-nav) { scroll-behavior: smooth; }
   align-content: center;   /* stretched to Status's height: sit in the middle */
   gap: var(--space-3) var(--space-4);
 }
-.dm-install__icon {
-  width: 4.5rem;
-  height: 4.5rem;
-  flex: none;
-  border-radius: var(--radius-card);
-  image-rendering: pixelated; /* pixel art: see .dm-homecard__icon */
-}
+/* .dm-install__icon: the shared DeetsMusic icon rule, by .dm-homecard__icon. */
 .dm-install__id {
   display: flex;
   flex-direction: column;
@@ -4545,24 +4590,15 @@ html:has(.section-nav) { scroll-behavior: smooth; }
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
-/* Side by side while they fit; past four, the row scrolls sideways with
-   four to a width — .dm-poll__options' rule, with a wider floor. */
+/* Side by side while they fit; past four, deetsmusic.js makes the row a
+   .shelf (top of this file): four to a width, scrolling sideways, with
+   a wider floor than the poll options'. */
 .dm-vers {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: var(--space-2);
 }
-.dm-vers.is-scroll {
-  grid-auto-flow: column;
-  grid-template-columns: none;
-  grid-auto-columns: max(10rem, calc((100% - var(--space-2) * 3) / 4));
-  padding-bottom: var(--space-1);
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
-  overscroll-behavior-x: contain;
-}
-.dm-vers.is-scroll > * { scroll-snap-align: start; }
+.dm-vers:not(.shelf) { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.dm-vers.shelf { --shelf-n: 4; --shelf-min: 10rem; }
 .dm-ver {
   position: relative;
   display: flex;
@@ -5155,25 +5191,15 @@ html:has(.section-nav) { scroll-behavior: smooth; }
    not — one column each at phone width, never a squeezed six-across. */
 .dm-poll__options {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
   gap: var(--space-2);
 }
-/* Past four options the row scrolls sideways instead of wrapping: four fit
-   the width exactly (the gaps come out of the same sum), the rest are a
+.dm-poll__options:not(.shelf) { grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); }
+/* Past four options the row is a .shelf (top of this file) and scrolls
+   sideways instead of wrapping: four fit the width exactly, the rest are a
    flick away, and every card keeps the size it had at four. The floor wins
    on a narrow screen, where fewer than four fit and the scroll does more
    work. deetsmusic.js sets the class — it is the one that knows the count. */
-.dm-poll__options.is-scroll {
-  grid-auto-flow: column;
-  grid-template-columns: none;
-  grid-auto-columns: max(8.5rem, calc((100% - var(--space-2) * 3) / 4));
-  padding-bottom: var(--space-1);
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
-  overscroll-behavior-x: contain;
-}
-.dm-poll__options.is-scroll > * { scroll-snap-align: start; }
+.dm-poll__options.shelf { --shelf-n: 4; --shelf-min: 8.5rem; }
 .dm-poll__opt {
   display: flex;
   flex-direction: column;

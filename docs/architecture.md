@@ -1,7 +1,7 @@
 ---
 status: foundation
 sources: [js/controls.js, js/section-nav.js, js/account.js, js/walkers.js, styles/chrome.css, styles/themes.css, styles/skin.css, scripts/dev.js, _headers]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Architecture
 
@@ -253,6 +253,26 @@ card's `[data-live]` line with a count and the latest entry (latest by
 `date` for songs; latest watched, `status: "watched"` only, for films);
 if JS or a fetch fails, the static fallback copy simply stays and the
 strips stay hidden.
+
+**Content grows with the screen (2026-12-14).** On a wide screen the page
+used to fill out with blank space: the calendar's square days grow with
+the column's width, the left column grows taller, and the side cards
+stretched to match with a gap under each strip. Now the content grows instead:
+- Each strip is a `.shelf` (main.css, top: one row of cards that scrolls
+  sideways, `--shelf-n` across, never narrower than `--shelf-min`; the
+  DeetsMusic page's earlier-releases row and polls use it too). Projects are
+  2 across (floor 16rem), posters 2.5 (floor 11rem), so a poster grows in
+  both directions. The floors are the old fixed widths, so a phone and the
+  1280–1440 range look as before, and the growth shows from about 1600px.
+- **Cool Stuff is the spring.** From 60rem the side stack's rows are
+  `1fr auto`: Movies keeps the height its posters need, and Cool Stuff takes
+  whatever the left column leaves. Its strip fills that height, the project
+  cards stretch, and the description takes the extra room (no line count;
+  height 0 + grow, so a long one never makes the card taller; its last line
+  fades if it still runs out of room). Under 60rem the 3-line clamp stands.
+- The SOTD album art grows to a third of the hero past 12rem. The DeetsMusic
+  icon is 72px, the size of the DeetsMusic page's install icon (one rule, the
+  same exact-size files). `home.js`'s `sizes` hints follow the larger art.
 
 **Nothing moves on arrival (2026-11-24).** The two columns stretch to one
 height, so a late change in either one moves the other. Both hold their final

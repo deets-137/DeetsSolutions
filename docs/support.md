@@ -1,7 +1,7 @@
 ---
 status: live
 sources: [deetsmusic/index.html, deetsmusic/strings.js, deetsmusic/deetsmusic.js, deetsmusic/admin/admin.js, deetsmusic/admin/flags.js, deetsmusic/admin/index.html, deetsmusic/mock.js, js/home.js]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Support — status, installs, releases and boards for every Deets app
 
@@ -919,7 +919,8 @@ CREATE INDEX poll_votes_option ON poll_votes (option_id);
   set). One Send sends both. Rows move the way `animateClamp` does it (`--dur-med`,
   `--ease-ui`; `REDUCED` skips to the end state).
 - **Options are cards side by side, not bars.** Each carries its label, its count and its share
-  as a percentage. Four are in view; past four the row scrolls sideways.
+  as a percentage. Four are in view; past four the row scrolls sideways (the shared `.shelf`,
+  main.css, since 2026-12-14).
 - **Most votes first**, ordered ONCE when the thread loads; a repaint never re-sorts. A tie
   keeps the order the options were added in.
 - **The counts are there from the first look**, voted or not.
@@ -1142,7 +1143,7 @@ report carries are his. Claude adds `[ph]`-prefixed placeholders only, per the r
     and the chosen change's notes sliding in on the right, with any `**Also:**` paragraph as a
     quieter last entry. The newest release is open by default and folds shut, remembered in
     `deets-dm-latest-open`. Earlier releases are a row of cards (past four, it scrolls
-    sideways); a card opens its release under the row.
+    sideways: the shared `.shelf`, main.css); a card opens its release under the row.
 - **Report fields** match what the worker takes: title, details, and, on a bug only, an optional
   app version sent as `meta.version`.
 - **Your posts** is this browser's list of codes, sent or opened, kept in `localStorage`

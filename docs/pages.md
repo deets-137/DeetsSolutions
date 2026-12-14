@@ -46,28 +46,28 @@ after a deploy ([architecture.md](architecture.md), "Token stamps").
 
 | Page | Stylesheets (`name@stamp`; `—` = no stamp) | Pre-paint script |
 | --- | --- | --- |
-| / | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
-| /404.html | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
+| / | chrome.css@2026-11-25, main.css@2026-12-14 | shared |
+| /404.html | chrome.css@2026-11-25, main.css@2026-12-14 | shared |
 | /auth/done.html | chrome.css@2026-11-25 | shared |
-| /ball/ | chrome.css@2026-11-25, main.css@2026-11-25h | shared |
-| /ball/draft/ | chrome.css@2026-11-25, main.css@2026-11-25h | shared |
-| /ball/draft/room/ | chrome.css@2026-11-25, main.css@2026-11-25h | shared |
+| /ball/ | chrome.css@2026-11-25, main.css@2026-12-14 | shared |
+| /ball/draft/ | chrome.css@2026-11-25, main.css@2026-12-14 | shared |
+| /ball/draft/room/ | chrome.css@2026-11-25, main.css@2026-12-14 | shared |
 | /cities/ | chrome.css@2026-11-25, table.css@2026-10-28, cities.css@2026-11-16 | shared |
-| /deetshealth/demo/ | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
-| /deetsmusic/ | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
-| /deetsmusic/admin/ | chrome.css@2026-11-25, main.css@2026-12-07 | shared |
-| /deetsmusic/demo/ | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
-| /league/ | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
+| /deetshealth/demo/ | chrome.css@2026-11-25, main.css@2026-12-14 | shared |
+| /deetsmusic/ | chrome.css@2026-11-25, main.css@2026-12-14 | shared |
+| /deetsmusic/admin/ | chrome.css@2026-11-25, main.css@2026-12-14 | shared |
+| /deetsmusic/demo/ | chrome.css@2026-11-25, main.css@2026-12-14 | shared |
+| /league/ | chrome.css@2026-11-25, main.css@2026-12-14 | shared |
 | /mahjong/ | chrome.css@2026-11-25, table.css@2026-10-28, mahjong.css@2026-11-04c | shared |
-| /movies/ | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
+| /movies/ | chrome.css@2026-11-25, main.css@2026-12-14 | shared |
 | /poker/ | chrome.css@2026-11-25, table.css@2026-10-28, poker.css@2026-08-05 | shared |
-| /portfolio/ | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
+| /portfolio/ | chrome.css@2026-11-25, main.css@2026-12-14 | shared |
 | /privacy/ | chrome.css@2026-11-25 | shared |
 | /privacy/deetsfilm/ | chrome.css@2026-11-25 | shared |
-| /profile/ | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
-| /radio/ | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
-| /resume/ | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
-| /sotd/ | chrome.css@2026-11-25, main.css@2026-11-25 | shared |
+| /profile/ | chrome.css@2026-11-25, main.css@2026-12-14 | shared |
+| /radio/ | chrome.css@2026-11-25, main.css@2026-12-14 | shared |
+| /resume/ | chrome.css@2026-11-25, main.css@2026-12-14 | shared |
+| /sotd/ | chrome.css@2026-11-25, main.css@2026-12-14 | shared |
 
 "Pre-paint script" is the inline theme script that must be byte-identical on every page,
 with its hash in `_headers`' CSP (CLAUDE.md, "Never").

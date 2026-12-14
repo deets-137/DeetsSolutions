@@ -118,9 +118,10 @@
         img.addEventListener("load", function () { cover.classList.add("has-art"); });
         img.addEventListener("error", function () { img.remove(); });
         // The page's largest picture: fetched first, at the size it is drawn
-        // (12rem, or the column's width once the hero stacks).
+        // (12rem, growing to a third of the hero on a wide screen, about
+        // 16rem at most; or the column's width once the hero stacks).
         img.fetchPriority = "high";
-        img.sizes = "(max-width: 30rem) 100vw, 12rem";
+        img.sizes = "(max-width: 30rem) 100vw, 16rem";
         img.srcset = DeetsCovers.srcset(song.artwork_url);
         img.src = song.artwork_url;
         cover.appendChild(img);
@@ -554,7 +555,7 @@
       img.alt = movie.name + " poster";
       img.addEventListener("load", function () { cover.classList.add("has-art"); });
       img.addEventListener("error", function () { img.remove(); card.classList.remove("movie--poster"); });
-      img.sizes = "11rem";   // the strip's card width (main.css)
+      img.sizes = "14rem";   // the strip's widest card: 11rem, growing to ~14rem (main.css, .home-strip)
       img.srcset = DeetsCovers.srcset(movie.poster_url);
       img.src = movie.poster_url;
       cover.appendChild(img);
