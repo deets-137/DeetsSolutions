@@ -15,6 +15,10 @@
 //      and Cool Stuff's project data equals its cards (scripts/stamp-crawl.js)
 //   7. docs/pages.md, the generated page inventory, matches the pages
 //      (scripts/page-inventory.js; the pre-commit hook normally keeps it so)
+//   8. docs/HANDOFF.md stays a board, not a log (his call, 2026-12-13):
+//      at most 150 lines, no dated "**YYYY-MM-DD —" entries, and no Next up
+//      line that says SHIPPED, MERGED, LIVE or DONE (finished work is
+//      deleted; its record is the commit and the topic doc)
 // WARNINGS (printed, never fail):
 //   4. stale: a doc's sources have commits newer than its `updated` —
 //      re-read the doc against them, then bump `updated`
@@ -158,6 +162,27 @@ try {
     facts.push('docs/pages.md  the page inventory is behind the pages (run node scripts/page-inventory.js)');
   }
 } catch (e) { facts.push(`scripts/page-inventory.js  failed: ${e.message}`); }
+
+// ── 8. HANDOFF is a board, not a log ──
+{
+  const HANDOFF_MAX = 150;
+  const file = path.join(DOCS, 'HANDOFF.md');
+  if (fs.existsSync(file)) {
+    const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+    if (lines.length > HANDOFF_MAX) {
+      facts.push(`docs/HANDOFF.md  ${lines.length} lines, over ${HANDOFF_MAX}: delete finished work, move design to its topic doc`);
+    }
+    let inNext = false;
+    lines.forEach((line, i) => {
+      if (/^## /.test(line)) inNext = /^## Next up\b/.test(line);
+      if (/^\*\*\d{4}-\d{2}-\d{2}\s+—/.test(line)) {
+        facts.push(`docs/HANDOFF.md:${i + 1}  a dated log entry: rewrite the board instead of appending`);
+      }
+      const done = inNext && line.match(/\b(SHIPPED|MERGED|LIVE|DONE)\b/);
+      if (done) facts.push(`docs/HANDOFF.md:${i + 1}  a Next up line says ${done[1]}: finished work is deleted, not kept`);
+    });
+  }
+}
 
 for (const x of facts) console.log('FACT  ' + x);
 if (!quiet) for (const x of warns) console.log('warn  ' + x);

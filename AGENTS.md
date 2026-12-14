@@ -7,8 +7,9 @@ a project-level reminder, and don't copy the full technical docs here.
 ## Start here
 
 - Read [docs/HANDOFF.md](docs/HANDOFF.md) first for current status and **Next
-  up**. When work plans, finishes, or parks a task, update that list in the
-  same commit.
+  up**. It is a board, not a log: in the same commit as the work, starting or
+  parking a task adds or changes one line, and finishing it deletes its line.
+  Never append a dated entry; `node scripts/docs-check.js` enforces this.
 - Read [CLAUDE.md](CLAUDE.md) for the full rules of the house: copy, CSS,
   generated data, resume, games, deployment, and workflow.
 - Read [docs/LESSONS.md](docs/LESSONS.md) before making changes; it records

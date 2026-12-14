@@ -1,13 +1,14 @@
 ---
 status: sop
 sources: [scripts/dev.js, scripts/dev-trace.js, scripts/dev-glide.js, scripts/page-inventory.js, scripts/dev-driver/core.js, scripts/dev-driver/mock.js, scripts/dev-driver/clock.js, scripts/dev-driver/games/mahjong.js, scripts/dev-driver-server.js, scripts/dev-headless.js, scripts/lib/cdp.js, scripts/lib/dev-client.js, scripts/dev-run.js, scripts/copy-edit.js, scripts/stamp-strings.js, scripts/stamp-crawl.js, games/table-mock.js]
-updated: 2026-11-23
+updated: 2026-12-13
 ---
 # Tooling and debugging
 
-What exists for running, driving, checking and debugging the site locally.
-Started 2026-10-25 with the dev driver. Deploy, caching and `_headers` stay
-in [architecture.md](architecture.md), "Local dev & deploy".
+What exists for running, driving, checking, shipping and debugging the site.
+Started 2026-10-25 with the dev driver. How caching and `_headers` work is in
+[architecture.md](architecture.md), "Local dev & deploy"; how to ship is §7 here, and the
+gotchas that have bitten before are §8.
 
 ## 1. The dev server — `scripts/dev.js`
 
@@ -23,6 +24,9 @@ because several Deets* apps often run at once:
 
 The startup line names all three:
 `deets-site → http://localhost:8787  (wrangler on 8788, dev driver on 8789)`.
+
+**Live mode against the production workers only works from 8787 or 8788**: those are the
+dev origins in the workers' `ALLOWED_ORIGINS`. Any port is fine for `?mock`.
 A worktree has no `node_modules` of its own. Link the main checkout's copy
 (`cmd /c mklink /J node_modules ..\..\..\node_modules`), then remove that
 link with `rmdir`, never `rm -rf`.
@@ -382,3 +386,33 @@ whoami` confirms the login.
    for the numbers. `thaw` (or `reload?rejoin=1`) to go on.
 5. After editing JS/CSS, `reload?rejoin=1`. It's never stale, and the id holds.
 6. Restore: `look/restore`, and remove the mock keys from step 2.
+
+## 7. Ship it
+
+- **Site:** push to `master`; Cloudflare Pages deploys. `_headers` keeps CSS/JS at
+  `max-age=0`, and the `?v=` stamps are a second guard: bump them on what you change
+  (architecture.md, "Token stamps").
+- **Workers:** `npx wrangler deploy` in the sibling repo (§5a). Deploys need his explicit
+  ask. After any DeetsSupport deploy, smoke every mint-host route (support.md).
+- **Resume:** `powershell -File scripts/build-resume-pdf.ps1`, then commit both files.
+- **Journals:** the `journal-refresh` skill; never hand-edit the JSONs.
+
+## 8. Gotchas
+
+- **Two sessions push in parallel.** Fetch and check each repo against origin before
+  building, especially the worker repos.
+- **The `ds_sess` cookie never reaches localhost.** Owner and signed-in paths are only
+  real on deets.solutions; `?mock` fakes them.
+- **Mocks don't model disconnects.** Rejoin behavior is only testable live.
+- **A same-document hash navigation doesn't reload.** Use `location.reload()` when testing
+  a page in the browser pane.
+- **Registry writes from a Claude desktop session on Windows are not real.** The app is an
+  MSIX package, so `HKCU\Software\Classes` writes from its shells land in a private hive.
+  Anything that must reach the real registry runs from his own terminal.
+- **The zone's Browser Cache TTL must stay "Respect Existing Headers".** From 2026-10-23 to
+  2026-11-23 it sat at 4 h and overrode `_headers`' `max-age=0`. Check: `cf zones settings
+  get browser_cache_ttl -z deets.solutions` must say `"value": 0`.
+- **A URL matching two `_headers` rules gets both rules' headers, joined.** To replace
+  one, detach it first with `! Header-Name` (the feeds do).
+- **A re-vendor can strip live features.** Check what a deployed worker carries before
+  re-vendoring `games/table-do.js` into it.

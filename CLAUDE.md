@@ -36,8 +36,13 @@ served flat.
 ## Docs map
 
 **Cold start: [docs/HANDOFF.md](docs/HANDOFF.md)** — where things stand
-and **Next up**. When asked "what's next", answer from it. When a session
-plans, finishes, or parks work, update its Next up in the same commit.
+and **Next up**. When asked "what's next", answer from it. **It is a board,
+not a log: replace, never append.** In the same commit as the work: starting
+or parking work adds or changes one line; finishing it **deletes** its line
+(the record is the commit message and the topic doc). Never add a dated
+entry. docs-check enforces it (150 lines max, no dated entries, no SHIPPED /
+MERGED / LIVE / DONE in Next up). The old log is
+[docs/archive/handoff-history.md](docs/archive/handoff-history.md).
 
 Start at [README.md](README.md). One line per doc, no status here: each
 doc's status (`live`, `built`, `designed`, `project`, `parked`, `idea`,
