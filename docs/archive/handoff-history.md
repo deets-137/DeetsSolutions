@@ -915,3 +915,4 @@ One line each: date, what, and the commit's subject line (find it with `git log 
 - 2026-12-14 — DeetsRadio and League pages retired (his call): pages, CSS, nav item, CSP hosts; `/radio/` → `/deetsmusic/`, `/league/` → `/portfolio/`; the Apple token stays for Rooms. "Retire the DeetsRadio and League pages"
 - 2026-12-14 — DeetsLeague and DeetsRadio workers taken down: D1s exported (counts checked), then workers, D1s and the CACHE KV deleted. "Docs: the League and Radio workers are taken down"
 - 2026-12-14 — DeetsRadio and DeetsLeague repos: READMEs marked archived, made public, archived; Portfolio cards moved to Tools & systems with GitHub links. "Portfolio: the retired workers as public archives"
+- 2026-12-14 — Portfolio: DeetsRadio and DeetsLeague cards reworded as archived (his approval of the drafts); the pre-commit hook switched on in this checkout. "Portfolio: DeetsRadio and DeetsLeague cards read as archived"

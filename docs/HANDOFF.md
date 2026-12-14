@@ -92,9 +92,6 @@ inside the wide layout are unchecked.
 - [ ] `cities/strings.js` `gameClockLabel`: the one `[ph]` left in Cities.
 - [ ] Unused strings to keep or delete: mahjong's `nextHandAuto`, `seatingYou`, `seatingWaiting`.
 - [ ] The home card still titled "Cool Stuff I Did" (his call, for now).
-- [ ] Portfolio's DeetsRadio and DeetsLeague cards: moved to Tools & systems with GitHub
-      links (the repos are public archives since 2026-12-14), but the status still says
-      "live" and the text still describes running workers. His wording; drafts were in chat.
 
 **Decisions**
 - [ ] Rooms: his two forks, [rooms-web.md](rooms-web.md) §4.
