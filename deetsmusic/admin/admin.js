@@ -635,31 +635,31 @@
     if (!posts.length) { host.appendChild(el("p", "dm-empty", s("historyNone"))); return; }
     posts.forEach(function (p) { host.appendChild(renderArchived(p)); });
   }
-  /* One deleted post, in DeetsLeague's match row (his ask, 2026-10-30: "the same style we use
-     for DeetsLeague matches"; league.js renderMatches, the .lol-match classes in main.css, used
-     as they are): a card whose whole top row is the button, the title and its facts on the
-     left, the state and the delete date on the right. A click opens the post's text and its
-     thread under a hairline, read once from /admin/archive/<code>. */
+  /* One deleted post, in DeetsLeague's match-row style (his ask, 2026-10-30: "the same style
+     we use for DeetsLeague matches"; League retired 2026-12-14, and its .lol-match rules moved
+     to main.css as .dm-archive__*): a card whose whole top row is the button, the title and
+     its facts on the left, the state and the delete date on the right. A click opens the
+     post's text and its thread under a hairline, read once from /admin/archive/<code>. */
   function renderArchived(p) {
-    var row = el("article", "lol-match dm-archive");
-    var btn = el("button", "lol-match__row");
+    var row = el("article", "dm-archive");
+    var btn = el("button", "dm-archive__row");
     btn.type = "button";
     btn.setAttribute("aria-expanded", "false");
-    var mid = el("span", "lol-match__mid");
-    var head = el("span", "lol-match__head");
-    head.appendChild(el("span", "lol-match__champ", p.title));
+    var mid = el("span", "dm-archive__mid");
+    var head = el("span", "dm-archive__head");
+    head.appendChild(el("span", "dm-archive__title", p.title));
     var from = p.source === "app" || p.source === "web" ? " · " + s("inboxFrom_" + p.source) : "";
-    head.appendChild(el("span", "lol-match__queue", s("ticketKind_" + p.kind) + from));
+    head.appendChild(el("span", "dm-archive__kind", s("ticketKind_" + p.kind) + from));
     mid.appendChild(head);
     var nums = [s("historyFiledOn", { date: fmtUnix(p.created_at) })];
     if (p.version) nums.push("v" + p.version);
     nums.push(s(p.replies === 1 ? "historyThreadOne" : "historyThreadMany", { n: p.replies }));
     nums.push(s("inboxInterest", { n: p.interest || 0 }));
-    mid.appendChild(el("span", "lol-match__nums", nums.join(" · ")));
+    mid.appendChild(el("span", "dm-archive__nums", nums.join(" · ")));
     btn.appendChild(mid);
-    var side = el("span", "lol-match__side");
+    var side = el("span", "dm-archive__side");
     side.appendChild(chip(s("state_" + p.state), p.state));
-    side.appendChild(el("span", "lol-match__when", s("historyDeletedOn", { date: fmtUnix(p.deleted_at) })));
+    side.appendChild(el("span", "dm-archive__when", s("historyDeletedOn", { date: fmtUnix(p.deleted_at) })));
     btn.appendChild(side);
     row.appendChild(btn);
     var body = el("div", "dm-archive__body");

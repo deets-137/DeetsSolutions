@@ -37,10 +37,8 @@ Several pages fill in their text with JavaScript. The Resume and Portfolio pages
 - [DeetsCities](https://deets.solutions/cities/): A hex-board trading game for 3 to 6 players, with bots to fill the table.
 - [DeetsMahjong](https://deets.solutions/mahjong/): Hong Kong mahjong for four, with bots to fill the table.
 - [DeetsPoker](https://deets.solutions/poker/): Texas hold'em with friends and bots.
-- [DeetsRadio](https://deets.solutions/radio/): Type in a room code and listen to the same Apple Music queue together.
 
 ## Optional
 
-- [League](https://deets.solutions/league/): League of Legends stats for D33TS#NA1.
 - [Privacy](https://deets.solutions/privacy/): What deets.solutions stores when you sign in.
 - [Sitemap](https://deets.solutions/sitemap.xml): Every public page.

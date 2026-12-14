@@ -1,11 +1,19 @@
 ---
-status: live
-sources: [league/index.html, league/league.js]
+status: archived
+sources: []
 updated: 2026-12-14
 ---
 # League tab
 
-> **Retiring, not maintained (his call).** The page still ships but has no nav link: it is
+> **RETIRED 2026-12-14 (his call: not kept up).** The page, its CSS (main.css §League) and
+> its CSP hosts (Data Dragon, Community Dragon) went; `/league/` redirects to `/portfolio/`,
+> where the DeetsLeague project card stays (without its link). The `.lol-match` row the
+> DeetsMusic admin borrowed moved to main.css as `.dm-archive__*`. **Restore from
+> `359055c`**, the last commit with the page. The DeetsLeague worker (`api.deets.solutions`,
+> the Riot key) was still deployed then; see [HANDOFF](../HANDOFF.md) for its takedown. The
+> rest of this doc is the page as it was.
+>
+> **Before retiring: retiring, not maintained (his call).** The page still ships but has no nav link: it is
 > reached from Portfolio's League card (and the sitemap).
 
 The `league/` tab shows League of Legends stats for anyone who's been

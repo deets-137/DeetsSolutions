@@ -43,9 +43,9 @@ Access-Control-Allow-Origin: *
 
 **The public AppView's read endpoints are unauthenticated and CORS-open.**
 A browser can call them directly — no key, no proxy, no worker. That is the
-whole reason this is cheap, and it's the opposite of the League tab, where
-every Riot call has to squeeze through a rate-limited worker
-([docs/league.md](league.md)). Verified 2026-08-03; if it ever stops being
+whole reason this is cheap, and it's the opposite of the League tab (retired
+2026-12-14), where every Riot call had to squeeze through a rate-limited worker
+([archive/league.md](archive/league.md)). Verified 2026-08-03; if it ever stops being
 true, this design needs a worker and stops being cheap.
 
 ## Three phases

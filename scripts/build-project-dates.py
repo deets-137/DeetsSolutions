@@ -48,8 +48,9 @@ OVERRIDES = {
     "DeetsMahjong":  ["DeetsMahjong", SITE + ":mahjong/"],
     "DeetsPoker":    ["DeetsPoker", SITE + ":poker/"],
     "DeetsShips":    ["DeetsShips"],
-    "DeetsRadio":    [SITE + ":radio/"],
-    "DeetsLeague":   [SITE + ":league/"],
+    # Their pages retired 2026-12-14; the date follows the worker repo now.
+    "DeetsRadio":    ["DeetsRadio"],
+    "DeetsLeague":   ["DeetsLeague"],
     "DeetsAccounts": ["DeetsAccounts", SITE + ":profile/"],
 }
 

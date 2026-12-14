@@ -12,6 +12,15 @@
 /tanks       /    301
 /tanks/*     /    301
 
+# DeetsRadio and League were retired (his call, 2026-12-14: neither was kept
+# up). Radio's listeners land on the DeetsMusic page until DeetsMusic Rooms
+# takes /radio/ over (docs/rooms-web.md: remove these two lines then); League's
+# on Portfolio, where its project card is. docs/archive/radio.md, league.md.
+/radio       /deetsmusic/   301
+/radio/*     /deetsmusic/   301
+/league      /portfolio/    301
+/league/*    /portfolio/    301
+
 # DeetsBall draft demo: a GM opens /ball/draft/<code> on a phone. Every code
 # is served the GM page (a rewrite, not a redirect); draft-gm.js reads the
 # code from the URL. Codes are 4 capital letters (DeetsBall worker).

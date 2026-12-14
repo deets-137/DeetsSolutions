@@ -756,11 +756,11 @@
     }
     // Mirrors the desktop groups: each .nav-group's label becomes a heading
     // over its menu's links, so the phone menu reaches every tab the
-    // desktop nav does, in the same order and under the same names.
-    // Links marked data-nav-desktop (Radio, League: retiring, not kept up
-    // for phones) stay off it, and a group left empty drops its heading.
-    // A nav without groups falls back to its plain links.
-    var SHOWN = "a:not([data-nav-desktop])";
+    // desktop nav does, in the same order and under the same names. A group
+    // with no links drops its heading. A nav without groups falls back to its
+    // plain links. (Until 2026-12-14 links marked data-nav-desktop stayed off
+    // it: DeetsRadio, retired that day.)
+    var SHOWN = "a";
     var groups = nav.querySelectorAll(".nav-group");
     if (groups.length) {
       groups.forEach(function (group) {

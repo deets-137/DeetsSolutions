@@ -97,8 +97,6 @@ CARDS = {
     "portfolio": {"flourish": "sparkles"},
     "resume":     {"flourish": None},
     "movies":     {"flourish": "sparkles"},
-    "league":     {"flourish": "sparkles"},
-    "radio":      {"flourish": "notes"},
     "cities":     {"emblem": ([SPRITES / "cities" / "die-6.png"], True), "flourish": "sparkles"},
     "mahjong":    {"emblem": ([SPRITES / "mahjong" / "traditional" / "tile-dr.png"], True), "flourish": "sparkles"},
     "poker":      {"emblem": ([SPRITES / "poker" / "card-back.png"], True), "flourish": "sparkles"},

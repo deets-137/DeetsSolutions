@@ -63,7 +63,8 @@ HANDOFF. **Lessons already paid for: [docs/LESSONS.md](docs/LESSONS.md).**
 | Retired work (DeetsTanks, the old skins, the first-run walk) and each doc's dated history (`<doc>-history.md`), kept for debugging | [docs/archive/](docs/archive/) |
 | Bot brains + difficulty tiers | [bots.md](docs/bots.md) |
 | DeetsBets (bets in cities and mahjong; an idea) | [bets.md](docs/bets.md) |
-| Other tabs (Radio and League are retiring, not maintained) | [league.md](docs/league.md), [radio.md](docs/radio.md), [youtube.md](docs/youtube.md), [spotify.md](docs/spotify.md), [data.md](docs/data.md) |
+| Journal data | [data.md](docs/data.md) |
+| Retired pages (DeetsRadio and League, 2026-12-14; DeetsTanks, 2026-11-23) | [archive/radio.md](docs/archive/radio.md), [archive/league.md](docs/archive/league.md), [archive/tanks.md](docs/archive/tanks.md) |
 | Accounts + game stats | [accounts.md](docs/accounts.md), [accounts-setup.md](docs/accounts-setup.md), [stats.md](docs/stats.md) |
 | DeetsMusic page (`deetsmusic/`): status, installs, releases, boards | [support.md](docs/support.md) |
 | DeetsBall's demo pages (`ball/`, `ball/draft/`): a demo, not the product | [ball.md](docs/ball.md) |
@@ -122,8 +123,8 @@ narrowest file that needs it.
 
 ## Duplication: deliberate in journals, forbidden in games
 
-- **Journals each carry their own toolbar/popover kit** — `sotd.js`,
-  `movies.js`, `league/league.js`, `radio/radio.js` — and `ball/ball.js`
+- **Journals each carry their own toolbar/popover kit** — `sotd.js` and
+  `movies.js` — and `ball/ball.js`
   (DeetsBall's demo copied it from `movies.js`). That keeps them
   self-contained, so a fix to that machinery in one **must be mirrored in the
   others**.
@@ -195,7 +196,6 @@ plainly, with no `[ph]`. Only the owner reads them. He edits one when he wants t
 
 | Page | State of his pass |
 | --- | --- |
-| Radio | Done — handwritten throughout |
 | Mahjong | Done — he cleared every remaining `[ph]` at once (chat, 2026-11-04); zero `[ph]` left |
 | Cities | Done — he cleared every remaining `[ph]` at once (chat, 2026-10-28); zero `[ph]` left |
 | Poker | Done — three passes (2026-08-03, 2026-08-04 ×2); zero `[ph]` left |
@@ -205,7 +205,8 @@ plainly, with no `[ph]`. Only the owner reads them. He edits one when he wants t
 | Settings panel (shared chrome) | Copy lives in the `S` table in `js/controls.js`, not a `strings.js`. Labels reused from DeetsMusic need no `[ph]` (his call, 2026-09-15); only new site-only wording does |
 
 The blank album cover (`assets/sprites/radio/cover-blank.svg`) is his
-hand-drawn sprite: keep the path, never redraw it.
+hand-drawn sprite: keep the path, never redraw it. It outlived DeetsRadio
+(retired 2026-12-14): keep it anyway.
 
 ## Backends
 
@@ -213,8 +214,8 @@ Sibling Cloudflare Worker repos, each deployed with `npx wrangler deploy`.
 
 | Worker | Host | Notes |
 | --- | --- | --- |
-| [DeetsLeague](https://github.com/deets-137/DeetsLeague) | `api.deets.solutions` | Riot proxy behind a 100-req/2-min key |
-| [DeetsRadio](https://github.com/deets-137/DeetsRadio) | `radio-api.deets.solutions` | one DO per listening room |
+| [DeetsLeague](https://github.com/deets-137/DeetsLeague) | `api.deets.solutions` | Riot proxy behind a 100-req/2-min key. **Its page retired 2026-12-14**; the worker is still deployed until he decides its takedown (HANDOFF) |
+| [DeetsRadio](https://github.com/deets-137/DeetsRadio) | `radio-api.deets.solutions` | one DO per listening room. **Its page retired 2026-12-14**; the worker is still deployed until he decides its takedown (HANDOFF) |
 | DeetsCities | `cities-api.deets.solutions` | |
 | DeetsMahjong | `mahjong-api.deets.solutions` | |
 | DeetsAccounts | `id.deets.solutions` | private repo; sole owner of the D1 |
@@ -222,9 +223,6 @@ Sibling Cloudflare Worker repos, each deployed with `npx wrangler deploy`.
 | DeetsSupport | `support.deets.solutions` + `music-api.deets.solutions` | **worker live 2026-09-11, page shipped 2026-09-14** — [support.md](docs/support.md). Owner routes (`/admin/*`) need `SESSION_SECRET` (shared with DeetsAccounts) + `OWNER_UID`, both set. Two custom-domain routes on one worker: the boards' JSON API on `support.`, and DeetsMusic's host on `music-api.` (`/token`, `/signin`, `/update/` installers from R2). The page lives at `deets.solutions/deetsmusic/`, never on `support.` |
 | DeetsBall (`worker/`) | `ball-api.deets.solutions` | **demo only**, live 2026-11-25: the draft demo's JS worker (`deetsball-draft`, two DOs; a room closes 1 h after it is made). Not the Rust backend DeetsBall's design calls for — [ball.md](docs/ball.md) |
 
-- **All Riot traffic must flow through the worker's `riotFetch`** (call ledger
-  + guardrails). Never call Riot or spend key budget from the browser.
-  Champion/augment art comes from Data Dragon / Community Dragon directly.
 - Wire protocols are contract: the live transport, the in-page mock, and the
   worker must keep speaking them verbatim.
 

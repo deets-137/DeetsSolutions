@@ -1,9 +1,11 @@
 ---
-status: live
-sources: [radio/youtube.js, radio/yt-key.js, radio/transport.js]
-updated: 2026-12-13
+status: archived
+sources: []
+updated: 2026-12-14
 ---
 # DeetsRadio — YouTube (v1.0, shipped 2026-07-15)
+
+> **RETIRED 2026-12-14 with DeetsRadio** ([radio.md](radio.md); restore from `359055c`).
 
 > **Retiring with DeetsRadio, not maintained.** [rooms-web.md](rooms-web.md) drops YouTube, and
 > this doc becomes history when Rooms ships. Not re-checked against the code since 2026-07-15

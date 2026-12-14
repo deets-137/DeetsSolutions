@@ -1,11 +1,21 @@
 ---
-status: live
-sources: [radio/radio.js, radio/transport.js, radio/strings.js, scripts/radio-token.ps1]
-updated: 2026-12-13
+status: archived
+sources: []
+updated: 2026-12-14
 ---
 # DeetsRadio — design (phase 3 built)
 
-> **Retiring, not maintained (his call).** The page still ships. In the nav it sits in the
+> **RETIRED 2026-12-14 (his call: not kept up).** The page, its CSS (main.css §DEETSRADIO),
+> the nav item and its CSP hosts (YouTube, Google APIs) went. The Apple Music developer
+> token stayed (`radio/dev-token.js` and `scripts/radio-token.ps1`): DeetsMusic Rooms reuses it.
+> `/radio/` redirects to `/deetsmusic/` until DeetsMusic Rooms takes it over
+> ([rooms-web.md](../rooms-web.md)). **Restore from `359055c`**, the last commit with the
+> page. The DeetsRadio worker (`radio-api.deets.solutions`) was still deployed then; see
+> [HANDOFF](../HANDOFF.md) for its takedown. His hand-drawn blank cover,
+> `assets/sprites/radio/cover-blank.svg`, stays in the repo. The rest of this doc is the
+> page as it was.
+>
+> **Before retiring: retiring, not maintained (his call).** The page still ships. In the nav it sits in the
 > DeetsMusic group and shows on desktop only (`data-nav-desktop`). DeetsMusic Rooms is set to
 > replace it: [rooms-web.md](rooms-web.md). Below is the doc as of 2026-08-07, not re-checked
 > against the code since (2026-12-13).

@@ -1,5 +1,10 @@
 # Apple Music credentials (DeetsRadio developer token)
 
+> **DeetsRadio's page retired on 2026-12-14; this token did not.** DeetsMusic
+> Rooms on the site reuses it (docs/rooms-web.md, his call W4), so
+> `radio/dev-token.js`, `scripts/radio-token.ps1` and the nightly task stay.
+> Nothing loads the token until Rooms is built.
+
 Drop the MusicKit signing credentials here. **Nothing real in this folder
 is committed** — `.gitignore` excludes everything under `scripts/secrets/`
 except this README.

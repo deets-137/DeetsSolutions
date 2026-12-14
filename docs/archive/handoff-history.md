@@ -912,3 +912,4 @@ One line each: date, what, and the commit's subject line (find it with `git log 
 - 2026-12-14 — Home fills the wide layout; a shared `.shelf` for scrolling card rows. "Home: content grows into the wide layout; a shared .shelf"
 - 2026-12-14 — One card look: card material in a single `chrome.css` list that follows the skin. "One card look: card material in a single list that follows the skin"
 - 2026-12-14 — Ocean's four Settings rows retired, with Sand edges and the slider row; unused Ocean and Glass strings deleted (his call). "Settings: retire Ocean's rows, Sand edges and the slider row"
+- 2026-12-14 — DeetsRadio and League pages retired (his call): pages, CSS, nav item, CSP hosts; `/radio/` → `/deetsmusic/`, `/league/` → `/portfolio/`; the Apple token stays for Rooms. "Retire the DeetsRadio and League pages"

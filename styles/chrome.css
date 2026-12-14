@@ -65,8 +65,6 @@
      them. Lives here, not in table.css, because /profile/ renders the
      same picker without loading the table shell. */
   --seat-edge: rgba(0, 0, 0, 0.25);
-  /* the site-shell's gutter dock (DeetsRadio browse-while-listening) */
-  --radio-dock-w: 19rem;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -80,9 +78,7 @@ html {
   scrollbar-gutter: stable;
   /* The page scrollbar is ours, not the OS's — the same thin themed bar
      the panel scrollers ride (themes.css declares the thumb roles; this
-     finishes what that comment promised). Matters doubly inside the
-     radio site-shell, where a native bar would float mid-screen at the
-     framed page's edge. */
+     finishes what that comment promised). */
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar) transparent;
 }
@@ -219,10 +215,6 @@ body::before {
   opacity: calc(var(--ocean-glow) + (var(--ocean-light-glow) - var(--ocean-glow)) * var(--ocean-lit));
   transition: --ocean-glow-color var(--ocean-glow-fade) var(--ocean-ease);
 }
-/* The radio shell (main.css §radio shell) covers the whole page with its
-   frame and its flat dock; the framed page runs its own sea. This one would
-   only be painted and rolled out of sight. */
-:root[data-radio-shell] .ocean { display: none; }
 
 /* Storm — a WIPE, not a stroke draw: the bolt (glow included) is painted
    once; the strike box slides down and clips it while the hold box
@@ -403,7 +395,7 @@ body::before {
    the skin (a line on Ocean, which has none; the wrong ink on Press).
 
    Not cards, so not here: boxes inside a card that skip the blur or the
-   shadow on purpose (League's mastery chips and match rows, the draft
+   shadow on purpose (the DeetsMusic admin's deleted-post rows, the draft
    room's inner grid, a DeetsHealth role pick). And one card that can't
    join: the wide layout's nav panel (.site-nav, "The wide layout"
    below), because below 82rem .site-nav is the top header's own nav and
@@ -417,9 +409,7 @@ body::before {
 .section-nav, .resume__sheet,                      /* Portfolio, Resume */
 .profile-box,                                      /* Profile */
 .dm-box, .dm-notice,                               /* DeetsMusic page, DeetsHealth demo */
-.ball-panel, .draft-team, .draft-gm__panel,        /* DeetsBall demo */
-.lol-scroll,                                       /* League (retiring) */
-.radio-np, .radio-col, .radio-desk, .radio-crew {  /* Radio (retiring) */
+.ball-panel, .draft-team, .draft-gm__panel {       /* DeetsBall demo */
   background: var(--card);
   border: var(--card-border-width) solid var(--card-border);
   border-radius: var(--radius-card);
@@ -497,10 +487,9 @@ body::before {
 
 /* ── Grouped nav dropdowns (desktop) ──────────────────────────────
    The primary nav is four hover menus (DeetsMusic / Blog / Games /
-   About Me; Utilities removed 2026-11-22, League has no nav link).
+   About Me; Utilities removed 2026-11-22).
    DeetsMusic's label is an <a> rather than a <button>, so clicking it
-   still opens the app page; its menu adds App + Demo, then DeetsRadio
-   (desktop-only). Pure CSS, no desktop JS: the
+   still opens the app page; its menu adds App + Demo. Pure CSS, no desktop JS: the
    panel reveals on hover and on :focus-within (keyboard), reusing the
    same menu material as the Vibe + wordmark popovers. Mobile is
    unaffected — .site-nav is display:none below the breakpoint and the
@@ -1107,8 +1096,7 @@ body::before {
 /* ============================================================
    The bar primitive — .sotd__bar / .sotd-toolbar.
    Named for the journal it was born in, but it is SHARED site
-   chrome: sotd, movies, league, radio, profile, cities and mahjong
-   all open with it. Kept in sync with .page-bar's panel geometry
+   chrome: sotd, movies, profile, cities and mahjong all open with it. Kept in sync with .page-bar's panel geometry
    above (CLAUDE.md) — change one, change the other.
    ============================================================ */
 /* ── Sticky control bar ──────────────────────────────────────────
@@ -1547,8 +1535,7 @@ html[data-boot="lift"] .site-main > :nth-child(n + 6) { transition-delay: calc(v
    right, newest on top. Severity wears the theme's traffic-light
    roles as a left stripe (success --go, warn --pause, error --stop;
    info stays neutral), so every theme — the monochrome ones included —
-   expresses them in-family. z 50: over the radio site-shell (35) and
-   the row menus (40), so the room can reach you while you browse. */
+   expresses them in-family. z 50: over the row menus (40). */
 .toast-host {
   position: fixed;
   top: calc(var(--header-h) + var(--space-2));
@@ -2106,7 +2093,6 @@ select:focus-visible,
   .site-nav .site-nav__home                         { view-transition-name: nav-home; }
   .site-nav .nav-group__menu a[href$="deetsmusic/"]  { view-transition-name: nav-app; }
   .site-nav .nav-group__menu a[href$="demo/"]        { view-transition-name: nav-demo; }
-  .site-nav .nav-group__menu a[href$="radio/"]       { view-transition-name: nav-radio; }
   .site-nav .nav-group__menu a[href$="ball/"]        { view-transition-name: nav-ball; }
   .site-nav .nav-group__menu a[href$="cities/"]      { view-transition-name: nav-cities; }
   .site-nav .nav-group__menu a[href$="mahjong/"]     { view-transition-name: nav-mahjong; }

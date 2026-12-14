@@ -69,8 +69,8 @@ free.
 ## The worker
 
 `DeetsAccounts` → `id.deets.solutions`, one D1 database, no Durable
-Objects. Sibling repo, deployed with `npx wrangler deploy`, exactly like
-[league](league.md) and [radio](radio.md).
+Objects. Sibling repo, deployed with `npx wrangler deploy`, like every
+worker in CLAUDE.md's Backends table.
 
 | Route | Does |
 |---|---|
@@ -201,7 +201,7 @@ markup, because the header is duplicated in every page's HTML and a static
 button would need adding to all of them and keeping in sync forever.
 `controls.js` already establishes runtime nav injection.
 
-Anatomy is [DeetsRadio's account button](radio.md) — a label plus a
+Anatomy is DeetsRadio's account button ([archive/radio.md](archive/radio.md)) — a label plus a
 status icon where **the icon is the status**: ✓ in, ✕ out, spinner
 working, `aria-pressed` carrying it for screen readers.
 
@@ -214,7 +214,7 @@ opens in a new tab instead. Same instinct as sign-in's new tab.
 
 **The page menu needs its own append.** `buildNavMenu()` (in
 `controls.js`) builds the phone menu by walking the nav groups and
-copying their links (`a`, minus `data-nav-desktop` ones) — a `<button>`
+copying their links (`a`) — a `<button>`
 won't come along, so `account.js` appends its own item, or the control
 would silently vanish below the 56rem breakpoint.
 

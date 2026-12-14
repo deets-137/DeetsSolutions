@@ -27,7 +27,6 @@ token sheets `fonts.css`, `palette.css`, `themes.css`, `skin.css` (`chrome.css` 
 | [/deetsmusic/](../deetsmusic/index.html) | App | chrome.css, <#main> parsed, main.css, inline script | strings.js, mock.js, deetsmusic.js | music-api.deets.solutions, support.deets.solutions | site-main #main, 92 stamped strings |
 | [/deetsmusic/admin/](../deetsmusic/admin/index.html) | — (not in the nav) | chrome.css, <#main> parsed, main.css, inline script | strings.js, mock.js, usage-settings.js, flags.js, admin.js; no walkers.js | music-api.deets.solutions, support.deets.solutions | site-main #main, 58 stamped strings |
 | [/deetsmusic/demo/](../deetsmusic/demo/index.html) | Demo | chrome.css, <#main> parsed, main.css, inline script | strings.js, demo.js; no account.js, toast.js, walkers.js | — | site-main #main, 15 stamped strings |
-| [/league/](../league/index.html) | — (not in the nav) | chrome.css, <#main> parsed, main.css, inline script | league.js | api.deets.solutions, https://ddragon.leagueoflegends.com/api/versions.json, https://ddragon.leagueoflegends.com/cdn/, https://raw.communitydragon.org/latest/cdragon/arena/en_us.json | site-main #main |
 | [/mahjong/](../mahjong/index.html) | DeetsMahjong | chrome.css, <#main> parsed, table.css, mahjong.css, inline script | strings.js, colors.js, engine.js, transport.js, table-mock.js, transport-mock.js, table.js, flights.js, stage.js, seating.js, mahjong.js | mahjong-api.deets.solutions | site-main #main |
 | [/movies/](../movies/index.html) | Movies | chrome.css, <#main> parsed, main.css, inline script | covers.js, movies.js | movies.json | site-main #main |
 | [/poker/](../poker/index.html) | — (not in the nav) | chrome.css, <#main> parsed, table.css, poker.css, inline script | strings.js, colors.js, engine.js, transport.js, table-mock.js, transport-mock.js, table.js, flights.js, poker.js | poker-api.deets.solutions | site-main #main |
@@ -35,7 +34,6 @@ token sheets `fonts.css`, `palette.css`, `themes.css`, `skin.css` (`chrome.css` 
 | [/privacy/](../privacy/index.html) | — (not in the nav) | chrome.css, <#main> parsed, inline script | no walkers.js | — | site-main #main |
 | [/privacy/deetsfilm/](../privacy/deetsfilm/index.html) | — (not in the nav) | chrome.css, <#main> parsed, inline script | no walkers.js | — | site-main #main |
 | [/profile/](../profile/index.html) | — (not in the nav) | chrome.css, <#main> parsed, main.css, inline script | colors.js, profile.js | id.deets.solutions | site-main #main |
-| [/radio/](../radio/index.html) | DeetsRadio | chrome.css, <#main> parsed, main.css, inline script | strings.js, dev-token.js, transport-mock.js, transport.js, apple.js, yt-key.js, youtube.js, radio.js | https://www.googleapis.com/youtube/v3/, https://www.youtube.com/oembed?format=json&url=, radio-api.deets.solutions | site-main #main |
 | [/resume/](../resume/index.html) | Resume | chrome.css, <#main> parsed, main.css, section-nav.js (blocking=render), inline script | section-nav.js; no walkers.js | — | site-main resume #main, section nav |
 | [/sotd/](../sotd/index.html) | SOTD | chrome.css, <#main> parsed, main.css, inline script | covers.js, sotd.js | songs.json | site-main #main |
 
@@ -46,28 +44,26 @@ after a deploy ([architecture.md](architecture.md), "Token stamps").
 
 | Page | Stylesheets (`name@stamp`; `—` = no stamp) | Pre-paint script |
 | --- | --- | --- |
-| / | chrome.css@2026-12-14b, main.css@2026-12-14d | shared |
-| /404.html | chrome.css@2026-12-14b, main.css@2026-12-14d | shared |
-| /auth/done.html | chrome.css@2026-12-14b | shared |
-| /ball/ | chrome.css@2026-12-14b, main.css@2026-12-14d | shared |
-| /ball/draft/ | chrome.css@2026-12-14b, main.css@2026-12-14d | shared |
-| /ball/draft/room/ | chrome.css@2026-12-14b, main.css@2026-12-14d | shared |
-| /cities/ | chrome.css@2026-12-14b, table.css@2026-10-28, cities.css@2026-11-16 | shared |
-| /deetshealth/demo/ | chrome.css@2026-12-14b, main.css@2026-12-14d | shared |
-| /deetsmusic/ | chrome.css@2026-12-14b, main.css@2026-12-14d | shared |
-| /deetsmusic/admin/ | chrome.css@2026-12-14b, main.css@2026-12-14d | shared |
-| /deetsmusic/demo/ | chrome.css@2026-12-14b, main.css@2026-12-14d | shared |
-| /league/ | chrome.css@2026-12-14b, main.css@2026-12-14d | shared |
-| /mahjong/ | chrome.css@2026-12-14b, table.css@2026-10-28, mahjong.css@2026-11-04c | shared |
-| /movies/ | chrome.css@2026-12-14b, main.css@2026-12-14d | shared |
-| /poker/ | chrome.css@2026-12-14b, table.css@2026-10-28, poker.css@2026-08-05 | shared |
-| /portfolio/ | chrome.css@2026-12-14b, main.css@2026-12-14d | shared |
-| /privacy/ | chrome.css@2026-12-14b | shared |
-| /privacy/deetsfilm/ | chrome.css@2026-12-14b | shared |
-| /profile/ | chrome.css@2026-12-14b, main.css@2026-12-14d | shared |
-| /radio/ | chrome.css@2026-12-14b, main.css@2026-12-14d | shared |
-| /resume/ | chrome.css@2026-12-14b, main.css@2026-12-14d | shared |
-| /sotd/ | chrome.css@2026-12-14b, main.css@2026-12-14d | shared |
+| / | chrome.css@2026-12-14c, main.css@2026-12-14e | shared |
+| /404.html | chrome.css@2026-12-14c, main.css@2026-12-14e | shared |
+| /auth/done.html | chrome.css@2026-12-14c | shared |
+| /ball/ | chrome.css@2026-12-14c, main.css@2026-12-14e | shared |
+| /ball/draft/ | chrome.css@2026-12-14c, main.css@2026-12-14e | shared |
+| /ball/draft/room/ | chrome.css@2026-12-14c, main.css@2026-12-14e | shared |
+| /cities/ | chrome.css@2026-12-14c, table.css@2026-10-28, cities.css@2026-11-16 | shared |
+| /deetshealth/demo/ | chrome.css@2026-12-14c, main.css@2026-12-14e | shared |
+| /deetsmusic/ | chrome.css@2026-12-14c, main.css@2026-12-14e | shared |
+| /deetsmusic/admin/ | chrome.css@2026-12-14c, main.css@2026-12-14e | shared |
+| /deetsmusic/demo/ | chrome.css@2026-12-14c, main.css@2026-12-14e | shared |
+| /mahjong/ | chrome.css@2026-12-14c, table.css@2026-10-28, mahjong.css@2026-11-04c | shared |
+| /movies/ | chrome.css@2026-12-14c, main.css@2026-12-14e | shared |
+| /poker/ | chrome.css@2026-12-14c, table.css@2026-10-28, poker.css@2026-08-05 | shared |
+| /portfolio/ | chrome.css@2026-12-14c, main.css@2026-12-14e | shared |
+| /privacy/ | chrome.css@2026-12-14c | shared |
+| /privacy/deetsfilm/ | chrome.css@2026-12-14c | shared |
+| /profile/ | chrome.css@2026-12-14c, main.css@2026-12-14e | shared |
+| /resume/ | chrome.css@2026-12-14c, main.css@2026-12-14e | shared |
+| /sotd/ | chrome.css@2026-12-14c, main.css@2026-12-14e | shared |
 
 "Pre-paint script" is the inline theme script that must be byte-identical on every page,
 with its hash in `_headers`' CSP (CLAUDE.md, "Never").

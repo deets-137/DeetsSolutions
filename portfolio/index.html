@@ -53,7 +53,6 @@
               "description": "This worker operates the radio page on this site. Each room is a Durable Object with WebSockets that can hibernate. The room holds a shared queue and keeps the playback of all listeners in sync. An alarm keeps an empty room in operation, and a D1 database matches the songs between music services. The room controls the time only, and it does not send audio. The worker has no dependencies and stays in the free service level.",
               "keywords": "Cloudflare Workers, Durable Objects, WebSockets",
               "creativeWorkStatus": "live",
-              "url": "https://deets.solutions/radio/",
               "author": {
                 "@id": "https://deets.solutions/#person"
               }
@@ -198,7 +197,6 @@
               "description": "This worker supplies the data for the League page. It sends the requests to the Riot API, so the key stays out of the browser. It puts the match data into a D1 database in one format. A scheduled task collects approximately 1,000 earlier games for each player. The task controls its own rate, so it stays below the limit of the API. The worker has no dependencies.",
               "keywords": "Cloudflare Workers, D1, Riot API",
               "creativeWorkStatus": "live",
-              "url": "https://deets.solutions/league/",
               "author": {
                 "@id": "https://deets.solutions/#person"
               }
@@ -477,15 +475,15 @@
     </script>
         <!-- The page-transition opt-in, inline so it arrives with the HTML: a rule in a stylesheet can still be loading when the browser checks for it (chrome.css, "The wide layout"). -->
     <style>@view-transition { navigation: auto; } @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }</style>
-    <link rel="stylesheet" href="../styles/chrome.css?v=2026-12-14b" />
+    <link rel="stylesheet" href="../styles/chrome.css?v=2026-12-14c" />
     <link rel="expect" href="#main" blocking="render" /><!-- first frame after <main> parses: the page transition attaches to it (chrome.css, "The wide layout") -->
     <!-- chrome.css's token imports, fetched beside it rather than after it -->
     <link rel="preload" href="../styles/fonts.css?v=2026-11-24" as="style" />
     <link rel="preload" href="../styles/palette.css?v=2026-11-24" as="style" />
     <link rel="preload" href="../styles/themes.css?v=2026-11-24" as="style" />
     <link rel="preload" href="../styles/skin.css?v=2026-12-14" as="style" />
-    <link rel="stylesheet" href="../styles/main.css?v=2026-12-14d" />
-    <script src="../js/controls.js?v=2026-12-14" defer></script>
+    <link rel="stylesheet" href="../styles/main.css?v=2026-12-14e" />
+    <script src="../js/controls.js?v=2026-12-14b" defer></script>
     <script src="../js/account.js?v=2026-11-23" defer></script>
     <script src="../js/toast.js" defer></script>
     <script src="../js/walkers.js" defer></script>
@@ -506,7 +504,6 @@
           <div class="nav-group__menu" role="menu">
             <a href="/deetsmusic/" role="menuitem">App</a>
             <a href="/deetsmusic/demo/" role="menuitem">Demo</a>
-            <a href="/radio/" role="menuitem" data-nav-desktop>DeetsRadio</a>
           </div>
         </div>
         <div class="nav-group">
@@ -716,9 +713,6 @@
             <span class="project__chip">Cloudflare Workers</span>
             <span class="project__chip">Durable Objects</span>
             <span class="project__chip">WebSockets</span>
-          </div>
-          <div class="project__links">
-            <a class="project__link" href="/radio/">Play ↗</a>
           </div>
         </article>
 
@@ -952,9 +946,6 @@
             <span class="project__chip">Cloudflare Workers</span>
             <span class="project__chip">D1</span>
             <span class="project__chip">Riot API</span>
-          </div>
-          <div class="project__links">
-            <a class="project__link" href="/league/">Open ↗</a>
           </div>
         </article>
       </div>

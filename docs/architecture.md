@@ -338,19 +338,14 @@ is `deets-movies-state`. Differences from SOTD:
   doesn't know keep the themed monogram tile, shrunk to a 21:9 banner in
   full view.
 
-### DeetsRadio (`radio/`)
+### Retired: DeetsRadio and League (2026-12-14)
 
-Shared listening rooms — everyone in a room hears the same music on one
-synchronized clock. **Retiring, not maintained (his call).** The page still
-ships; in the nav it sits under DeetsMusic, desktop only
-(`data-nav-desktop`). DeetsMusic Rooms will replace it:
-[rooms-web.md](rooms-web.md). Design and status: [radio.md](radio.md).
-`radio/transport.js` talks to the DeetsRadio worker; `?mock` runs the
-in-page mock (`radio/transport-mock.js`) instead. Two page-specific rules:
-**all user-facing copy lives in `radio/strings.js`** and is handwritten by
-Aditya (never write copy inline), and the blank album cover is the
-hand-drawn sprite at `assets/sprites/radio/cover-blank.svg` (keep the path,
-never redraw it).
+Both pages, their CSS and their CSP hosts are gone; `_redirects` sends
+`/radio/` to the DeetsMusic page (until DeetsMusic Rooms takes it over:
+[rooms-web.md](rooms-web.md)) and `/league/` to Portfolio. Their designs and
+how to restore them (from `359055c`): [archive/radio.md](archive/radio.md),
+[archive/league.md](archive/league.md). Radio's hand-drawn blank cover stays at
+`assets/sprites/radio/cover-blank.svg` (keep the path, never redraw it).
 
 ### DeetsCities (`cities/`)
 
@@ -578,8 +573,8 @@ header carries this warning.
   the HTML is always fresh, a deploy would pair new markup with an old
   stylesheet. `_headers` sets `max-age=0, must-revalidate` with **one rule
   per directory that holds CSS or JS**: `/styles/*`, `/js/*`, `/games/*`,
-  `/deetsmusic/*`, `/cities/*`, `/mahjong/*`, `/poker/*`, `/radio/*`,
-  `/league/*`, `/profile/*`, `/sotd/*`, `/ball/*`, `/deetshealth/*`,
+  `/deetsmusic/*`, `/cities/*`, `/mahjong/*`, `/poker/*`,
+  `/profile/*`, `/sotd/*`, `/ball/*`, `/deetshealth/*`,
   `/movies/*`. **A new tab with its own assets needs a line there.** Each
   costs a ~100-byte 304 per asset per load. Worth knowing:
   - `must-revalidate` alone does not help (it only applies once a response

@@ -192,10 +192,9 @@ decisions keep it honest:
   rather than re-listed in JS. A "Home" link is prepended. **Every tab rides
   it, grouped like the desktop dropdowns** (2026-10-24): each `.nav-group`'s
   label becomes a small heading (`.nav-menu__group`) over clones of that
-  group's links. Links marked **`data-nav-desktop`** stay off it — DeetsRadio,
-  which he is retiring and not keeping up for phones — and a group left with
-  no links drops its heading. League and Poker have no nav link (both pages
-  still load). The menu caps at the viewport height and scrolls, for landscape
+  group's links, and a group left with no links drops its heading. (Links
+  marked `data-nav-desktop` used to stay off it: DeetsRadio, retired
+  2026-12-14.) Poker has no nav link; the page still loads. The menu caps at the viewport height and scrolls, for landscape
   phones. `account.js` appends Sign in last.
 - **Keyboard and touch are DeetsHealth's:** ↓ or ↑ on a pill opens its menu on
   the current row; ↑ ↓ Home End move; Escape closes and refocuses the pill;

@@ -62,8 +62,8 @@ DeetsSupport (worker)            sibling repo, one D1, one R2 bucket, no Durable
     cron */5                     ping each health_url, write status_checks
 ```
 
-The page is Pages, the data is the worker, the same split as
-[radio](radio.md) and [league](league.md): the page at
+The page is Pages, the data is the worker, the same split as the games
+(and the retired Radio and League pages): the page at
 `deets.solutions/<app>/`, the API on its own subdomain. **The page cannot
 live on `support.deets.solutions`** — that hostname is a custom-domain
 route of the worker. `ALLOWED_ORIGINS` in `wrangler.jsonc` lists
@@ -952,7 +952,7 @@ the author closed, and one closed by its thread (`closed = 0`, on a `fixed` post
 
 ### What it costs
 
-Against the free-plan ceilings ([league.md](league.md) keeps the table):
+Against the free-plan ceilings ([archive/league.md](archive/league.md) keeps the table):
 
 - **Worker requests (100k/day).** A vote is one POST, sent on Vote, not on a tick.
 - **Rows written (100k/day).** A vote is a delete plus an insert per pick, ~4 write-units a
@@ -1076,10 +1076,9 @@ report carries are his. Claude adds `[ph]`-prefixed placeholders only, per the r
   `deetsmusic.js` is the page, `mock.js` is the in-page mock. The icon is
   `assets/deetsmusic/icon*.png`, from DeetsMusic's `src-tauri/icons/icon.png`.
 - **The nav.** DeetsMusic is the first nav group after Home, before DeetsBall, DeetsHealth,
-  Games, Blog and About Me, on every page. The label links to `/deetsmusic/`; its menu holds App (`/deetsmusic/`),
-  Demo (`/deetsmusic/demo/`) and DeetsRadio (`/radio/`, `data-nav-desktop`). The phone menu
-  (`js/controls.js`) mirrors the desktop groups and reaches every tab, except the links marked
-  `data-nav-desktop` (Radio and League, retiring, not kept up for phones).
+  Games, Blog and About Me, on every page. The label links to `/deetsmusic/`; its menu holds App (`/deetsmusic/`)
+  and Demo (`/deetsmusic/demo/`); DeetsRadio left it when Radio retired (2026-12-14). The phone
+  menu (`js/controls.js`) mirrors the desktop groups and reaches every tab.
 - **Home** carries a DeetsMusic card (`index.html`, `js/home.js`, `.dm-homecard`): the latest
   release from the releases route, as version + date; the whole card links to the page. The card
   is in the HTML from the first frame with its version line's height held open, so the fetch

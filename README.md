@@ -21,15 +21,12 @@ tab's count and latest entry.
 - **DeetsMusic** — the page for DeetsMusic, my music app: downloads and
   release notes, a web demo, and feedback boards, backed by the
   DeetsSupport worker. See [docs/support.md](docs/support.md).
-- **DeetsRadio** — shared listening rooms: one person plays, everyone
-  hears it in sync, with a queue, chat, and browsing the rest of the site
-  while the room keeps playing. Live against a Cloudflare Worker; `?mock`
-  is the dev opt-out. Retiring, not maintained: DeetsMusic Rooms is set to
-  replace it ([docs/rooms-web.md](docs/rooms-web.md)). See [docs/radio.md](docs/radio.md).
-- **League** — live League of Legends stats for me and friends, served by
-  the [DeetsLeague](https://github.com/deets-137/DeetsLeague) Cloudflare Worker (Riot API proxy +
-  match database); champion and augment art comes from Riot's public CDNs.
-  Retiring, not maintained, and out of the nav (linked from Portfolio).
+- **Retired 2026-12-14: DeetsRadio and League.** Shared listening rooms and
+  live League stats; neither was kept up. `/radio/` redirects to the
+  DeetsMusic page until DeetsMusic Rooms takes it over
+  ([docs/rooms-web.md](docs/rooms-web.md)); `/league/` to Portfolio. Their
+  docs and how to restore them: [docs/archive/radio.md](docs/archive/radio.md),
+  [docs/archive/league.md](docs/archive/league.md).
 - **DeetsBall demo** — a team's players, and a Shotgun draft demo (a host
   screen for a TV, a GM page for phones). A demo, not the product. See
   [docs/ball.md](docs/ball.md).
@@ -132,9 +129,6 @@ main ones:
 - [docs/ui.md](docs/ui.md) — the Vibe appearance picker and interactive chrome.
 - [docs/data.md](docs/data.md) — how the journal JSONs are generated and
   refreshed (DeetsDiscordBot, Letterboxd exports, TMDB posters).
-- [docs/league.md](docs/league.md) — the League tab: worker architecture,
-  data model, rate-limit guardrails, and what the Riot API can and can't
-  reveal.
 - [docs/support.md](docs/support.md) — the DeetsMusic page and its
   DeetsSupport worker: downloads, release notes, boards, the admin screens.
 - [docs/ball.md](docs/ball.md) — DeetsBall's demo pages: a team's players,

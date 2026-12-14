@@ -92,9 +92,14 @@ inside the wide layout are unchecked.
 - [ ] `cities/strings.js` `gameClockLabel`: the one `[ph]` left in Cities.
 - [ ] Unused strings to keep or delete: mahjong's `nextHandAuto`, `seatingYou`, `seatingWaiting`.
 - [ ] The home card still titled "Cool Stuff I Did" (his call, for now).
+- [ ] Portfolio's DeetsRadio and DeetsLeague cards still say "operates the radio page on
+      this site" / "behind the League tab", and "live" (2026-12-14: the pages retired; their
+      links were removed, the text is his).
 
 **Decisions**
 - [ ] Rooms: his two forks, [rooms-web.md](rooms-web.md) §4.
+- [ ] Take down the DeetsRadio and DeetsLeague workers? Their pages retired 2026-12-14; the
+      workers, their storage and the Riot key are still live.
 - [ ] DeetsBets: the Cities payout table ([bets.md](bets.md)).
 - [ ] The DeetsMusic admin's flag thresholds, still drafts (`deetsmusic/admin/flags.js`).
 - [ ] A thread's size on its board card: worth the space? ([support.md](support.md))
@@ -127,4 +132,4 @@ still sets the inert `--title-underline: none` (clear it at the next PDF rebuild
 - **DeetsShips** — never merged; the branch was deleted 2026-12-13 (last commit `922f106`).
 - **King of the Coop** — was on branch `King-Of-The-Coop`, now gone from origin with no hash
   recorded; prototype in `../KingOfTheCoop`. Waits on his mechanics and answers.
-- **DeetsRadio and League** — retiring, not maintained. [radio.md](radio.md), [league.md](league.md)
+- **DeetsRadio and League** — pages retired 2026-12-14 (restore from `359055c`; [archive/radio.md](archive/radio.md), [archive/league.md](archive/league.md)). Their workers are still deployed: see Waiting on him.

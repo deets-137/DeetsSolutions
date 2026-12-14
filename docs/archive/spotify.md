@@ -1,9 +1,11 @@
 ---
-status: parked
-sources: [radio/transport.js, radio/transport-mock.js]
-updated: 2026-07-15
+status: archived
+sources: []
+updated: 2026-12-14
 ---
 # DeetsRadio — Spotify (SHELVED 2026-07-14; kept as reference)
+
+> **Archived 2026-12-14 with DeetsRadio** ([radio.md](radio.md)). It was never built.
 
 **Shelved (2026-07-14, same day it was written):** Aditya chose the
 **YouTube route** for the free full-track tier instead — no per-listener

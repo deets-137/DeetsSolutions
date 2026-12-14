@@ -28,15 +28,15 @@
     </script>
         <!-- The page-transition opt-in, inline so it arrives with the HTML: a rule in a stylesheet can still be loading when the browser checks for it (chrome.css, "The wide layout"). -->
     <style>@view-transition { navigation: auto; } @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }</style>
-    <link rel="stylesheet" href="../../styles/chrome.css?v=2026-12-14b" />
+    <link rel="stylesheet" href="../../styles/chrome.css?v=2026-12-14c" />
     <link rel="expect" href="#main" blocking="render" /><!-- first frame after <main> parses: the page transition attaches to it (chrome.css, "The wide layout") -->
     <!-- chrome.css's token imports, fetched beside it rather than after it -->
     <link rel="preload" href="../../styles/fonts.css?v=2026-11-24" as="style" />
     <link rel="preload" href="../../styles/palette.css?v=2026-11-24" as="style" />
     <link rel="preload" href="../../styles/themes.css?v=2026-11-24" as="style" />
     <link rel="preload" href="../../styles/skin.css?v=2026-12-14" as="style" />
-    <link rel="stylesheet" href="../../styles/main.css?v=2026-12-14d" />
-    <script src="../../js/controls.js?v=2026-12-14" defer></script>
+    <link rel="stylesheet" href="../../styles/main.css?v=2026-12-14e" />
+    <script src="../../js/controls.js?v=2026-12-14b" defer></script>
     <script src="../../js/toast.js" defer></script>
     <script src="../../js/account.js?v=2026-11-23" defer></script>
     <script src="../strings.js?v=2026-11-25e" defer></script>
@@ -57,7 +57,6 @@
           <div class="nav-group__menu" role="menu">
             <a href="/deetsmusic/" role="menuitem">App</a>
             <a href="/deetsmusic/demo/" role="menuitem">Demo</a>
-            <a href="/radio/" role="menuitem" data-nav-desktop>DeetsRadio</a>
           </div>
         </div>
         <div class="nav-group">

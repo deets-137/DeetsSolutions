@@ -1,9 +1,17 @@
 ---
 status: project
-sources: [radio/radio.js, radio/transport.js, radio/transport-mock.js, radio/strings.js]
-updated: 2026-10-14
+sources: [radio/dev-token.js, scripts/radio-token.ps1]
+updated: 2026-12-14
 ---
 # DeetsMusic Rooms on the site — the Radio tab rebuilt as the rooms web port
+
+> **The Radio tab retired on 2026-12-14** (his call), before this was built. Its page, CSS
+> and scripts are gone; the code to read or reuse (the site-shell, the transports) is at
+> `359055c`, and its doc is [archive/radio.md](archive/radio.md). Only the developer token
+> stayed (W4): `radio/dev-token.js` and `scripts/radio-token.ps1`. `_redirects` sends
+> `/radio/` to `/deetsmusic/` for now: **remove those two lines when Rooms ships there.**
+> Read "the Radio tab" below as that archived page, and §5's teardown list as already done
+> (bar the token).
 
 > **Opened 2026-10-14** for a DeetsSolutions session to pick up. The design and the owner's
 > calls are in the DeetsMusic repo: `../DeetsMusic/docs/features/WebRooms.md`. **Read its §1,
@@ -16,9 +24,9 @@ updated: 2026-10-14
   a browser (`npm run listen:build` in the DeetsMusic repo → `dist-listen/`). It joins and
   starts rooms on the DeetsMusicRooms worker (`rooms.deets.solutions`).
 - **The Radio tab**: `radio/` on this site today, on the old DeetsRadio worker
-  (`radio-api.deets.solutions`). See [radio.md](radio.md) and [youtube.md](youtube.md).
+  (`radio-api.deets.solutions`). See [archive/radio.md](archive/radio.md) and [archive/youtube.md](archive/youtube.md).
 - **The site-shell**: the Radio tab's way to keep a room playing while the visitor reads other
-  site pages: they load in a frame OVER the room page ([radio.md](radio.md), "The site-shell").
+  site pages: they load in a frame OVER the room page ([archive/radio.md](archive/radio.md), "The site-shell").
 - **The page**: what `deets.solutions/radio/` becomes.
 
 ---
@@ -130,7 +138,7 @@ current strings are all his; take out only the ones whose feature goes (§5).
 - The radio rules in `styles/main.css` (about 313 lines), and the few in `chrome.css` and `skin.css`.
 - The Match Desk, the D1 match registry's page side, the auto-resolver, the crew panel, kick,
   the Open / Restricted mode, the device tokens, the preview listener.
-- [youtube.md](youtube.md) becomes history; [radio.md](radio.md) gets a header that points here.
+- [archive/youtube.md](archive/youtube.md) becomes history; [archive/radio.md](archive/radio.md) gets a header that points here.
 - **Stays:** `radio/dev-token.js` and its nightly re-sign job (§1 W4); the blank-cover sprite
   `assets/sprites/radio/cover-blank.svg` (his drawing; the port can use it for an empty cover
   if he wants, a later call).

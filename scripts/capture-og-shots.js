@@ -66,27 +66,12 @@ const PLAY_GAME = (bots, settle) => `(async () => {
   return 'bots ' + added + ', started ' + started;
 })()`;
 
-// Radio on ?mock: tune in to a station, so the card shows a room.
-const TUNE_RADIO = `(async () => {
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const input = document.querySelector('[data-radio-who]');
-  input.value = 'deets';
-  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-  await wait(1200);
-  const go = document.querySelector('[data-radio-gate] button:not([disabled])');
-  if (go) go.click();
-  await wait(5000);
-  return 'gate button ' + !!go;
-})()`;
-
 const PAGES = {
   home:         { path: '/' },
   'portfolio': { path: '/portfolio/' },
   resume:       { path: '/resume/' },
   sotd:         { path: '/sotd/' },
   movies:       { path: '/movies/', settle: 7000 },
-  league:       { path: '/league/', settle: 6000 },
-  radio:        { path: '/radio/?mock', run: TUNE_RADIO },
   cities:       { path: '/cities/?mock', run: PLAY_GAME(2, 9000) },
   mahjong:      { path: '/mahjong/?mock', run: PLAY_GAME(3, 9000) },
   poker:        { path: '/poker/?mock', run: PLAY_GAME(4, 9000) },
