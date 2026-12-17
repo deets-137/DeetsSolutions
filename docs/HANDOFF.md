@@ -1,7 +1,7 @@
 ---
 status: sop
 sources: []
-updated: 2026-12-14
+updated: 2026-12-17
 ---
 # Deets.Solutions — Handoff
 
@@ -65,6 +65,8 @@ Top first. One line each: what, the first step, the doc.
 12. **Enforce the CSP.** Blocked: Cloudflare's bot-detection script is injected inline
     with per-request values. Needs that detection off for the zone, or a nonce.
     [architecture.md](architecture.md), "Security headers and CSP"
+
+13. **[About Me walkthrough](about.md).** Aditya picks a chapter and describes its animation before the first standalone prototype.
 
 Low priority: whole-page layout shifts on arrival in Edge (he sees no flash); the header's
 `display: contents` may cost the banner landmark in older screen readers; the game tables

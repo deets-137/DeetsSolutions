@@ -129,6 +129,7 @@ main ones:
 - [docs/ui.md](docs/ui.md) — the Vibe appearance picker and interactive chrome.
 - [docs/data.md](docs/data.md) — how the journal JSONs are generated and
   refreshed (DeetsDiscordBot, Letterboxd exports, TMDB posters).
+- [docs/about.md](docs/about.md) — the six-chapter walkthrough planned for `/about/`.
 - [docs/support.md](docs/support.md) — the DeetsMusic page and its
   DeetsSupport worker: downloads, release notes, boards, the admin screens.
 - [docs/ball.md](docs/ball.md) — DeetsBall's demo pages: a team's players,

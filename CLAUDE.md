@@ -62,6 +62,7 @@ HANDOFF. **Lessons already paid for: [docs/LESSONS.md](docs/LESSONS.md).**
 | Real-time games (DeetsDoom, parked) | [realtime.md](docs/realtime.md) |
 | Retired work (DeetsTanks, the old skins, the first-run walk) and each doc's dated history (`<doc>-history.md`), kept for debugging | [docs/archive/](docs/archive/) |
 | Bot brains + difficulty tiers | [bots.md](docs/bots.md) |
+| About Me page (`/about/`) | [about.md](docs/about.md) |
 | DeetsBets (bets in cities and mahjong; an idea) | [bets.md](docs/bets.md) |
 | Journal data | [data.md](docs/data.md) |
 | Retired pages (DeetsRadio and League, 2026-12-14; DeetsTanks, 2026-11-23) | [archive/radio.md](docs/archive/radio.md), [archive/league.md](docs/archive/league.md), [archive/tanks.md](docs/archive/tanks.md) |
