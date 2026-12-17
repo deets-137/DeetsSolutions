@@ -1,8 +1,122 @@
 {
- "generated_at": "2026-12-09T02:00:30Z",
+ "generated_at": "2026-12-15T02:31:47Z",
  "source": "letterboxd",
- "count": 330,
+ "count": 333,
  "movies": [
+  {
+   "name": "The Hunger Games",
+   "year": 2012,
+   "decade": "2010s",
+   "uri": "https://letterboxd.com/d33ts/film/the-hunger-games/",
+   "logged_date": "2026-12-15",
+   "watched_date": "2026-12-14",
+   "watch_count": 1,
+   "rewatch": false,
+   "rating": 3.5,
+   "liked": true,
+   "review": "Maybe it’s a result of budget going up with more sequels, but all the tech, ships, and things look/feel so much older lol, as in tech regressed since the two prequels almost",
+   "review_date": "2026-12-15",
+   "watches": [
+    {
+     "date": "2026-12-14",
+     "rating": 3.5,
+     "rewatch": false,
+     "review": "Maybe it’s a result of budget going up with more sequels, but all the tech, ships, and things look/feel so much older lol, as in tech regressed since the two prequels almost"
+    }
+   ],
+   "status": "watched",
+   "poster_url": "https://image.tmdb.org/t/p/w342/apa5G43Hha7kH7wJG0gkkHT7FA9.jpg"
+  },
+  {
+   "name": "Night Is Short, Walk On Girl",
+   "year": 2017,
+   "decade": "2010s",
+   "uri": "https://boxd.it/ffwA",
+   "logged_date": "2026-02-13",
+   "watched_date": "2026-12-13",
+   "watch_count": 4,
+   "rewatch": true,
+   "rating": 4.5,
+   "liked": true,
+   "review": "Still as funny the third time, wack ass movie",
+   "review_date": "2026-06-02",
+   "watches": [
+    {
+     "date": "2026-12-13",
+     "rating": 4.5,
+     "rewatch": true,
+     "review": null
+    },
+    {
+     "date": "2026-05-16",
+     "rating": 5.0,
+     "rewatch": true,
+     "review": "Still as funny the third time, wack ass movie"
+    },
+    {
+     "date": "2026-03-17",
+     "rating": 5.0,
+     "rewatch": true,
+     "review": "Time is longer when you’re younger. Maybe this movie is about youth as a whole, the drinking spirit more than the drinking itself"
+    },
+    {
+     "date": "2026-02-12",
+     "rating": 5.0,
+     "rewatch": false,
+     "review": "What an absurd, chaotic, weird, and so absolutely weirdly deep-ish movie. We see gods of used books, time, and honestly? characters all representing one of my favorite concepts \"the drinking spirit\" where its not necessarily about having that one more drink, but more about the spirit of having fun and extending a night that can be afforded to. What a vastly unique movie."
+    }
+   ],
+   "status": "watched",
+   "poster_url": "https://image.tmdb.org/t/p/w342/cDp45WZNqgAli3u4GTnUhsqFn5K.jpg"
+  },
+  {
+   "name": "In Waves",
+   "year": 2026,
+   "decade": "2020s",
+   "uri": "https://letterboxd.com/d33ts/film/in-waves/",
+   "logged_date": "2026-12-13",
+   "watched_date": "2026-12-12",
+   "watch_count": 1,
+   "rewatch": false,
+   "rating": 5.0,
+   "liked": true,
+   "review": "😭",
+   "review_date": "2026-12-13",
+   "watches": [
+    {
+     "date": "2026-12-12",
+     "rating": 5.0,
+     "rewatch": false,
+     "review": "😭"
+    }
+   ],
+   "status": "watched",
+   "poster_url": "https://image.tmdb.org/t/p/w342/MdVv2ZgNk6f9g6oU4o2wpZvROV.jpg"
+  },
+  {
+   "name": "Scene",
+   "year": 2026,
+   "decade": "2020s",
+   "uri": "https://letterboxd.com/d33ts/film/scene-2026/",
+   "logged_date": "2026-12-12",
+   "watched_date": "2026-12-11",
+   "watch_count": 1,
+   "rewatch": false,
+   "rating": 4.5,
+   "liked": true,
+   "review": "Villain dancing to convey overconfidence instead of monologuing ✅\nSuriya’s character making references to the actor Suriya for some meta humor ✅\nHeroine finally gets an insane aura fight acene while the hero looks like a goof on the edge of the screen ✅\nYung Raja’s tracks insanely timed ✅\n\nPeak",
+   "review_date": "2026-12-12",
+   "watches": [
+    {
+     "date": "2026-12-11",
+     "rating": 4.5,
+     "rewatch": false,
+     "review": "Villain dancing to convey overconfidence instead of monologuing ✅\nSuriya’s character making references to the actor Suriya for some meta humor ✅\nHeroine finally gets an insane aura fight acene while the hero looks like a goof on the edge of the screen ✅\nYung Raja’s tracks insanely timed ✅\n\nPeak"
+    }
+   ],
+   "status": "watched",
+   "poster_url": "https://image.tmdb.org/t/p/w342/kfc4w3OX8QsFm8f9MPUdmGheNl3.jpg"
+  },
   {
    "name": "The Hunger Games: Sunrise on the Reaping",
    "year": 2026,
@@ -1154,42 +1268,6 @@
    ],
    "status": "watched",
    "poster_url": "https://image.tmdb.org/t/p/w342/kf1Jb1c2JAOqjuzA3H4oDM263uB.jpg"
-  },
-  {
-   "name": "Night Is Short, Walk On Girl",
-   "year": 2017,
-   "decade": "2010s",
-   "uri": "https://boxd.it/ffwA",
-   "logged_date": "2026-02-13",
-   "watched_date": "2026-05-16",
-   "watch_count": 3,
-   "rewatch": true,
-   "rating": 5.0,
-   "liked": true,
-   "review": "Still as funny the third time, wack ass movie",
-   "review_date": "2026-06-02",
-   "watches": [
-    {
-     "date": "2026-05-16",
-     "rating": 5.0,
-     "rewatch": true,
-     "review": "Still as funny the third time, wack ass movie"
-    },
-    {
-     "date": "2026-03-17",
-     "rating": 5.0,
-     "rewatch": true,
-     "review": "Time is longer when you’re younger. Maybe this movie is about youth as a whole, the drinking spirit more than the drinking itself"
-    },
-    {
-     "date": "2026-02-12",
-     "rating": 5.0,
-     "rewatch": false,
-     "review": "What an absurd, chaotic, weird, and so absolutely weirdly deep-ish movie. We see gods of used books, time, and honestly? characters all representing one of my favorite concepts \"the drinking spirit\" where its not necessarily about having that one more drink, but more about the spirit of having fun and extending a night that can be afforded to. What a vastly unique movie."
-    }
-   ],
-   "status": "watched",
-   "poster_url": "https://image.tmdb.org/t/p/w342/cDp45WZNqgAli3u4GTnUhsqFn5K.jpg"
   },
   {
    "name": "Rye Lane",
