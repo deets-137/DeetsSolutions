@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-16T20:36:43Z",
+  "generated_at": "2026-12-18T03:39:06Z",
   "channel": "song-of-the-day",
-  "count": 522,
+  "count": 523,
   "songs": [
     {
       "post_id": 1,
@@ -12008,6 +12008,29 @@
       "apple_music_url": "https://music.apple.com/us/album/i-love-bugs/1770582017?i=1770582288&uo=4",
       "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f8/90/ad/f890ad3d-401c-d063-1f51-e47bf23bc507/mzaf_10649275716476314546.plus.aac.p.m4a",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/77/a6/77/77a677a6-061f-cd40-2dbc-a07cf602288d/0857679001414.jpg/600x600bb.jpg"
+    },
+    {
+      "post_id": 55304,
+      "posted_at": "2026-12-17T06:08:59.433000+00:00",
+      "date": "2026-12-16",
+      "day": "Wed",
+      "month": "12_2026",
+      "track_name": "Talk Down",
+      "artist_name": "Dijon",
+      "album": "Absolutely",
+      "genre": "R&B/Soul",
+      "duration": "2:31",
+      "duration_sec": 151,
+      "release_date": "2021-11-05",
+      "release_year": 2021,
+      "age_yrs": 5,
+      "service": "apple_music",
+      "resolved": "yes",
+      "author": "Deets",
+      "url": "https://music.apple.com/us/album/talk-down/1591107486?i=1591107495",
+      "apple_music_url": "https://music.apple.com/us/album/talk-down/1591107486?i=1591107495&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1c/dd/53/1cdd5391-d7e8-c419-09c8-1992f8058ceb/mzaf_7819441753191385234.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/f3/c8/3e/f3c83e4f-8b8a-0038-ceca-094b969b67ab/093624878216.jpg/600x600bb.jpg"
     }
   ]
 }
