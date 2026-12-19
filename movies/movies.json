@@ -1,8 +1,32 @@
 {
- "generated_at": "2026-12-15T02:31:47Z",
+ "generated_at": "2026-12-19T02:00:24Z",
  "source": "letterboxd",
- "count": 333,
+ "count": 334,
  "movies": [
+  {
+   "name": "Dune: Part Three",
+   "year": 2026,
+   "decade": "2020s",
+   "uri": "https://letterboxd.com/d33ts/film/dune-part-three/",
+   "logged_date": "2026-12-18",
+   "watched_date": "2026-12-17",
+   "watch_count": 1,
+   "rewatch": false,
+   "rating": 4.5,
+   "liked": true,
+   "review": "Very fun movie. Also a very different vibe compared to the last two, this one way more action / thriller / heist style movie. Lot more risks and a very fun movie, cast enjoyed themselves.\n\nSpacing Guild was also v cool to see on screen.\n\n\n\n\n\n\n\n\nSpoiler a bit:\nAlso everytime RPat showed up, it really was a “Psych! it’s Robert Pattinson” meme lmao",
+   "review_date": "2026-12-18",
+   "watches": [
+    {
+     "date": "2026-12-17",
+     "rating": 4.5,
+     "rewatch": false,
+     "review": "Very fun movie. Also a very different vibe compared to the last two, this one way more action / thriller / heist style movie. Lot more risks and a very fun movie, cast enjoyed themselves.\n\nSpacing Guild was also v cool to see on screen.\n\n\n\n\n\n\n\n\nSpoiler a bit:\nAlso everytime RPat showed up, it really was a “Psych! it’s Robert Pattinson” meme lmao"
+    }
+   ],
+   "status": "watched",
+   "poster_url": "https://image.tmdb.org/t/p/w342/glt0v4I89rMWstDNCaFXc5SNyO1.jpg"
+  },
   {
    "name": "The Hunger Games",
    "year": 2012,

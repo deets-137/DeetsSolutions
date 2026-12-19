@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-18T03:39:06Z",
+  "generated_at": "2026-12-19T02:00:21Z",
   "channel": "song-of-the-day",
-  "count": 523,
+  "count": 524,
   "songs": [
     {
       "post_id": 1,
@@ -12031,6 +12031,29 @@
       "apple_music_url": "https://music.apple.com/us/album/talk-down/1591107486?i=1591107495&uo=4",
       "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1c/dd/53/1cdd5391-d7e8-c419-09c8-1992f8058ceb/mzaf_7819441753191385234.plus.aac.p.m4a",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/f3/c8/3e/f3c83e4f-8b8a-0038-ceca-094b969b67ab/093624878216.jpg/600x600bb.jpg"
+    },
+    {
+      "post_id": 55828,
+      "posted_at": "2026-12-18T08:32:18.559000+00:00",
+      "date": "2026-12-17",
+      "day": "Thu",
+      "month": "12_2026",
+      "track_name": "BABY GANGSTA - From THE FIRST TAKE (feat. Yu Seki & Kazuki Arai)",
+      "artist_name": "CA7RIEL & Paco Amoroso",
+      "album": "BABY GANGSTA - From THE FIRST TAKE (feat. Yu Seki & Kazuki Arai) - Single",
+      "genre": "Rock y Alternativo",
+      "duration": "3:02",
+      "duration_sec": 182,
+      "release_date": "2026-10-13",
+      "release_year": 2026,
+      "age_yrs": 0,
+      "service": "apple_music",
+      "resolved": "yes",
+      "author": "Deets",
+      "url": "https://music.apple.com/us/album/baby-gangsta-from-the-first-take-feat-yu-seki-kazuki-arai/6821063360?i=6821063362",
+      "apple_music_url": "https://music.apple.com/us/album/baby-gangsta-from-the-first-take-feat-yu-seki-kazuki-arai/6821063360?i=6821063362&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/48/48/56/48485646-fb26-7fff-59c9-8c990bf98028/mzaf_12052558064145102342.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/96/98/ef/9698efba-b40f-37bb-3886-aecacc938802/196874356708.jpg/600x600bb.jpg"
     }
   ]
 }
