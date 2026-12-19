@@ -11,6 +11,7 @@
      ?mock=up       every check passed
      ?mock=down     the last checks failed
      ?mock=empty    unmonitored, no posts, releases route 404 (not deployed)
+     ?mock=legacy   pre-Publishing Worker with the existing usage counters
    In every mode the visitor is signed in (js/account.js MOCK_USER) and that
    account is the OWNER (2026-09-14, for testing): hidden posts list, the
    right-click menu works, and comments post. Signing OUT in the page makes
@@ -523,9 +524,30 @@
 
     // Owner routes — the worker's handleAdmin. The signed-in mock account is
     // the owner (isOwnerMock above), standing in for a verified ds_sess.
-    if (p === "/admin/me" && method === "GET") return res(200, { owner: isOwnerMock() });
+    if (p === "/admin/me" && method === "GET") return res(200, MODE==="legacy" ? {owner:isOwnerMock()} :
+      { owner:isOwnerMock(),primary:isOwnerMock(),uid:"mock-owner",keys:[] });
     if (p.indexOf("/admin/") === 0) {
       if (!isOwnerMock()) return res(403, { error: "owner" });
+      if (MODE==="legacy" && p==="/admin/donated" && method==="GET") return res(200,{dollars:42});
+      if (MODE==="legacy" && ["/admin/owners","/admin/device-request","/admin/announcements","/admin/publishing/donated"].includes(p))
+        return res(404,{error:"route"});
+      if (p === "/admin/owners") {
+        var access = db.publishing || (db.publishing={revision:0,owners:[],devices:[],proofs:[],retained:[]});
+        if (method === "GET") return res(200,access);
+        if (body.action === "lookup") return res(200,{uid:body.code==="laptop"?"mock-owner":"mock-other",key:"mock-key-"+body.code});
+        if (body.action === "approve") {
+          access.devices.push({uid:body.uid,key:body.key,label:body.label});
+          if (body.uid!=="mock-owner" && !access.owners.some(function(x){return x.uid===body.uid;}))
+            access.owners.push({uid:body.uid,label:body.label});
+        } else if (body.action === "revoke") access.devices=access.devices.filter(function(x){return x.key!==body.key;});
+        else if (body.action === "remove") {
+          access.owners=access.owners.filter(function(x){return x.uid!==body.uid;});
+          access.devices=access.devices.filter(function(x){return x.uid!==body.uid;});
+        }
+        access.revision++;
+        save();
+        return res(200,{revision:access.revision});
+      }
       if (p === "/admin/usage" && method === "GET") return res(200, mockUsage(u.searchParams));
       if (p === "/admin/posts" && method === "GET") {
         var akind = u.searchParams.get("kind");
@@ -573,11 +595,25 @@
         }
         return res(405, { error: "method" });
       }
-      if (p === "/admin/donated" && method === "GET") return res(200, { dollars: db.donated == null ? null : db.donated });
-      if (p === "/admin/donated" && method === "POST") {
-        db.donated = body.dollars;
+      if (p === "/admin/announcements") {
+        var news = db.news || (db.news = []);
+        if (method === "GET") return res(200,{items:news,counts:{}});
+        var item = news.find(function(x){return x.id === body.id;});
+        if (body.revision === 0 && !item) {
+          item = {id:body.id,created:body.created,history:[]};
+          news.unshift(item);
+        }
+        if (!item || item.history.length !== body.revision) return res(409,{error:"changed"});
+        item.history.push({at:Date.now(),text:body.text,toast:body.toast,expires:body.expires,withdrawn:body.withdraw});
         save();
-        return res(200, { dollars: body.dollars });
+        return res(200,{item:item});
+      }
+      if (p === "/admin/donated" && method === "GET") return res(200, { dollars: db.donated == null ? null : db.donated, revision:db.donationRevision || 0 });
+      if (p === "/admin/publishing/donated" && method === "POST") {
+        db.donated = body.dollars;
+        db.donationRevision = body.revision;
+        save();
+        return res(200, { dollars: body.dollars, revision:body.revision });
       }
       if (p === "/admin/block" && method === "POST") {
         var bu = str(body.uid, 64); if (!bu) return res(400, { error: "uid" });
@@ -931,6 +967,11 @@
         ev(ed, "0.28.0", "update.applied", "rollback", 4 * fresh);
       }
       var sv = e < 3 ? "0.28.0" : "0.27.0";
+      if (e) {
+        [["reports",340],["engaged",184],["listening",136],["attempt",205],["started",200],
+          ["failed",3],["under1",125],["under5",67],["over5",8],["stall",12],["recovered",11]]
+          .forEach(function(x){ ev(ed,sv,"activity."+x[0],"sum",x[1]); });
+      }
       ev(ed, sv, "setup.start", "site", 60 + (e % 4) * 9);
       ev(ed, sv, "setup.done", "site", 52 + (e % 4) * 8);
       ev(ed, sv, "setup.start", "store", 14 + (e % 3) * 3);
@@ -987,6 +1028,14 @@
     /* Feature reach and the AI-app routes (§21), made up: this week's and month's `reach.*`
        (some names at 0, so the 0 rows show), and the last two weeks' `agent.*` ranges. */
     var reach = [], agents = [], rweek = isoWeek(now), rmonth = day(now).slice(0, 7);
+    [1,4,9,32].forEach(function(age) {
+      var first = new Date(now.getTime()-age*864e5);
+      ev(first,"all","cohort.first","",20);
+      if (age>1) ev(first,"all","cohort.next","",5);
+      if (age>7) ev(first,"all","cohort.week","",9);
+      if (age>30) ev(first,"all","cohort.month","",13);
+    });
+    reach.push({ period:rweek, v:VERS[0][0], metric:"repeat.panel.sound", n:n(9) });
     var REACH = [["panel.sleep", 31, 74], ["panel.sound", 22, 58], ["compass.open", 17, 49], ["sleep.set", 12, 33],
                  ["filter.used", 9, 41], ["pin.added", 6, 18], ["review.saved", 3, 11], ["rule.made", 1, 4]];
     reach.push({ period: rweek, v: VERS[0][0], metric: "reach.reports", n: n(212) });
@@ -1001,6 +1050,10 @@
         if (n(r[2])) agents.push({ week: aw, v: VERS[0][0], metric: "agent." + r[0], bucket: r[1], n: n(r[2] + k) });
       });
     });
+    if (MODE==="legacy") {
+      events=events.filter(function(x){return !/^(activity|cohort)\./.test(x.metric);});
+      reach=reach.filter(function(x){return !/^repeat\./.test(x.metric);});
+    }
     return { channel: q.get("channel") || "live", week: week, active: active, weeks: weeks, shares: shares, health: health, events: events, listen: listen, libraries: libraries, uses: uses, reach: reach, agents: agents };
   }
 

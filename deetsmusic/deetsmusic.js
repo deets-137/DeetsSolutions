@@ -657,6 +657,7 @@
      and colour ride each comment (support.md, "Threads"): this worker has no
      reach into the accounts D1, so the page sends what /me gave it. */
   var ME = null;
+  var primaryOwner = false;
   var POSTS = {};   // pid → the post as last rendered, for the menu
   var THREAD = {};  // reply id → the row as last rendered, for the comment menu
   var STATE_LIST = ["new", "open", "planned", "fixed", "wontfix", "closed"];
@@ -681,6 +682,9 @@
       if (asked) return;
       asked = true;
       ownerApi("GET", "/admin/me").then(function (res) {
+        if (!ME || ME.id !== id) return;
+        // Earlier Workers had one owner and no primary field. Only the Worker authorizes edits.
+        primaryOwner = !!(res.ok && res.data && res.data.owner && res.data.primary !== false);
         setOwner(!!(res.ok && res.data && res.data.owner));
       });
     });
@@ -775,7 +779,7 @@
     menu.setAttribute("aria-label", s("replyMenuAria", { who: r.name || s("authorPoster") }));
 
     // Edit: his own replies only (the worker refuses anyone else's words).
-    if (r.author === "owner") {
+    if (r.author === "owner" && (r.uid ? ME && r.uid === ME.id : primaryOwner)) {
       menu.appendChild(menuOpt(s("menuEdit"), function () { closeMenu(); editReply(r); }));
     }
     menu.appendChild(menuOpt(s(r.hidden ? "menuShow" : "menuHide"), function () {
@@ -1724,7 +1728,7 @@
     var version = pub ? (post.version == null ? "" : String(post.version)) : parseVersion(post.meta);
     if (version) meta.push(version === "all" ? s("ticketVersionAll") : s("ticketVersion", { v: version }));
     // Never silent (support.md, "Editing posts" › His edits): every reader sees he edited it.
-    if (post.edited_at) meta.push(s("ticketEditedBy", { date: fmtUnixNumeric(post.edited_at) }));
+    if (post.edited_at) meta.push(s(post.edited_by_support ? "ticketEditedSupport" : "ticketEditedBy", { date: fmtUnixNumeric(post.edited_at) }));
     body.appendChild(el("p", "dm-ticket__meta", meta.join(" · ")));
     body.appendChild(el("p", "dm-ticket__body", post.body));
     if (removed) body.appendChild(el("p", "dm-hint", s("ticketRemovedLead")));
@@ -1759,7 +1763,7 @@
          on a public thread the reporter is a stranger, not "You". */
       var label = r.author === "member"
         ? (r.name || s(pub ? "authorPoster" : "authorReporter"))
-        : s(r.author === "owner" ? "authorOwner" : (pub ? "authorPoster" : "authorReporter"));
+        : s(r.author === "owner" ? (r.support ? "authorSupport" : "authorOwner") : (pub ? "authorPoster" : "authorReporter"));
       var nameEl = el("span", "dm-reply__name", label);
       // A profile colour is data, not a rule: it rides an inline custom
       // property the stylesheet reads, so no hex is written into the CSS.

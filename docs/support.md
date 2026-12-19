@@ -58,7 +58,7 @@ DeetsSupport (worker)            sibling repo, one D1, one R2 bucket, no Durable
     POST /poll/<id>/vote, /poll/<id>/options, PATCH /poll/<id>   ("Polls")
     POST /interest               +1 on a suggestion or an issue
     GET  /config?app=&v=         remote config + notice   (see "Remote config")
-    /admin/*                     owner only ("Owner moderation", "The admin page")
+    /admin/*                     owner access, except session checks and pairing requests
     cron */5                     ping each health_url, write status_checks
 ```
 
@@ -325,11 +325,9 @@ copied into the archive first, "The archive"). The same menu opens on a
 post's own page (`#t=` or `#p=`), without Reply. Comments and poll options
 have their own menu ("Threads" › Owner moderation of comments).
 
-- **Who is the owner is the worker's call.** The page asks
-  `GET /admin/me` with credentials; the worker verifies the `ds_sess`
-  cookie exactly as `games/table-do.js` does (shared `SESSION_SECRET`,
-  30-day expiry) and compares the account id to `OWNER_UID`. Either secret
-  missing and the `/admin/` routes are closed.
+- **The Worker checks the account.** A verified ds_sess identifies the account.
+  OWNER_UID remains the primary account. The private publishing_access record grants
+  additional owners access to DeetsMusic. The primary browser must sign roster changes.
 - **Writes need an allowlisted Origin** on top of the cookie. `ds_sess` is
   `SameSite=Lax`, so another site's fetch never carries it anyway.
 - **Closing:** "Your posts" has a two-click **Close** per post. It calls
@@ -350,11 +348,9 @@ History; post, comment and poll moderation also stay inline on the boards and th
 mode on the DeetsMusic page shows an **Admin** button at the end of the page bar
 (`[data-dm-admin-link]`, toggled in `setOwner`). The page carries `noindex`.
 
-- **The gate.** `admin.js` asks `GET /admin/me` once the account is known and shows nothing
-  until the worker says yes. Signed out reads "Sign in as the owner…"; any other account, or
-  localhost without the local worker (the cookie never arrives), reads "for the owner only".
-  Every `/admin/*` route checks again in the worker. On `?mock` a signed-in mock account is
-  the owner.
+- **The gate.** The dashboard waits for GET /admin/me. A signed-in visitor
+  without owner access can request a 15-minute code. No reports or account
+  list are sent with a request. Mock mode uses separate local data.
 - **Self-contained.** It loads `../strings.js`, `../mock.js` and `flags.js`, not
   `deetsmusic.js`: it carries its own copy of the few helpers and the pill kit (`makePill`,
   `optButton`, `togglePop`). A fix to that kit in `deetsmusic.js` is mirrored here.
@@ -456,10 +452,10 @@ look is always on top; the tabs below go in depth.
   7. **History** (`#history`, `showHistory`): see "The archive" › History.
   8. **All data** (`#stats`, the id kept so old links land): *Everything else the worker
      sends*, one as-received block per stream not shown elsewhere.
-  9. **Donate** (`#donate`, `wireDonate`): one field, the total raised in dollars, which the
-     app's Donate panel shows (DeetsMusic `docs/ideas/donations.md` §5). It reads
-     `GET /admin/donated` first and keeps Save off until it has, so an unknown total can never
-     be saved over the real one as 0; Save posts `POST /admin/donated {dollars}`.
+  9. **Publishing** combines donation totals, announcements and their history. A failed
+     total read keeps Save disabled. The old #donate and #news links still work.
+  10. **Owners** manages the primary account's browsers and full Music admin access.
+      See [Signed announcements](#signed-announcements) for setup and removal.
 - **The one table** (`statTable` over `usageTable` in `admin.js`): every table on Growth and
   Features, and the Inbox's *Open bugs per version*. Name first, numbers right-aligned and
   tabular, a **share bar** cell (`{ share }`: the fill and its percent), a foot line saying what
@@ -767,9 +763,9 @@ No new name field. The profile already has one: DeetsAccounts' `display_name` (e
   payload is `{u, e, iat}` — no name. The page sends what `DeetsAccount` (its own `/me`) gave
   it, capped at DeetsAccounts' own 24 characters and checked against the `#rrggbb` shape.
   Renaming later does not rewrite old comments.
-- **The name proves nothing.** Anyone can rename themselves "Aditya". Aditya's comments carry
-  `author = 'owner'`, set only by the `OWNER_UID` check, and the page marks them from that,
-  never from the name. So a client-supplied name costs nothing real.
+- **The Worker assigns the owner label.** A verified primary owner is Aditya.
+  A verified additional owner is DeetsMusic Support. A member's chosen name
+  cannot give them the owner badge.
 
 ### Storage
 
@@ -1184,6 +1180,32 @@ Full text in [archive/deetsmusic-page-pass.md](archive/deetsmusic-page-pass.md) 
 - **winget** as another channel. Not decided.
 
 ---
+
+## Signed announcements
+
+With the legacy Worker, the owner can set up the first browser and read the
+donation total. Publishing and browser approval stay disabled. Older reports
+remain visible and a dash marks missing measurements.
+
+With the updated Worker, the Publishing tab uses owner-only
+GET and POST /admin/announcements. Generate the non-exportable P-256 key in the
+publishing browser and pin its public value in the app and Worker. Preview, publish,
+edit and withdraw use plain text. History and live-channel usage counts stay visible
+to the owner. Only current messages go in public configuration. Mock mode has a
+separate IndexedDB key. No production key comes from the mock.
+
+Publishing also signs the Donate total with the same key. The legacy Donate and
+Announcements anchors both open Publishing. The Worker rejects stale saves.
+Owners is the device and account page. The first browser and primary account
+approve each new device after checking its 15-minute request code, account and
+public key. A new account gains full DeetsMusic admin access. Revoke browser
+removes publishing rights from that key. Remove owner also removes admin access.
+The public thread and the Inbox label the primary owner's replies Aditya and
+other owners' replies DeetsMusic Support. Only a reply's author can edit its text.
+
+Growth keeps running counts alongside reported input days, listening days, coverage
+and returns. Features adds repeat use and playback outcomes. Health uses version
+reports. The playback warning uses failed starts. The older listening figures remain.
 
 ## Ideas, not built
 

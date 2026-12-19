@@ -5,6 +5,29 @@ updated: 2026-12-13
 ---
 # Support history — the dated record behind support.md
 
+## Before Publishing and Owners, 2026-12-19
+
+- **Who is the owner is the worker's call.** The page asks
+  `GET /admin/me` with credentials; the worker verifies the `ds_sess`
+  cookie exactly as `games/table-do.js` does (shared `SESSION_SECRET`,
+  30-day expiry) and compares the account id to `OWNER_UID`. Either secret
+  missing and the `/admin/` routes are closed.
+
+- **The gate.** `admin.js` asks `GET /admin/me` once the account is known and shows nothing
+  until the worker says yes. Signed out reads "Sign in as the owner…"; any other account, or
+  localhost without the local worker (the cookie never arrives), reads "for the owner only".
+  Every `/admin/*` route checks again in the worker. On `?mock` a signed-in mock account is
+  the owner.
+
+  9. **Donate** (`#donate`, `wireDonate`): one field, the total raised in dollars, which the
+     app's Donate panel shows (DeetsMusic `docs/ideas/donations.md` §5). It reads
+     `GET /admin/donated` first and keeps Save off until it has, so an unknown total can never
+     be saved over the real one as 0; Save posts `POST /admin/donated {dollars}`.
+
+- **The name proves nothing.** Anyone can rename themselves "Aditya". Aditya's comments carry
+  `author = 'owner'`, set only by the `OWNER_UID` check, and the page marks them from that,
+  never from the name. So a client-supplied name costs nothing real.
+
 > Archived 2026-12-13. This is the whole text of `docs/support.md` as it stood on 2026-12-07
 > (its last update before the rewrite), kept word for word: the build logs, the stacked "as of"
 > layers of the admin page, the decided debates (read marks R1–R3, polls, the archive's calls),

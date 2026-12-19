@@ -1,7 +1,7 @@
 ---
 status: sop
 sources: [scripts/page-inventory.js]
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 # Page inventory
 
@@ -24,8 +24,8 @@ token sheets `fonts.css`, `palette.css`, `themes.css`, `skin.css` (`chrome.css` 
 | [/ball/draft/room/](../ball/draft/room/index.html) | — (not in the nav) | chrome.css, <#main> parsed, main.css, inline script | strings.js, draft-common.js, draft-gm.js; no walkers.js | /ball/snapshot.json, ball-api.deets.solutions | site-main draft-gm #main |
 | [/cities/](../cities/index.html) | DeetsCities | chrome.css, <#main> parsed, table.css, cities.css, inline script | strings.js, colors.js, board-data.js, engine.js, transport.js, table-mock.js, transport-mock.js, table.js, flights.js, stage.js, seating.js, cities.js | cities-api.deets.solutions | site-main #main |
 | [/deetshealth/demo/](../deetshealth/demo/index.html) | Demo | chrome.css, <#main> parsed, main.css, inline script | strings.js, demo.js; no account.js, toast.js, walkers.js | — | site-main #main, 6 stamped strings |
-| [/deetsmusic/](../deetsmusic/index.html) | App | chrome.css, <#main> parsed, main.css, inline script | strings.js, mock.js, deetsmusic.js | music-api.deets.solutions, support.deets.solutions | site-main #main, 92 stamped strings |
-| [/deetsmusic/admin/](../deetsmusic/admin/index.html) | — (not in the nav) | chrome.css, <#main> parsed, main.css, inline script | strings.js, mock.js, usage-settings.js, flags.js, admin.js; no walkers.js | music-api.deets.solutions, support.deets.solutions | site-main #main, 58 stamped strings |
+| [/deetsmusic/](../deetsmusic/index.html) | App | chrome.css, <#main> parsed, main.css, inline script | strings.js, mock.js, deetsmusic.js | music-api.deets.solutions, support.deets.solutions | site-main #main, 93 stamped strings |
+| [/deetsmusic/admin/](../deetsmusic/admin/index.html) | — (not in the nav) | chrome.css, <#main> parsed, main.css, inline script | strings.js, mock.js, usage-settings.js, flags.js, admin.js; no walkers.js | music-api.deets.solutions, support.deets.solutions | site-main #main, 89 stamped strings |
 | [/deetsmusic/demo/](../deetsmusic/demo/index.html) | Demo | chrome.css, <#main> parsed, main.css, inline script | strings.js, demo.js; no account.js, toast.js, walkers.js | — | site-main #main, 15 stamped strings |
 | [/mahjong/](../mahjong/index.html) | DeetsMahjong | chrome.css, <#main> parsed, table.css, mahjong.css, inline script | strings.js, colors.js, engine.js, transport.js, table-mock.js, transport-mock.js, table.js, flights.js, stage.js, seating.js, mahjong.js | mahjong-api.deets.solutions | site-main #main |
 | [/movies/](../movies/index.html) | Movies | chrome.css, <#main> parsed, main.css, inline script | covers.js, movies.js | movies.json | site-main #main |
@@ -53,7 +53,7 @@ after a deploy ([architecture.md](architecture.md), "Token stamps").
 | /cities/ | chrome.css@2026-12-14c, table.css@2026-10-28, cities.css@2026-11-16 | shared |
 | /deetshealth/demo/ | chrome.css@2026-12-14c, main.css@2026-12-14e | shared |
 | /deetsmusic/ | chrome.css@2026-12-14c, main.css@2026-12-14e | shared |
-| /deetsmusic/admin/ | chrome.css@2026-12-14c, main.css@2026-12-14e | shared |
+| /deetsmusic/admin/ | chrome.css@2026-12-14c, main.css@2026-12-19p | shared |
 | /deetsmusic/demo/ | chrome.css@2026-12-14c, main.css@2026-12-14e | shared |
 | /mahjong/ | chrome.css@2026-12-14c, table.css@2026-10-28, mahjong.css@2026-11-04c | shared |
 | /movies/ | chrome.css@2026-12-14c, main.css@2026-12-14e | shared |

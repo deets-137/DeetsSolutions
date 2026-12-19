@@ -3417,6 +3417,14 @@ html:has(.section-nav) { scroll-behavior: smooth; }
 }
 .dm-field__input:focus { border-color: var(--title); outline: none; }
 .dm-field__input--short { max-width: 10rem; }
+.dm-news-copy { white-space: pre-wrap; overflow-wrap: anywhere; }
+#dm-news fieldset { min-inline-size: 0; border: 0; padding: 0; }
+#dm-news-log article { padding-block: var(--space-3); border-top: thin solid var(--border); }
+#dm-news-log button + button { margin-inline-start: var(--space-3); }
+#dm-owners-list article, #dm-manage, #dm-request-area { display: grid; gap: var(--space-3); padding-block: var(--space-3); }
+#dm-owners-list article { border-top: thin solid var(--border); }
+#dm-owners-list p, #dm-device-state { overflow-wrap: anywhere; }
+#dm-manage[hidden], #dm-approve[hidden], #dm-request-area[hidden], #dm-device-code[hidden] { display: none; }
 /* The bug form's version picker: the tb- kit's pill + popover, opening
    down-and-right from the pill. The pill has no label of its own, so the
    value drops the kit's divider hairline. */

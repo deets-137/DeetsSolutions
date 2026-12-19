@@ -116,21 +116,40 @@
     g.hidden = !key;
     if (key) g.textContent = s(key);
   }
+  var isPrimary = false;
   function watchOwner() {
     if (!window.DeetsAccount) { gate("adminSignedOut"); return; }
     var asked = null;
     window.DeetsAccount.onChange(function (u) {
       if (u === null) return;                       // not known yet
-      if (!u) { asked = null; gate("adminSignedOut"); showUsage(false); showInbox(false); return; }
+      if (asked && (!u || asked !== u.id)) {
+        asked = null;
+        showUsage(false); showInbox(false); showHistory(false);
+        $("#dm-request-area").hidden = true;
+        location.reload();
+        return;
+      }
+      if (!u) { gate("adminSignedOut"); showUsage(false); showInbox(false); return; }
       if (asked === u.id) return;
       asked = u.id;
       gate("adminChecking");
       ownerApi("GET", "/admin/me").then(function (res) {
+        if (asked !== u.id) return;
         var yes = !!(res.ok && res.data && res.data.owner);
+        isPrimary = yes && res.data.primary !== false;
         gate(yes ? null : "adminNotOwner");
         showInbox(yes);
         showUsage(yes);
         showHistory(yes);
+        if (res.ok && res.data && res.data.uid && Array.isArray(res.data.keys)) {
+          void wireOwners(res.data);
+        } else if (yes) {
+          // Older Workers only answer {owner}. Keep key setup available before deployment.
+          $("#dm-device-request").hidden = true;
+          $("#dm-device-state").textContent = $("#dm-publish-state").textContent = s("publishingLegacy");
+          wireDonate(false);
+          wireNews(false,false);
+        }
       });
     });
   }
@@ -435,7 +454,7 @@
         var li = el("li", "dm-reply" + (r.author === "owner" ? " is-owner" : ""));
         if (r.hidden) li.classList.add("is-hidden-reply");
         var who = el("div", "dm-reply__who");
-        var label = r.author === "owner" ? s("authorOwner") : r.author === "member" ? (r.name || s("authorPoster")) : s("authorPoster");
+        var label = r.author === "owner" ? s(r.support ? "authorSupport" : "authorOwner") : r.author === "member" ? (r.name || s("authorPoster")) : s("authorPoster");
         var nameEl = el("span", "dm-reply__name", label);
         if (r.author === "member" && r.color) nameEl.style.setProperty("--dm-who", r.color);
         who.appendChild(nameEl);
@@ -465,7 +484,7 @@
     area.value = draft;
     area.setAttribute("data-inbox-reply", p.code);
     area.setAttribute("aria-label", s("inboxReplyAria", { title: p.title }));
-    area.placeholder = s("inboxReplyLabel");
+    area.placeholder = s(isPrimary ? "inboxReplyLabel" : "inboxReplySupport");
     area.addEventListener("input", function () {
       if (area.value) inbox.drafts[p.code] = area.value;
       else delete inbox.drafts[p.code];
@@ -687,7 +706,7 @@
           var li = el("li", "dm-reply" + (x.author === "owner" ? " is-owner" : ""));
           if (x.hidden) li.classList.add("is-hidden-reply");
           var who = el("div", "dm-reply__who");
-          var label = x.author === "owner" ? s("authorOwner") : x.author === "member" ? (x.name || s("authorPoster")) : s("authorPoster");
+          var label = x.author === "owner" ? s(x.support ? "authorSupport" : "authorOwner") : x.author === "member" ? (x.name || s("authorPoster")) : s("authorPoster");
           var nameEl = el("span", "dm-reply__name", label);
           if (x.author === "member" && x.color) nameEl.style.setProperty("--dm-who", x.color);
           who.appendChild(nameEl);
@@ -711,11 +730,286 @@
     wireTabs();
     wireUsageTools();
     loadUsage();
-    wireDonate();
   }
-  // The Donate tab: the total the app's Donate panel shows (DeetsMusic docs/ideas/donations.md §5).
+  var publisher = (function() {
+    // WebCrypto stores the non-exportable signing key in this profile. Mock and live never share one.
+    function publishingKey(create) {
+      return new Promise(function(resolve,reject) {
+        var req = indexedDB.open(MOCK ? "dm-news-mock" : "dm-news-signing",1);
+        req.onupgradeneeded = function() { req.result.createObjectStore("keys"); };
+        req.onerror = function() { reject(req.error); };
+        req.onsuccess = function() {
+          var db = req.result;
+          var get = db.transaction("keys").objectStore("keys").get("publisher");
+          get.onerror = function() { db.close(); reject(get.error); };
+          get.onsuccess = function() {
+            if (get.result) { db.close(); resolve(get.result); return; }
+            if (!create) { db.close(); reject(new Error("missing key")); return; }
+            crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},false,["sign","verify"]).then(function(pair) {
+              var tx = db.transaction("keys","readwrite");
+              tx.oncomplete = function() { db.close(); resolve(pair); };
+              tx.onabort = function() { db.close(); reject(tx.error); };
+              tx.objectStore("keys").add(pair,"publisher");
+            }).catch(function(e){db.close();reject(e);});
+          };
+        };
+      });
+    }
+    function base64(buf) { return btoa(String.fromCharCode.apply(null,new Uint8Array(buf))); }
+    function publicKey(pair) {
+      return crypto.subtle.exportKey("raw",pair.publicKey).then(base64);
+    }
+    function sign(fields) {
+      return publishingKey(!!MOCK).then(function(pair) {
+        return Promise.all([publicKey(pair),crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},
+          pair.privateKey,new TextEncoder().encode(JSON.stringify(fields)))]);
+      }).then(function(result){return {signer:result[0],signature:base64(result[1])};});
+    }
+    async function checkRoster(key, roster) {
+      if (!roster.revision) return !roster.devices.length && !roster.owners.length;
+      try {
+        var raw = function(b64){return Uint8Array.from(atob(b64),function(c){return c.charCodeAt(0);});};
+        var publicPart = await crypto.subtle.importKey("raw",raw(key),{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+        var fields = ["deetsmusic.publishers.v1",roster.revision,roster.devices.map(function(d){return d.key;}),roster.retained];
+        return await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},publicPart,raw(roster.signature),
+          new TextEncoder().encode(JSON.stringify(fields)));
+      } catch (_) { return false; }
+    }
+    return { key:function(){return publishingKey(true).then(publicKey);},sign:sign,
+      current:function(){return publishingKey(false).then(publicKey);},checkRoster:checkRoster };
+  })();
+  async function wireOwners(me) {
+    var request = $("#dm-device-request"), state = $("#dm-device-state"), output = $("#dm-device-code");
+    var manage = $("#dm-manage"), status = $("#dm-owners-status"), list = $("#dm-owners-list");
+    var lookup = $("#dm-lookup"), approve = $("#dm-approve"), code = $("#dm-invite-code"), label = $("#dm-device-label");
+    var pending, roster, busy = false;
+    if (!me.owner) {
+      $("#dm-request-area").appendChild($("#dm-this-device"));
+      $("#dm-request-area").hidden = false;
+    }
+    var key = await publisher.current().catch(function(){return "";});
+    var first = me.primary && (MOCK || (key && key === me.root));
+    var approved = first || (key && me.keys.indexOf(key) >= 0);
+    request.hidden = !!approved || (me.primary && !me.root);
+    state.textContent = s(first ? "devicePrimary" : approved ? "deviceKnown" :
+      me.primary && !me.root ? "deviceNew" : "devicePending");
+    if (me.primary && !first && me.root) state.textContent += " " + s("deviceOther");
+    $("#dm-publish-state").textContent = state.textContent;
+    if (me.owner) {
+      wireDonate(!!approved);
+      wireNews(true,!!approved);
+    }
+    request.onclick = async function() {
+      request.disabled = true;
+      output.hidden = true;
+      try {
+        var k = await publisher.key();
+        var proof = await publisher.sign(["deetsmusic.request.v1",me.uid,k]);
+        var r = await ownerApi("POST","/admin/device-request",proof);
+        if (!r.ok) throw Error("request");
+        state.textContent = s("deviceCodeReady",{uid:me.uid,key:k});
+        output.value = r.data.code;
+        output.hidden = false;
+        output.select();
+      } catch (_) { state.textContent = s("deviceError"); }
+      finally { request.disabled = false; }
+    };
+    if (!first) return;
+    manage.hidden = false;
+    function button(box,text,fn) {
+      var wrap = el("div"), b = el("button","home__cta",s(text));
+      b.type = "button"; b.onclick = fn;
+      wrap.appendChild(b); box.appendChild(wrap);
+    }
+    function known(uid) { return uid === me.uid || roster.owners.some(function(o){return o.uid === uid;}); }
+    async function load() {
+      pending = null;
+      approve.hidden = true;
+      var r = await ownerApi("GET","/admin/owners");
+      if (!r.ok || (!MOCK && !await publisher.checkRoster(key,r.data))) {
+        status.textContent=s("deviceError"); roster=null; return;
+      }
+      roster = r.data;
+      list.textContent = "";
+      [{uid:me.uid,label:s("primaryOwner")}].concat(roster.owners).forEach(function(o) {
+        var box = el("article");
+        box.appendChild(el("strong","",o.label));
+        box.appendChild(el("p","dm-hint",o.uid));
+        if (o.uid === me.uid) box.appendChild(el("p","",s("ownersFirst")));
+        roster.devices.filter(function(d){return d.uid === o.uid;}).forEach(function(d) {
+          box.appendChild(el("p","",d.label+" · "+d.key.slice(0,12)+"…"+d.key.slice(-8)));
+          button(box,"deviceRevoke",function(){
+            if (window.confirm(s("deviceRevokeConfirm",{label:d.label}))) change("revoke",d.uid,d.key);
+          });
+        });
+        if (o.uid !== me.uid) button(box,"deviceRemove",function(){
+          if (window.confirm(s("deviceRemoveConfirm",{label:o.label}))) change("remove",o.uid);
+        });
+        list.appendChild(box);
+      });
+    }
+    async function change(action,uid,device,name,token) {
+      if (busy || !roster) return;
+      busy = true;
+      status.textContent=s("newsSaving");
+      try {
+        var rev=roster.revision+1;
+        var keys=roster.devices.filter(function(d){
+          return action === "remove" ? d.uid !== uid : action !== "revoke" || d.key !== device;
+        }).map(function(d){return d.key;});
+        if (action === "approve") keys.push(device);
+        var keep = roster.proofs.filter(function(p){
+          return keys.indexOf(p[0]) < 0 && (roster.devices.some(function(d){return d.key===p[0];}) ||
+            roster.retained.some(function(x){return x[0]===p[0] && x[1]===p[1];}));
+        });
+        var auth = await publisher.sign(["deetsmusic.owners.v1",rev,action,uid,device,name,token]);
+        var proof = await publisher.sign(["deetsmusic.publishers.v1",rev,keys,keep]);
+        var r = await ownerApi("POST","/admin/owners",{action:action,uid:uid,key:device,label:name,code:token,
+          revision:rev,signature:proof.signature,authorization:auth.signature});
+        status.textContent=s(r.ok ? "deviceSuccess" : r.status===409 ? "deviceConflict" : "deviceError");
+        if (r.ok) { code.value=""; label.value=""; }
+        await load();
+      } catch (_) { status.textContent=s("deviceError"); }
+      finally { busy=false; }
+    }
+    code.oninput = function(){ pending=null; approve.hidden=true; };
+    lookup.onsubmit = async function(e) {
+      e.preventDefault();
+      if (busy || !roster) return;
+      var token = code.value.trim();
+      pending=null; approve.hidden=true;
+      var r = await ownerApi("POST","/admin/owners",{action:"lookup",code:token});
+      if (token !== code.value.trim()) return;
+      if (!r.ok) {status.textContent=s("deviceExpired");return;}
+      status.textContent="";
+      pending={uid:r.data.uid,key:r.data.key,token:token};
+      var action=s(known(pending.uid) ? "deviceApprove" : "deviceAdd");
+      $("#dm-review").textContent=s("deviceCheck",{scope:action,uid:pending.uid,key:pending.key});
+      $("button",approve).textContent=action;
+      approve.hidden=false;
+      label.value="";
+      label.focus();
+    };
+    approve.onsubmit = function(e){
+      e.preventDefault();
+      if (pending && code.value.trim()===pending.token && label.value.trim())
+        change("approve",pending.uid,pending.key,label.value.trim(),pending.token);
+    };
+    await load();
+  }
+  function wireNews(available,canPublish) {
+    if ($("#dm-news").onsubmit) return;
+    var form = $("#dm-news"), field = form.elements.message, expiry = form.elements.expires;
+    var status = $("#dm-news-status"), log = $("#dm-news-log"), preview = $("#dm-news-preview");
+    var editing = null, busy = false, serial = 0;
+    $("#dm-news-key").onclick = function() {
+      publisher.key()
+        .then(function(key){ var out = $("#dm-news-public"); out.value=key; out.select(); })
+        .catch(function(){status.textContent=s("newsKeyError");});
+    };
+    function sign(body) {
+      if (!body.id) { body.id=crypto.randomUUID(); body.created=Date.now(); }
+      return publisher.sign(["deetsmusic.announcement.v1", body.id, body.created, body.revision+1,
+        body.withdraw === true, body.text, body.toast, body.expires])
+        .then(function(proof){return Object.assign(body,proof);});
+    }
+    function localTime(ms) {
+      var d = new Date(ms);
+      return new Date(ms - d.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+    }
+    function paint() {
+      preview.textContent = field.value.trim() || s("newsPlaceholder");
+      $("#dm-news-send").disabled = !canPublish || busy || !field.value.trim();
+      $("#dm-news-send").textContent = s(editing ? "newsSave" : "newsPublish");
+      $("#dm-news-reset").hidden = !editing;
+    }
+    function edit(item) {
+      if (busy) return;
+      editing = item;
+      var last = item && item.history[item.history.length-1];
+      field.value = last ? last.text : "";
+      expiry.value = last && last.expires ? localTime(last.expires) : "";
+      form.elements.toast.checked = !last || last.toast;
+      paint();
+      field.focus();
+    }
+    function action(box, label, fn) {
+      var btn = el("button","home__cta",s(label));
+      btn.type = "button";
+      btn.onclick = fn;
+      box.appendChild(btn);
+    }
+    function load() {
+      var seq = ++serial;
+      ownerApi("GET","/admin/announcements").then(function(r) {
+        if (seq !== serial) return;
+        if (!r.ok) { status.textContent = s("newsUnread"); return; }
+        log.textContent = "";
+        if (!r.data.items.length) log.appendChild(el("p","dm-hint",s("newsEmpty")));
+        r.data.items.forEach(function(item) {
+          var revisions = item.history, last = revisions[revisions.length-1];
+          var card = el("article","dm-field"), details = el("details");
+          var state = last.withdrawn ? "newsWithdrawn" : last.expires && last.expires <= Date.now() ? "newsExpired" : "newsActive";
+          card.appendChild(el("h3","dm-field__label",s(state) + " · " + new Date(item.created).toLocaleString()));
+          card.appendChild(el("p","dm-news-copy",(last.withdrawn ? revisions[revisions.length-2] : last).text));
+          function n(k) { return r.data.counts["news."+k+"."+item.id] || 0; }
+          card.appendChild(el("p","dm-hint",s("newsStats",{shown:n("shown"),opened:n("opened"),panel:n("panel")})));
+          details.appendChild(el("summary","",s("newsHistory",{n:revisions.length})));
+          revisions.slice().reverse().forEach(function(x) {
+            details.appendChild(el("p","dm-hint",new Date(x.at).toLocaleString() + " · " +
+              (x.withdrawn ? s("newsWithdrawn") : s(x.toast ? "newsToast" : "newsQuiet") +
+                (x.expires ? " · "+s("newsUntil")+" "+new Date(x.expires).toLocaleString() : ""))));
+            if (!x.withdrawn) details.appendChild(el("p","dm-news-copy",x.text));
+          });
+          card.appendChild(details);
+          if (canPublish && !last.withdrawn) {
+            var actions = el("div");
+            action(actions,"newsEdit",function() {
+              if (!field.value || window.confirm(s("newsReplace"))) edit(item);
+            });
+            action(actions,"newsWithdraw",function() {
+              if (!busy && window.confirm(s("newsConfirm"))) send({ id:item.id, created:item.created, revision:revisions.length, withdraw:true });
+            });
+            card.appendChild(actions);
+          }
+          log.appendChild(card);
+        });
+      });
+    }
+    function send(body) {
+      if (busy || !canPublish) return;
+      busy = true;
+      form.querySelector("fieldset").disabled = true;
+      status.textContent = s("newsSaving");
+      sign(body).then(function(signed) { return ownerApi("POST","/admin/announcements",signed); })
+      .catch(function(){return {ok:false,status:0,keyFailed:true};}).then(function(r) {
+        busy = false;
+        form.querySelector("fieldset").disabled = false;
+        if (r.ok && (!body.withdraw || (editing && editing.id === body.id))) edit(null);
+        status.textContent = s(r.ok ? "newsDone" : r.status === 409 ? "newsConflict" :
+          r.keyFailed || r.status === 403 ? "newsKeyError" : r.data && r.data.error === "signing_key" ? "newsKeyMissing" : "newsFailed");
+        load();
+      });
+    }
+    form.oninput = paint;
+    form.onsubmit = function(e) {
+      e.preventDefault();
+      var until = expiry.value ? new Date(expiry.value).getTime() : null;
+      if (until !== null && !(until > Date.now())) { status.textContent = s("newsFuture"); return; }
+      if (!field.value.trim()) return;
+      send({id:editing ? editing.id : null,created:editing ? editing.created : null,revision:editing ? editing.history.length : 0,
+        text:field.value.trim(),toast:form.elements.toast.checked,expires:until});
+    };
+    $("#dm-news-reset").onclick = function() { edit(null); };
+    $("#dm-news-refresh").disabled = !available;
+    if (available) $("#dm-news-refresh").onclick = load;
+    form.querySelector("fieldset").disabled = !canPublish;
+    paint();
+    if (available) load();
+  }
+  // Publishing uses separate signed message types for donations and announcements.
   var donateWired = false;
-  function wireDonate() {
+  function wireDonate(canPublish) {
     if (donateWired) return;
     donateWired = true;
     var form = $("[data-dm-donate]");
@@ -725,17 +1019,30 @@
     // Nothing can be saved until the total is read: an unknown total must never read as 0 and be
     // saved over the real one. The owner route, not /config, which hides a database fault.
     input.disabled = save.disabled = true;
+    var revision = 0;
     ownerApi("GET", "/admin/donated").then(function (res) {
       if (!res.ok) { status.textContent = s("donateUnread"); return; }
+      revision = res.data.revision || 0;
       input.value = String(res.data.dollars == null ? 0 : res.data.dollars);
-      input.disabled = save.disabled = false;
+      input.disabled = save.disabled = !canPublish || !Number.isSafeInteger(res.data.revision);
     });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       status.textContent = "";
-      ownerApi("POST", "/admin/donated", { dollars: Number(input.value) }).then(function (res) {
-        status.textContent = res.ok ? s("donateSaved", { n: res.data.dollars })
-          : s(res.status === 403 ? "donateSignIn" : "donateFailed");
+      if (!canPublish || save.disabled) return;
+      input.disabled = save.disabled = true;
+      var dollars = Number(input.value);
+      publisher.sign(["deetsmusic.donation.v1",revision+1,dollars]).then(function(proof) {
+        // A rollback to a legacy Worker must not accept a signed write as an unsigned one.
+        return ownerApi("POST", "/admin/publishing/donated", Object.assign({ dollars:dollars, revision:revision+1 },proof));
+      }).then(function (res) {
+        if (res.ok) revision = res.data.revision;
+        status.textContent = res.ok ? s("donateSaved", { n: res.data.dollars }) :
+          s(res.status === 409 ? "donateConflict" : res.status === 403 ? "newsKeyError" : "donateFailed");
+        if (res.status !== 409) input.disabled = save.disabled = false;
+      }).catch(function(){
+        status.textContent = s("newsKeyError");
+        input.disabled = save.disabled = false;
       });
     });
   }
@@ -880,6 +1187,7 @@
     paintUsagePills();
     paintDash();
     renderDaily();
+    renderActivity();
     renderListenTiles();
     renderLibrary();
     renderSyncs();
@@ -912,6 +1220,38 @@
   /* Active installs per UTC day as a stacked area by version: the newest on top, the
      SERIES newest named, the rest summed as Older. A missing day is 0; the empty days
      before the first count are trimmed. Hovering reads one day out. */
+  function renderActivity() {
+    var days = {}, starts = {}, cohort = {}, by = listenByDay();
+    (usage.data.events || []).forEach(function(r) {
+      var k = r.metric.split(".");
+      if (k[0] === "cohort" && r.period >= dayAgo(90)) {
+        var c = cohort[r.period] || (cohort[r.period] = {});
+        c[k[1]] = (c[k[1]] || 0) + r.n;
+      }
+      if (k[0] !== "activity") return;
+      var d = days[r.period] || (days[r.period] = {});
+      d[k[1]] = (d[k[1]] || 0) + r.n;
+      if (r.period >= dayAgo(7) && r.period <= dayAgo(1)) {
+        var v = starts[r.v] || (starts[r.v] = {});
+        v[k[1]] = (v[k[1]] || 0) + r.n;
+      }
+    });
+    var rows = [];
+    for (var i=1; i<=14; i++) {
+      var day = dayAgo(i), a = days[day], n = sumActive(day), l = listenStats(by[day]);
+      if (a || n || l) rows.push([fmtDay(day), n, l ? l.n + " / " + n : "–", a ? a.reports : "–",
+        a ? a.engaged || 0 : "–", a ? a.listening || 0 : "–"]);
+    }
+    statTable($("#dm-activity"), {id:"activity",head:s("activityCols").split("|"),rows:rows});
+    statTable($("#dm-starts"), {id:"starts",head:s("startsCols").split("|"),rows:Object.keys(starts).sort(cmpVersionDesc).map(function(v) {
+      return [v].concat(["attempt","started","failed","under1","under5","over5","stall","recovered"].map(function(k){return starts[v][k] || 0;}));
+    })});
+    statTable($("#dm-retention"), {id:"returns",head:s("returnCols").split("|"),rows:Object.keys(cohort).sort().reverse().filter(function(day){return cohort[day].first;}).map(function(day) {
+      var c = cohort[day];
+      function share(k,n) { return day >= dayAgo(n) ? "–" : (c[k] || 0) + " · " + pct((c[k] || 0)/c.first); }
+      return [fmtDay(day),c.first,share("next",1),share("week",7),share("month",30)];
+    })});
+  }
   function renderDaily() {
     var host = $("[data-dm-usage-daily]");
     host.textContent = "";
@@ -1027,11 +1367,26 @@
   /* This ISO week's feature reach: the installs that sent use counts, and per "use." name in
      strings.js its installs, most first. The overview's Features card reads it; the Feature
      reach table (renderReach) reads the week and the month the same way. */
+  function activityCoverage(week,month) {
+    var spans = {week:false,month:false,seven:false}, lo=dayAgo(7), hi=dayAgo(1);
+    (usage.data.events || []).forEach(function(r) {
+      if (r.metric !== "activity.reports" || !r.n) return;
+      if (isoWeekOf(new Date(r.period+"T00:00:00Z")) === week) spans.week=true;
+      if (r.period.slice(0,7) === month) spans.month=true;
+      if (r.period >= lo && r.period <= hi) spans.seven=true;
+    });
+    return spans;
+  }
+  function addedCounter(n) {
+    return ["sound.changed","appearance.open","appearance.saved","compass.run"].indexOf(n)>=0;
+  }
   function reachWeek() {
     var week = isoWeekOf(new Date()), by = {};
+    var measured=activityCoverage(week).week;
     (usage.data.reach || []).forEach(function (r) { if (r.period === week) by[r.metric] = (by[r.metric] || 0) + r.n; });
     var rows = Object.keys(S).filter(function (k) { return k.indexOf("use.") === 0 && k.indexOf("use.later.") !== 0; })
       .map(function (k) { return { name: k.slice(4), n: by["reach." + k.slice(4)] || 0 }; })
+      .filter(function(r){return measured || r.n || !addedCounter(r.name);})
       .sort(function (a, b) { return b.n - a.n; });
     return { reports: by["reach.reports"] || 0, rows: rows };
   }
@@ -1236,6 +1591,7 @@
       if (r.day >= lo && r.day <= hi && r.bucket === "sum") times[r.metric] = (times[r.metric] || 0) + r.n;
     });
     var wr = wk["reach.reports"] || 0, mr = mo["reach.reports"] || 0;
+    var coverage=activityCoverage(week,month);
     var names = Object.keys(S).filter(function (k) { return k.indexOf("use.") === 0 && k.indexOf("use.later.") !== 0; }).map(function (k) { return k.slice(4); });
     var rows = names.map(function (n) {
       var w = wk["reach." + n] || 0, m = mo["reach." + n] || 0;
@@ -1244,9 +1600,12 @@
     // A share and its installs side by side, the week then the month.
     statTable(host, {
       id: "reach",
-      head: [s("usageReachName"), s("usageReachWeek"), s("usageReachInstalls"), s("usageReachMonth"), s("usageReachInstalls"), s("usageReachTimes")],
+      head: [s("usageReachName"), s("usageReachWeek"), s("usageReachInstalls"), s("usageReachMonth"), s("usageReachInstalls"), s("usageReachTimes"), s("repeatCol")],
       rows: !wr && !mr ? [] : rows.map(function (r) {
-        return [s("use." + r.n), { share: r.ws }, r.w, { share: r.ms }, r.m, r.t];
+        var added=addedCounter(r.n), repeat=wk["repeat."+r.n] || 0;
+        var w=wr && (!added || coverage.week || r.w), m=mr && (!added || coverage.month || r.m);
+        return [s("use." + r.n), w ? {share:r.ws} : "–", w ? r.w : "–", m ? {share:r.ms} : "–", m ? r.m : "–",
+          !added || coverage.seven || r.t ? r.t : "–", coverage.week || repeat ? repeat : "–"];
       }),
       foot: s("usageReachOf", { n: fmtCount(wr), m: fmtCount(mr) }),
     });
@@ -1498,7 +1857,7 @@
       cells: function (r) { return [periodName(r.period), v(r), r.n]; },
     });
     rawBlock(all, {
-      title: s("rawEvents"), what: s("rawWhatByName"), rows: d.events, kind: "day", period: per,
+      title: s("rawEvents"), what: s("rawWhatByName"), rows: (d.events || []).filter(function(r) { return !/^(activity|cohort)\./.test(r.metric); }), kind: "day", period: per,
       value: n, stack: function (r) { return r.metric; }, filling: fillToday,
       head: [s("rawDay"), s("rawVersion"), s("rawMetric"), s("rawBucket"), s("rawCount")],
       cells: function (r) { return [fmtDay(r.period), v(r), r.metric, bucketName(r.bucket), r.n]; },
@@ -1647,7 +2006,7 @@
   var FLAG = DeetsFlags.FLAG;
   /* In the order an area is checked (his ask, 2026-12-07: "an operations lead"); Health opens
      first. "stats" is the All data tab, its id kept so #stats links still land on it. */
-  var TABS = ["health", "releases", "growth", "features", "inbox", "settings", "history", "stats", "donate"];
+  var TABS = ["health", "releases", "growth", "features", "inbox", "settings", "history", "stats", "publishing", "owners"];
   var SERIES = 4;               // versions a chart names; the rest are Older
   var NS = "http://www.w3.org/2000/svg";
   var tabsWired = false;
@@ -1724,6 +2083,7 @@
   // ── Tabs: Growth · Inbox · Health · Releases · Settings · History · Stats, kept in the hash ──
   function tabFromHash() {
     var h = location.hash.slice(1);
+    if (h === "news" || h === "donate") return "publishing";
     if (h === "usage") return "growth";             // the old anchor
     return TABS.indexOf(h) >= 0 ? h : "health";
   }

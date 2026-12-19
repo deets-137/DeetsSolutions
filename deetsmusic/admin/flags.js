@@ -17,7 +17,7 @@ var DeetsFlags = (function () {
     drop: 0.15,                                   // mean daily active, last 7 whole days vs the 7 before
     waitDays: 3,                                  // a post waiting on him
     newErrMin: 1,                                 // installs with a new error kind on the newest version
-    silent: 0.2, silentMin: 20,                   // installs at 0 minutes on their last day, newest version, 7 days
+    silent: 0.2, silentMin: 20,                   // failed starts among resolved attempts, 7 days
   };
   var DONE = { fixed: 1, wontfix: 1, closed: 1 };
   var HEALTH_WEEKS = 8;                           // the weeks of health reports the check reads
@@ -218,11 +218,18 @@ var DeetsFlags = (function () {
       if (prev7 && (prev7 - now7) / prev7 > FLAG.drop) {
         out.push({ kind: "drop", tone: "pause", share: (prev7 - now7) / prev7, now: now7, prev: prev7 });
       }
-      // The minutes (USAGE-COUNTS.md §17): an install that opens and plays nothing points to
-      // broken playback. The newest version with enough rows in the last 7 days.
-      var lv = listenByVersion(d.listen, now), lnew = Object.keys(lv).sort(cmpVersionDesc)[0], lst = lnew && listenStats(lv[lnew]);
-      if (lst && lst.n >= FLAG.silentMin && lst.zero / lst.n > FLAG.silent) {
-        out.push({ kind: "silent", tone: "pause", v: lnew, share: lst.zero / lst.n, n: lst.zero, of: lst.n });
+      var starts = {};
+      (d.events || []).forEach(function(r) {
+        if (r.period < dayAgo(7,now) || r.period > dayAgo(1,now)) return;
+        if (r.metric !== "activity.started" && r.metric !== "activity.failed") return;
+        var x = starts[r.v] || (starts[r.v] = {total:0, failed:0});
+        x.total += r.n;
+        if (r.metric === "activity.failed") x.failed += r.n;
+      });
+      var latest = Object.keys(starts).sort(cmpVersionDesc).filter(function(v){ return starts[v].total >= FLAG.silentMin; })[0];
+      var result = starts[latest];
+      if (result && result.failed / result.total > FLAG.silent) {
+        out.push({ kind:"silent", tone:"pause", v:latest, share:result.failed/result.total, n:result.failed, of:result.total });
       }
     }
     var threads = input.threads || {};
