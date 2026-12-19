@@ -1,4 +1,27 @@
-const e=[{version:"1.5.3",date:"2026-12-04",body:`**Album covers in other apps that show what's playing.** Apps that read the Windows media
+const e=[{version:"1.6.1",date:"2026-12-19",body:`**Read announcements in Updates.** See news and service notices above Bugs and suggestions.
+Click View on a notice to read the message. To silence these notices, turn off Announcement
+toasts in Settings under Menus, hints and notices.
+
+**Create your own themes in Max.** Click the pencil between Rewind and Pin
+to open Appearance. Choose a skin and theme, then adjust colors, fonts and
+corners. Click the info button beside a color to see what it changes.
+Enter a new name and click Save to keep a copy. Enter a saved theme’s name
+and click Update to replace it.
+
+**Pick colors from album artwork.** Open Colors from artwork in Appearance.
+Use the current song or search your Library and Apple Music. Library matches
+appear first. Select a song to preview its colors without changing playback.
+Try Original, Light or Dark, then fine-tune the colors you like.
+
+**Queue beside the expanded player in Midi.** Expand the player in a wide,
+short window to see the Queue beside Now Playing. If there’s room for a third
+card, History or your chosen card appears on the other side. Both cards only
+appear when they fit without shrinking the cover.
+
+**Last.fm lookups temporarily paused.** Last.fm now requires a paid subscription for apps
+to retrieve listening statistics and music information. Previously saved information remains
+available for up to 30 days. Scrobbling continues as usual. You do not need to purchase a
+subscription.`,open:["Create your own themes in Max","Pick colors from album artwork","Last.fm lookups temporarily paused"],shown:!0},{version:"1.5.3",date:"2026-12-04",body:`**Album covers in other apps that show what's playing.** Apps that read the Windows media
 controls, such as DeskThing on a Spotify Car Thing, showed the song's title but not its cover.
 They now show the cover too. Thanks to the listener who reported it!`},{version:"1.5.2",date:"2026-12-02",body:`**Explicit songs play for everyone.** DeetsMusic no longer blocks explicit songs itself, and
 you do not need to sign in again. If Apple Music refuses a song for your Apple ID, DeetsMusic

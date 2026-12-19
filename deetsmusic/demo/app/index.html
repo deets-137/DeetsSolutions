@@ -142,9 +142,9 @@
          loopback auth page loads. `player.ts` configures it lazily on first play.
          A launch with no network fails this load; the flag lets player.ts load it again
          (TOASTS.md §5, the Apple health offline row). -->
-    <script type="module" crossorigin src="./assets/main-DPn08iYR.js"></script>
+    <script type="module" crossorigin src="./assets/main-Rl9ET-cV.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/preload-helper-Ct5FWWRu.js">
-    <link rel="stylesheet" crossorigin href="./assets/main-CzM5bw6e.css">
+    <link rel="stylesheet" crossorigin href="./assets/main-CWIqyWjZ.css">
   </head>
 
   <body>
@@ -172,7 +172,7 @@
           <div class="menu__row" data-row="theme">
             <span class="menu__label">Theme</span>
             <span class="menu__chev" aria-hidden="true">›</span>
-            <div class="flyout" role="menu" aria-label="Theme">
+            <div class="flyout app-scroll" role="menu" aria-label="Theme">
               <button class="flyout__item" type="button" role="menuitemradio" data-theme="lilac"        data-theme-choice="lilac"        title="Light. Purple and mint">Lilac</button>
               <button class="flyout__item" type="button" role="menuitemradio" data-theme="green"        data-theme-choice="green"        title="Light. Green and fern">Green</button>
               <button class="flyout__item" type="button" role="menuitemradio" data-theme="sepia"        data-theme-choice="sepia"        title="Light. Parchment and terracotta">Sepia</button>
@@ -330,7 +330,20 @@
         <div class="rewind-top__panel pop" id="rewind-panel" role="group" aria-label="Rewind" data-frames="rewind-top" data-tauri-drag-region="false" hidden></div>
       </div>
 
-      <!-- The pin (docs/features/PIN.md): right of the Rewind button in Max, right of the app
+      <div class="rewind-top" id="appearance-widget">
+        <button class="rewind-top__btn" id="appearance-open" type="button" aria-expanded="false" aria-controls="appearance-panel" aria-label="Appearance" title="Appearance: choose a skin and a theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="appearance-pencil" d="M2.5 18.5 3 14 12 3l3 2.3-9 11.1-3.5 2.1ZM3 14l3 2.4"/>
+            <path class="appearance-line" d="M2.5 18.5c4 4 7-4.7 12-1.5 2 1.4 3.5 4.6 7 .9"/>
+          </svg>
+        </button>
+        <div class="rewind-top__panel pop" id="appearance-panel" role="group" aria-label="Appearance" data-frames="appearance-widget" data-tauri-drag-region="false" hidden>
+          <span class="rewind-top__head">Appearance</span>
+          <div class="appearance-fields"></div>
+        </div>
+      </div>
+
+      <!-- The pin (docs/features/PIN.md): right of Appearance in Max, right of the app
            title in Mini and Midi, where the buttons before it are hidden (his call, 2026-10-26).
            A pin glyph: diagonal at rest, horizontal while pressed, vertical while pinned
            (styles/pin.css). The panel: four tiles and the Pin button. src/pin.ts. -->
