@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-22T05:09:07Z",
+  "generated_at": "2026-12-24T08:45:53Z",
   "channel": "song-of-the-day",
-  "count": 527,
+  "count": 528,
   "songs": [
     {
       "post_id": 1,
@@ -12123,6 +12123,29 @@
       "apple_music_url": "https://music.apple.com/us/album/blackrock/1820035210?i=1820035213&uo=4",
       "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c7/6b/b3/c76bb3ef-723c-4e9c-d0f1-88f39a82a44e/mzaf_4090051253303149604.plus.aac.p.m4a",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c7/6b/7e/c76b7e73-bdc9-077b-7093-cf4e226c241e/25UMGIM80362.rgb.jpg/600x600bb.jpg"
+    },
+    {
+      "post_id": 58461,
+      "posted_at": "2026-12-23T08:41:39.515000+00:00",
+      "date": "2026-12-22",
+      "day": "Tue",
+      "month": "12_2026",
+      "track_name": "Feeling Good Today",
+      "artist_name": "Faye Webster",
+      "album": "Underdressed at the Symphony",
+      "genre": "Alternative",
+      "duration": "1:26",
+      "duration_sec": 86,
+      "release_date": "2024-02-10",
+      "release_year": 2024,
+      "age_yrs": 2,
+      "service": "apple_music",
+      "resolved": "yes",
+      "author": "Deets",
+      "url": "https://music.apple.com/us/album/feeling-good-today/1716952641?i=1716952983",
+      "apple_music_url": "https://music.apple.com/us/album/feeling-good-today/1716952641?i=1716952983&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/bc/50/e6/bc50e6ad-6ac1-569c-5060-ac185150c2ce/mzaf_16831041448217622705.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/b2/bb/eb/b2bbeb7b-5b42-e50d-821f-1e966237944f/43220.jpg/600x600bb.jpg"
     }
   ]
 }
