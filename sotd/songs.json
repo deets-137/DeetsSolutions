@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-24T08:45:53Z",
+  "generated_at": "2026-12-25T02:28:24Z",
   "channel": "song-of-the-day",
-  "count": 528,
+  "count": 529,
   "songs": [
     {
       "post_id": 1,
@@ -7820,7 +7820,7 @@
       "author": "Deets",
       "url": "https://music.apple.com/us/album/sleep-and-friends/1687384928?i=1687385296",
       "apple_music_url": "https://music.apple.com/us/album/sleep-and-friends/1687384928?i=1687385296&uo=4",
-      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/d9/ad/d7/d9add786-3813-4383-0698-94804e7a27bc/mzaf_12931331822177625908.plus.aac.p.m4a",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6a/7f/6a/6a7f6a2a-27b1-a6ff-be00-3a85c25e9902/mzaf_12637119418771049378.plus.aac.p.m4a",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/05/2d/a5/052da58a-5b51-3777-6750-78476a6809ea/808391123175_Cover.jpg/600x600bb.jpg"
     },
     {
@@ -12146,6 +12146,29 @@
       "apple_music_url": "https://music.apple.com/us/album/feeling-good-today/1716952641?i=1716952983&uo=4",
       "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/bc/50/e6/bc50e6ad-6ac1-569c-5060-ac185150c2ce/mzaf_16831041448217622705.plus.aac.p.m4a",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/b2/bb/eb/b2bbeb7b-5b42-e50d-821f-1e966237944f/43220.jpg/600x600bb.jpg"
+    },
+    {
+      "post_id": 58990,
+      "posted_at": "2026-12-24T10:26:01.043000+00:00",
+      "date": "2026-12-23",
+      "day": "Wed",
+      "month": "12_2026",
+      "track_name": "Sleep and Friends",
+      "artist_name": "david hugo",
+      "album": "Blossom Hill",
+      "genre": "Pop",
+      "duration": "2:54",
+      "duration_sec": 174,
+      "release_date": "2020-07-17",
+      "release_year": 2020,
+      "age_yrs": 6,
+      "service": "apple_music",
+      "resolved": "yes",
+      "author": "Deets",
+      "url": "https://music.apple.com/us/album/sleep-and-friends/1687384928?i=1687385296",
+      "apple_music_url": "https://music.apple.com/us/album/sleep-and-friends/1687384928?i=1687385296&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6a/7f/6a/6a7f6a2a-27b1-a6ff-be00-3a85c25e9902/mzaf_12637119418771049378.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/05/2d/a5/052da58a-5b51-3777-6750-78476a6809ea/808391123175_Cover.jpg/600x600bb.jpg"
     }
   ]
 }
