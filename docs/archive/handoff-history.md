@@ -917,3 +917,4 @@ One line each: date, what, and the commit's subject line (find it with `git log 
 - 2026-12-14 — DeetsRadio and DeetsLeague repos: READMEs marked archived, made public, archived; Portfolio cards moved to Tools & systems with GitHub links. "Portfolio: the retired workers as public archives"
 - 2026-12-14 — Portfolio: DeetsRadio and DeetsLeague cards reworded as archived (his approval of the drafts); the pre-commit hook switched on in this checkout. "Portfolio: DeetsRadio and DeetsLeague cards read as archived"
 - 2026-12-19 — Added the admin pages, legacy Worker compatibility and public usage disclosure. "DeetsMusic: add Publishing, Owners and usage metrics to the site"
+- 2026-12-25 — Added a preview and private playlist creator for Deets’ 2026 picks. "SOTD: create a private Apple Music playlist from the journal"

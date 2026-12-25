@@ -1,7 +1,7 @@
 ---
 status: foundation
-sources: [scripts/nightly-sotd.ps1, scripts/build-project-dates.py]
-updated: 2026-12-14
+sources: [scripts/nightly-sotd.ps1, scripts/build-project-dates.py, scripts/sotd-playlist.mjs]
+updated: 2026-12-25
 ---
 # Data pipelines
 
@@ -36,6 +36,29 @@ A wrong match (a bare YouTube/Spotify title that resolved to a more-famous
 namesake) is fixed at the source, not in the JSON: `python -m journal.review search
 "<track>"` to find it, then `python -m journal.review fix <song_id> --url "<correct
 link>"` (tags it `manual`), then regenerate. See DeetsDiscordBot's `docs/guide/USAGE.md`.
+
+### Private Apple Music playlist
+
+Run `node scripts/sotd-playlist.mjs` with Node 22+ to preview **Deets' 2026 SOTDs**.
+It reads the live journal, keeps Deets' 2026 posts and takes each Apple Music
+song ID once in first-post order. Pass `--local` to use this checkout instead.
+
+For creation, set `APPLE_MUSIC_DEVELOPER_TOKEN` and `APPLE_MUSIC_USER_TOKEN`
+to the raw [developer token](https://developer.apple.com/documentation/applemusicapi/generating-developer-tokens)
+and [Music User Token](https://developer.apple.com/documentation/applemusicapi/user-authentication-for-musickit)
+for the same MusicKit app. Use a developer token suitable for server requests.
+The script needs no private key. Shell variables take precedence over the
+repository's ignored `.env`. To keep credentials outside the served site, use
+a separate file with one `NAME=value` per line and pass its path explicitly.
+
+```sh
+node scripts/sotd-playlist.mjs --create --env /path/to/.env
+```
+
+The script skips an existing playlist with the same name. It sends one
+[creation request](https://developer.apple.com/documentation/applemusicapi/create-a-new-library-playlist)
+with the tracks. Allow time for Apple Music to sync and check the library
+before retrying a timed-out write.
 
 ## Movies → `movies/movies.json`
 
