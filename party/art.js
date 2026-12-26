@@ -179,7 +179,7 @@ window.partyArt = function ({demo,players,human,S,onReady,finish}) {
       panel.innerHTML=header;
     } else if (stage==="draw") {
       const prompt=S.prompts[round.groups[round.assignments[id]].prompt];
-      panel.innerHTML=header+`<strong>${prompt}</strong>
+      panel.innerHTML=header+`<strong>${S.drawPrompt.replace("{prompt}",prompt[0].toLowerCase()+prompt.slice(1))}</strong>
         <div class="dp-studio"><canvas id="sketch" width="800" height="600" aria-label="${S.sketch}"></canvas>
         <div class="dp-pens"><div class="dp-ink">${colors.map((c,i)=>`
           <button aria-label="${names[i]}" title="${names[i]}" style="--ink:${c}">
@@ -226,7 +226,7 @@ window.partyArt = function ({demo,players,human,S,onReady,finish}) {
       shown=round.index;
       if (stopFetch) { stopFetch(); stopFetch=null; }
       if (stage==="rest") {
-        scene.innerHTML=`<div class="dp-artists"><strong>${S.everyoneDraws}</strong></div>`;
+        scene.innerHTML=`<div class="dp-artists"><strong>${S.drawReady}</strong></div>`;
       } else if (stage==="draw") {
         scene.innerHTML='<canvas id="fetch-scene" aria-hidden="true"></canvas>';
         stopFetch=window.partyFetch($("fetch-scene"),round.drawAt,demo ? E.demoMs/1000 : 60);
@@ -258,9 +258,13 @@ window.partyArt = function ({demo,players,human,S,onReady,finish}) {
       picker.disabled=true;
       finish(round.scores.slice(),players.map(p=>round.groups[round.assignments[p.id]].counts[p.team]));
     } else {
-      const label=stage==="vote" ? `${S.vote} ${shown+1}/${round.groups.length}` :
-        stage==="break" ? S.rest : S[stage];
-      clock=label+" | "+round.remaining(now)+"s";
+      const seconds=round.remaining(now);
+      if (stage==="rest" || stage==="break") {
+        clock=(stage==="rest" ? S.drawIn : S.voteIn).replace("{s}",seconds);
+      } else {
+        const label=stage==="vote" ? `${S.vote} ${shown+1}/${round.groups.length}` : S.draw;
+        clock=label+" | "+seconds+"s";
+      }
     }
     if ($("art-clock").textContent!==clock) $("art-clock").textContent=$("phone-clock").textContent=clock;
   }

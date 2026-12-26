@@ -935,3 +935,4 @@ One line each: date, what, and the commit's subject line (find it with `git log 
 - 2026-12-26 — Grouped simultaneous drawings into four-team ballots and lowered Deets in fetch. "Run sequential DeetsParty votes with five-second breaks"
 - 2026-12-26 — Added the team reveal, full standings and personal game stats. "Celebrate DeetsParty winners after the final payout"
 - 2026-12-26 — Automated every seat with five-second stages. "Preview a full DeetsParty game from the dev controls"
+- 2026-12-26 — Revised announcements, prompts and feedback across all four rounds. "Give DeetsParty direct player prompts and concise host announcements"

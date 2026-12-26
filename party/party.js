@@ -219,7 +219,7 @@
     devAdvance(S.skipWait,advance);
     $("advance").hidden=false;
     countDown(10, left=>{
-      const text=label+" · "+left+"s";
+      const text=label.replace("{s}",left);
       $("advance").textContent=text;
       if ($("phone-clock")) $("phone-clock").textContent=text;
     },advance);
@@ -324,7 +324,7 @@
         if (!demo) startCountdown();
         else {
           $("advance").hidden=false;
-          countDown(5,left=>$("advance").textContent=S.close+" · "+left+"s",()=>{
+          countDown(5,left=>$("advance").textContent=S.betsClose.replace("{s}",left),()=>{
             $("advance").hidden=true;
             startCountdown();
           });

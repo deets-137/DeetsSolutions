@@ -132,7 +132,7 @@ window.partyMemory = function ({demo,players, human, S, onReady, finish}) {
       return;
     }
     const seconds=Math.ceil((until-now)/1000);
-    const clock=S[mode]+" · "+seconds;
+    const clock=S[mode].replace("{s}",seconds);
     if ($("memory-clock").textContent!==clock) $("memory-clock").textContent=$("phone-clock").textContent=clock;
     if (previous!==mode+part) {
       previous=mode+part;

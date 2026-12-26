@@ -89,7 +89,7 @@ window.partyMath = function ({demo,players, human, playerName, S, onReady, finis
     }
     const stage=now<end ? (now<round.start ? "ready" : "play") :
       pending.length && now<cutoff ? "sync" : "done";
-    const text=stage==="ready" ? S.ready+" · "+Math.ceil((round.start-now)/1000) :
+    const text=stage==="ready" ? S.ready.replace("{s}",Math.ceil((round.start-now)/1000)) :
       stage==="play" ? Math.ceil((end-now)/1000)+"s" :
       stage==="sync" ? S.syncing+" · "+Math.ceil((cutoff-now)/1000) : S.timeUp;
     if (lastClock!==text) {

@@ -56,7 +56,7 @@ window.partyTrivia = function ({demo,human, captains, S, onReady, finish}) {
     quiz.innerHTML=`<small>${index+1} / ${total}</small><h3></h3><p></p>
       <div class="dp-choices"></div><button type="button" id="skip">${S.skip}</button>`;
     quiz.querySelector("h3").textContent=`${q.title} (${q.year})`;
-    quiz.querySelector("p").textContent=S[q.role].replace("{role}",q.character);
+    quiz.querySelector("p").textContent=S.roleQuestion.replace("{role}",q.character);
     function submit(choice) {
       if (!round.answer(team,captains[team],index,choice,performance.now())) return;
       progress();
@@ -95,7 +95,7 @@ window.partyTrivia = function ({demo,human, captains, S, onReady, finish}) {
       question();
     }
     const clock=playing ? Math.ceil((round.end-now)/1000)+"s" :
-      S.ready+" · "+Math.ceil((round.start-now)/1000);
+      S.ready.replace("{s}",Math.ceil((round.start-now)/1000));
     if (clock!==lastClock) {
       $("trivia-clock").textContent=$("phone-clock").textContent=clock;
       lastClock=clock;

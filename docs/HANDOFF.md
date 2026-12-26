@@ -26,6 +26,8 @@ Rules of the house: [CLAUDE.md](../CLAUDE.md). Run, ship, gotchas: [tooling.md](
 
 Top first. One line each: what, the first step, the doc.
 
+- **DeetsParty polish.** Review the player and host screens with Aditya. Start with Dev · Simulate full game in the [playground](http://localhost:8787/party/?mock). [party.md](party.md)
+
 - **DeetsParty.** Revamp and harden the game rules. Start with scoring, ties, bet limits and payouts, then extend the engine checks. [party.md](party.md)
 
 - **Music Publishing, Owners and counts.** Set up the first browser, pin its public key in the app and Worker, then migrate D1 before the Worker rollout. See [support](support.md#signed-announcements).

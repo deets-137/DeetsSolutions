@@ -33,6 +33,13 @@ host and phone precedent. Revisit [the shared game shell](games.md) before wirin
   internally for long bet lists. Draft markers stay in source and are hidden here.
 - All four rounds are playable in the local mock, in order of Math, Trivia, Memory and Art.
 
+## Game copy
+
+Keep host announcements short. Name the next event in countdowns, as in
+“Race in 5s”. Give players a direct action on their phones, as in “Tap the
+12 black tiles”. Use second person for feedback. Let Deets and Happy carry
+the celebration. Draft copy stays in `party/strings.js` with a `[ph]` prefix.
+
 ## Math in the playground
 
 When everyone locks or skips, the host shows the upcoming challenge and counts
