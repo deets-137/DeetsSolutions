@@ -12,7 +12,10 @@
   const options = (items, value) => list(items, (label,i) =>
     `<option value="${i}" ${value === i ? "selected" : ""}>${label}</option>`);
   const button = (id,label,cls="") => `<button id="${id}" class="${cls}" type="button">${label}</button>`;
-  const sizes = [5,6,7,8,9,10,1], modes = ["pool","fixed"];
+  const challenges=[window.partyMath,window.partyTrivia,window.partyMemory,window.partyArt];
+  let stopChallenge, countdown, captains;
+  let results=[], finale, demo=false;
+  const modes = ["pool","fixed"];
   let game = E.createGame(), active = 0, drafts = {};
   const playerName = id => `${S.teams[id%4]} · ${1+Math.floor(id/4)}`;
   const selected = () => game.players[active];
@@ -27,38 +30,47 @@
     render(action.type);
     return true;
   }
-  function shuffle() {
-    for (const input of $("scores").querySelectorAll("input")) input.value = Math.floor(Math.random()*41)+10;
-  }
-
   main.innerHTML = `
     <header class="dp-row"><h1>${S.name}</h1><small>${S.mock}</small></header>
     <div class="dp-layout">
       <section id="host" class="dp-box">
-        <div class="dp-row"><small id="round"></small><small id="payout"></small></div>
-        <div class="dp-row"><h2 id="challenge"></h2><strong id="phase" aria-live="polite"></strong></div>
+        <h2 id="challenge" aria-live="polite"></h2>
+        <div id="finale" hidden></div>
         <div class="dp-field">
-          <aside id="race-bets" aria-label="${S.race} · ${S.bets}"></aside>
+          <div id="countdown" hidden>
+            <h2 id="upcoming"></h2>
+            <strong id="seconds" role="timer"></strong>
+            <div id="captains" hidden></div>
+          </div>
+          <aside id="round-bets" aria-label="${S.roundBets}"></aside>
           <div class="dp-viewport">
             <div class="dp-slider" id="slider">
               <div class="dp-track" id="track"></div>
-              <form id="scores" inert>
-                <h3>${S.phases.score}</h3>
-                <div class="dp-scores">${list(E.teams,t=>`<label>${S.teams[t]}<input type="number" min="0" max="99999" required></label>`)}</div>
-                <small>${S.scoring}</small>
-              </form>
+              <section id="math" hidden>
+                <strong id="math-clock" role="timer"></strong>
+                <small>${S.correct} / ${S.answered}</small>
+                <div id="math-grid" tabindex="0"></div>
+              </section>
+              <section id="trivia" hidden></section>
+              <section id="memory" hidden></section>
+              <section id="art" hidden></section>
             </div>
           </div>
         </div>
-        <div class="dp-commands">
-          <div class="dp-actions" id="bet-actions"><small id="locked"></small>
-            ${button("fill",S.fill)}${button("close",S.close,"primary")}</div>
-          <div class="dp-actions" id="score-actions">${button("shuffle",S.random)}
-            <button class="primary" form="scores">${S.reveal}</button></div>
-          <div class="dp-actions" id="results-actions">${button("next",S.next,"primary")}</div>
-          <div class="dp-win" id="final-actions" aria-live="polite"></div>
+        <div class="dp-footer">
+          <div id="race-bets"></div>
+          <div class="dp-summary">
+            <div id="standings"></div>
+            <strong id="advance" role="timer" hidden></strong>
+            <div class="dp-commands">
+              <div class="dp-actions" id="bet-actions">
+                ${button("fill",S.fill)}${button("close",S.close,"primary")}</div>
+              <div class="dp-actions" id="score-actions"></div>
+              <div class="dp-actions" id="results-actions"></div>
+
+            </div>
+          </div>
         </div>
-        <div id="round-bets"></div>
       </section>
       <section class="dp-box dp-phone">
         <div class="dp-row"><strong>${S.phone}</strong><select id="player" aria-label="${S.player}"></select></div>
@@ -66,7 +78,9 @@
       </section>
     </div>
     <div class="dp-tools">
-      <label>${S.size} <select id="size">${options(sizes,0)}</select></label>
+      ${button("simulate",S.simulate)}
+      <button type="button" id="dev-advance" hidden></button>
+      <label>${S.size} <input id="size" type="number" min="1" required value="5"></label>
       <label>${S.modeLabel} <select id="mode">${options(S.mode,0)}</select></label>
       ${button("reset",S.reset)}
     </div>
@@ -95,80 +109,154 @@
   function ledger() {
     const totals = S.markets.map(() => E.teams.map(() => 0));
     for (const b of game.tickets) totals[b.market][b.team] += b.amount;
-    const raceMax = Math.max(1,...totals[2],...totals[3]);
-    $("race-bets").innerHTML = list(E.teams,t => `
+    const roundMax = Math.max(1,...totals[0],...totals[1]);
+    $("round-bets").innerHTML = list(E.teams,t => `
       <div class="dp-odds" style="--team:var(--gseat-${t})">
-        <strong class="dp-label">${S.race}</strong>
-        ${list([2,3],m => `<div title="${S.teams[t]} · ${S.markets[m]}">
-          <div class="dp-row"><span>${m===2 ? S.first : S.last}</span><b>${totals[m][t]}</b></div>
-          <div class="dp-meter"><i style="width:${100*totals[m][t]/raceMax}%"></i></div>
+        <strong class="dp-label">${game.phase === "score" ? S.teams[t] : S.roundBets}</strong>
+        ${list([0,1],m => `<div title="${S.teams[t]} · ${S.markets[m]}">
+          <div class="dp-row"><span>${m===0 ? S.first : S.last}</span><b>${totals[m][t]}</b></div>
+          <div class="dp-meter"><i style="width:${100*totals[m][t]/roundMax}%"></i></div>
         </div>`)}
       </div>`);
-    const peak = Math.max(1,...totals[0],...totals[1]);
-    const unit = 10 ** Math.floor(Math.log10(peak));
-    const tick = Math.max(1, Math.floor(unit / 4));
-    const max = 2 * tick * Math.ceil(peak / (2 * tick));
-    const axis = `<div class="dp-axis" aria-hidden="true"><span>${S.bets}</span>
-      <div><b>${max}</b><b>${max/2}</b><b>0</b></div></div>`;
-    function market(m) {
-      return `<div class="dp-market" role="group" aria-label="${S.markets[m]}">
-        ${list(totals[m],(amount,t) => `<div class="dp-bar" style="--team:var(--gseat-${t});--height:${amount/max*100}%">
-          <div><i></i></div><span title="${S.teams[t]}"><span class="dp-sr">${S.teams[t]} · </span>${amount}</span>
-        </div>`)}
-        <strong>${S.markets[m]}</strong>
-      </div>`;
+    // Preserve the final stakes on the winner screen after the race pays out.
+    if (finished()) return;
+    const raceMax = Math.max(1,...totals[2],...totals[3]);
+    $("race-bets").innerHTML = `<table class="dp-chart" aria-label="${S.finalBets} · ${S.chips}">
+      <thead><tr><th scope="col">${S.finalBets}</th><th scope="col">${S.ordinalFirst}</th><th scope="col">${S.last}</th></tr></thead>
+      <tbody>${list(E.teams,t => `<tr style="--team:var(--gseat-${t})">
+        <th scope="row"><span class="dp-label">${S.teams[t]}</span></th>
+        ${list([2,3],m => `<td>${totals[m][t]}
+          <div class="dp-meter"><i style="width:${100*totals[m][t]/raceMax}%"></i></div>
+        </td>`)}
+      </tr>`)}</tbody>
+    </table>`;
+  }
+  function standings() {
+    // Stakes remain part of a player's value until their market settles.
+    const values = game.players.map(p => p.chips);
+    for (const b of game.tickets) values[b.id] += b.amount;
+    const teams = E.teams.map(team => ({team, name:S.teams[team], value:0}));
+    const players = game.players.map(({id,team}) => {
+      teams[team].value += values[id];
+      return {team, name:playerName(id), value:values[id]};
+    });
+    function board(title, rows) {
+      const leaders = rows.sort((a,b) => b.value - a.value).slice(0,5);
+      return `<table>
+        <thead><tr><th scope="col">${title}</th><th scope="col">${S.chips}</th></tr></thead>
+        <tbody>${list(leaders,({team,name,value}) => `<tr>
+          <th scope="row"><span class="dp-label" style="--team:var(--gseat-${team})">${name}</span></th>
+          <td>${value}</td>
+        </tr>`)}</tbody>
+      </table>`;
     }
-    $("round-bets").innerHTML = `<figure class="dp-chart" aria-label="${S.bets}">
-      <figcaption>${list(S.teams,(name,t)=>`<span class="dp-label" style="--team:var(--gseat-${t})">${name}</span>`)}</figcaption>
-      <div class="dp-plots">${axis}${market(0)}${axis}${market(1)}</div>
-    </figure>`;
+    $("standings").innerHTML = board(S.topPlayers, players) + board(S.teamTotals, teams);
   }
   function updateFill() {
     $("fill").disabled = game.players.every(p=>p.locked || p.id===active);
   }
   function host(action) {
     const scoring = game.phase === "score";
-    $("round").textContent = S.host+" · "+S.round+" "+game.round+"/"+E.rounds;
-    $("payout").textContent = S.mode[modes.indexOf(game.mode)];
-    $("challenge").textContent = S.games[(game.round-1)%4];
-    $("phase").textContent = S.phases[game.phase];
-    $("locked").textContent = S.locked+" "+game.players.filter(p=>p.locked).length+"/"+game.players.length;
+    const phase = scoring ? S.games[game.round-1] : S.phases[game.phase];
+    $("challenge").textContent = `${S.roomCode} | ${S.round} ${game.round} | ${phase}`;
     updateFill();
-    for (const phase of Object.keys(S.phases)) {
+    $("finale").hidden=true;
+    $("finale").replaceChildren();
+    for (const phase of ["bet","score","results"]) {
       const panel = $(phase+"-actions");
-      panel.inert = phase !== game.phase;
+      panel.inert = demo || phase !== game.phase;
       panel.classList.toggle("active", !panel.inert);
     }
     $("slider").classList.toggle("playing", scoring);
-    // Keep the team key legible even when the lanes slide out of view.
-    $("race-bets").querySelectorAll(".dp-label").forEach((label,t) => {
-      label.textContent = scoring ? S.teams[t] : S.race;
-    });
     $("track").inert = scoring;
-    $("scores").inert = !scoring;
-    // Keep the closed book visible after settlement until the next betting window.
-    if (betting()) ledger();
-    if (!action || action === "score" || action === "next") {
+    ledger();
+    standings();
+    if (demo && betting() || !action || action === "score" || action === "next") {
       $("track").innerHTML = list(E.teams,t=>track(t,action === "score"));
     }
-    $("final-actions").innerHTML = finished() ?
-      `<span>${S.champions} <b>${game.champions.map(t=>S.teams[t]).join(", ")}</b></span>
-       <span>${S.richest} <b>${game.richest.map(playerName).join(", ")} · ${game.players[game.richest[0]].chips}</b></span>` : "";
   }
   $("fill").onclick = () => send({type:"fill",id:active});
+  function pickPhones() {
+    // All local seats are connected. Keep these choices through the countdown.
+    if (game.round===2 && !captains) {
+      captains=E.teams.map(t=>t+E.teams.length*Math.floor(Math.random()*game.size));
+    }
+  }
+  function closeBets() {
+    pickPhones();
+    send({type:"close"});
+  }
+  function countDown(seconds, display, done) {
+    clearInterval(countdown);
+    const deadline=performance.now()+(demo ? E.demoMs : seconds*1000);
+    let previous;
+    function tick() {
+      const left=Math.ceil((deadline-performance.now())/1000);
+      if (left<=0) {
+        clearInterval(countdown);
+        done();
+      } else if (left!==previous) {
+        previous=left;
+        display(left);
+      }
+    }
+    countdown=setInterval(tick,100);
+    tick();
+  }
+  function devAdvance(label, action) {
+    const button=$("dev-advance");
+    button.hidden=demo || !action;
+    button.textContent=label || "";
+    button.onclick=action || null;
+  }
+  function hold(label, done) {
+    function advance() {
+      clearInterval(countdown);
+      devAdvance();
+      $("advance").hidden=true;
+      done();
+    }
+    devAdvance(S.skipWait,advance);
+    $("advance").hidden=false;
+    countDown(10, left=>{
+      const text=label+" · "+left+"s";
+      $("advance").textContent=text;
+      if ($("phone-clock")) $("phone-clock").textContent=text;
+    },advance);
+  }
+  async function showResults() {
+    const result=game;
+    // Give everyone ten full seconds after the last sprite arrives.
+    const walks=Array.from($("track").querySelectorAll(".moving")).flatMap(el=>el.getAnimations());
+    await Promise.allSettled(walks.map(a=>a.finished));
+    if (game!==result) return;
+    if (finished()) {
+      $("challenge").textContent=(game.champions.length>1 ? S.tied : S.champions)+" · "+
+        game.champions.map(t=>S.teams[t]).join(" / ");
+      finale.show($("finale"));
+      demo=false;
+      $("simulate").textContent=S.simulate;
+      return;
+    }
+    hold(S.next,()=>{ drafts={}; send({type:"next"}); });
+  }
+  function startCountdown() {
+    // Memory and Art include their own lead-in, also after manual close.
+    if (game.round>=3) return closeBets();
+    pickPhones();
+    $("captains").hidden=game.round!==2;
+    if (game.round===2) $("captains").textContent=S.gather+" · "+captains.map(playerName).join(" / ");
+    $("upcoming").textContent=S.games[game.round-1];
+    $("countdown").hidden=false;
+    $("bet-actions").classList.remove("active");
+    countDown(10,left=>$("seconds").textContent=left,closeBets);
+  }
   $("close").onclick = () => {
     if (!selected().locked && draft().some(b=>b.amount) && !confirm(S.caution)) return;
-    shuffle();
-    send({type:"close"});
+    closeBets();
   };
-  $("shuffle").onclick = shuffle;
-  $("scores").onsubmit = e => {
-    e.preventDefault();
-    send({type:"score",scores:[...$("scores").querySelectorAll("input")].map(input=>input.valueAsNumber)});
-  };
-  $("next").onclick = () => { drafts = {}; send({type:"next"}); };
-
   function phone() {
+    if (finished()) return finale.phone($("phone"),selected());
     const p = selected(), open = tickets(), editing = betting() && !p.locked;
     $("phone").innerHTML = `<div class="dp-wallet">
       <div>${S.balance}<b>${p.chips}</b></div><div>${S.held}<b>${open.reduce((a,b)=>a+b.amount,0)}</b></div>
@@ -180,7 +268,7 @@
         <small>${S.bonus} +${Math.round(100*E.bonus(game.round))}%</small>
         <output id="left"></output><button class="primary" id="lock"></button></form>`:
         `<h3>${betting()?S.locked:S.phases[game.phase]}</h3>
-        ${game.phase==="results"||finished()?`<p>${S.returned} +${p.returned} ${S.chips}</p>`:""}`}
+        ${game.phase==="results"?`<p>${S.returned} +${p.returned} ${S.chips}</p>`:""}`}
       ${open.length?`<h3>${S.current}</h3>${list(open,b=>`<div class="dp-ticket"><small>${b.round} · ${S.markets[b.market]}</small>
         <div class="dp-row">${S.teams[b.team]}<b>${b.amount}</b></div></div>`)}`:editing?"":`<p>${S.empty}</p>`}`;
     if (!editing) return;
@@ -205,17 +293,59 @@
     $("slip").onsubmit = e => { e.preventDefault(); send({type:"lock",id:active,bets:draft().map(({team,amount})=>({team,amount}))}); };
   }
   function render(action) {
+    if (demo && betting() && action!=="fill") return send({type:"fill"});
+    devAdvance();
+    clearInterval(countdown);
+    $("countdown").hidden=true;
+    $("advance").hidden=true;
+    $("player").disabled=false;
     $("player").innerHTML = options(game.players.map(p=>playerName(p.id)),active);
     host(action);
-    phone();
+    $("simulate").textContent=demo ? S.stopDemo : S.simulate;
+    $("phone").inert=demo && !finished();
+    if (stopChallenge) {
+      stopChallenge();
+      stopChallenge=null;
+    }
+    if (game.phase==="score") {
+      const start=challenges[game.round-1];
+      stopChallenge=start({demo,players:game.players,human:active,captains,playerName,S,
+        onReady:(end,label=S.endRound)=>devAdvance(label,()=>{ devAdvance(); end(); }),
+        finish:(scores,individual)=>{
+          results[game.round-1]=individual || game.players.map(p=>scores[p.team]);
+          hold(S.raceStarts,()=>send({type:"score",scores}));
+        }});
+
+    } else {
+      if (finished()) finale=window.partyFinale({game,results,playerName,S});
+      phone();
+      if (game.phase==="results" || finished()) showResults();
+      if (betting() && game.players.every(p=>p.locked)) {
+        if (!demo) startCountdown();
+        else {
+          $("advance").hidden=false;
+          countDown(5,left=>$("advance").textContent=S.close+" · "+left+"s",()=>{
+            $("advance").hidden=true;
+            startCountdown();
+          });
+        }
+      }
+    }
   }
   $("player").onchange = e => { active=Number(e.target.value); phone(); updateFill(); };
-  $("reset").onclick = () => {
-    if (!finished() && (game.round>1 || !betting() || game.players.some(p=>p.locked) || Object.keys(drafts).some(id=>drafts[id].some(b=>b.amount))) && !confirm(S.confirm)) return;
-    game = E.createGame({size:sizes[$("size").value],mode:modes[$("mode").value]});
+  function reset(simulate) {
+    if (!$("size").reportValidity()) return;
+    if (!demo && !finished() && (game.round>1 || !betting() || game.players.some(p=>p.locked) || Object.keys(drafts).some(id=>drafts[id].some(b=>b.amount))) && !confirm(S.confirm)) return;
+    demo=simulate;
+    game = E.createGame({size:$("size").valueAsNumber,mode:modes[$("mode").value]});
+    captains=null;
+    results=[];
+    finale=null;
     active=0;
     drafts={};
     render();
-  };
+  }
+  $("reset").onclick=()=>reset(false);
+  $("simulate").onclick=()=>reset(!demo);
   render();
 })();

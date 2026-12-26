@@ -1,6 +1,6 @@
 ---
 status: built
-sources: [party/index.html, party/engine.js, party/party.js, party/party.css, party/strings.js, party/checks.cjs]
+sources: [party/index.html, party/engine.js, party/math.js, party/memory.js, party/art.js, party/finale.js, party/fetch.js, party/trivia.js, party/tamil.js, scripts/pull-trivia.py, scripts/trivia-tamil.json, party/party.js, party/party.css, party/strings.js, party/checks.cjs]
 updated: 2026-12-26
 ---
 # DeetsParty
@@ -12,7 +12,7 @@ The host display and one switchable phone share a single in-memory game. Refresh
 There is no room service yet. See [the retired draft demo](archive/ball.md) for the
 host and phone precedent. Revisit [the shared game shell](games.md) before wiring rooms.
 
-- Four teams of five to ten. The one-player-per-team option is for quick tests.
+- Four equal teams. Enter a positive whole number of players per team.
   Deets and Happy walk to the right. Their inverted versions stand in for two future sprites.
 - Players start with 100 chips. Each of four markets takes one team and one whole-chip
   amount, including zero. A player may pick their own team. First and last in the round
@@ -21,27 +21,189 @@ host and phone precedent. Revisit [the shared game shell](games.md) before wirin
 - Each team starts in column one of ten with its name above the lane. Forward-facing
   idle frames bob at rest. The walk cycle plays during movement. Progress is continuous
   between column centers, scaled to the leader on the final round.
-- First and last race bets share a scale on the left edge of the lanes. The two round
-  markets share a separate scale on the lower left. The right half stays empty.
-  Closing betting slides the track to the simulated challenge. Running the race slides
-  it back before the sprites move. Locked chip totals remain visible through results
-  and refresh when betting opens. Reduced motion skips the slide and walk.
+- The host heading shows a room code placeholder, the round number and the phase
+  or challenge. Round bets sit beside the lanes and clear on payout. Final position
+  bets accumulate in the lower left through the finish. Each pair of markets shares
+  its own scale. Standings and controls sit to the right and stack below on narrow screens.
+  The top five players and all four teams rank by balance plus unsettled stakes.
+  Team totals include every member. Ties retain the original roster order.
+  Closing betting slides the track to the challenge. Running the race slides
+  it back before the sprites move. Reduced motion skips the slide and walk.
 - The phone pairs a team dropdown with a numeric text field. The phone panel scrolls
   internally for long bet lists. Draft markers stay in source and are hidden here.
-  The finish celebrates the leading team and the individual with the most chips.
-- Challenges are simulated. Planned formats are cumulative math over 20 seconds,
-  configurable trivia (Tamil cinema, Tamil music, science), drawing a shared prompt and
-  voting, and 10 seconds of memory exposure (5×5 grid, phone number and other puzzles).
+- All four rounds are playable in the local mock, in order of Math, Trivia, Memory and Art.
+
+## Math in the playground
+
+When everyone locks or skips, the host shows the upcoming challenge and counts
+down from 10. The phone then counts down from 3. Math starts automatically and
+runs for 30 seconds. The phone has the full deck up front.
+Each of addition, subtraction, multiplication, exact division, powers and polynomial
+evaluation gets three questions and four choices per question. Each answer advances
+immediately. A correct choice earns one point, with no deduction for a miss.
+The number of choices below the answer varies independently of button order.
+The other players answer automatically. Team scores sum correct answers.
+
+Each team has a fixed column with a sticky team score. Players move vertically
+within their team by correct answers. Ties share a rank and preserve roster order.
+The host shows attempts and progress, keeps the scroll position, batches changes
+about every 300 ms and skips sliding under reduced motion.
+After the last pending answers settle or expire, the host shows the scores and
+race points for ten seconds. The race runs automatically. Once movement finishes,
+results stay up for ten seconds before the next bets open. Round four stays on
+the final standings.
+
+Simulate disconnect holds phone answers in memory. Clear it to replay pending answers.
+The phone stops accepting taps at 30 seconds. Pending answers have three more seconds
+to arrive. A retry cannot score twice or replace a choice. Refresh loses the queue.
+
+## Tamil cinema trivia
+
+The countdown names one randomly chosen phone per team. Every local seat is
+treated as connected. The phone panel follows the chosen phone for the selected
+team. The other three teams play automatically. A live room will need to check
+connectivity before assigning phones and allow a replacement on disconnect.
+
+After 3, 2, 1 the four teams get 120 seconds to work independently through the
+same shuffled 25 films, five distinct years per decade from the 1980s through
+the 2020s. Actor and actress questions alternate. Each prompt names a character
+and gives four choices. The film title includes its release year in parentheses. A correct answer earns one point. Skip counts as a
+completed question worth zero. The round ends at the deadline or when every
+team finishes, then uses the same score hold, race and results timing as Math.
+
+The host tracks completed questions vertically and orders teams left to right
+by correct answers. The scale follows the furthest team. An up arrow marks
+teams above the visible range. Each box shows correct over completed and
+completed over 25. Narrow hosts use the full track width during trivia.
+
+### Refreshing the film bank
+
+The source is Wikipedia’s [annual Tamil film table](https://en.wikipedia.org/wiki/Tamil_cinema#Highest-grossing_Tamil_films_by_year).
+Each generated row links to the film's cast. The browser loads the local bank.
+Use Python 3 and curl from the repo root. Preview credits, review the character
+pairs in the configuration, then regenerate. Use a fresh cache for each refresh.
+
+```sh
+cache=$(mktemp -d)
+python3 scripts/pull-trivia.py scripts/trivia-tamil.json --cache "$cache"
+python3 scripts/pull-trivia.py scripts/trivia-tamil.json --cache "$cache" --output party/tamil.js
+node party/engine.js
+```
+
+Review changed credits before shipping and bump the bank's cache stamp in
+`party/index.html`. The pull checks the table, selected years and role matches.
+It cannot establish which cast members are leads or resolve disputed grosses.
+
+For another film industry, copy the JSON config and change the English Wikipedia
+page, section ID, zero-based table columns and year range. Preview the new list.
+Choose one actor character and one actress character per year, in that order.
+Use aliases to merge name variants. Write to a separate bank. The parser expects
+a year and film link per row and cast list items with “as” credits. Different
+table or cast formats may need parser changes. Only the Tamil bank is loaded.
+
+## Memory
+
+One 10-second lead-in starts when betting closes. Each of three games gives
+everyone 10 seconds to study the host, then hides the target for a 3-second
+countdown before opening the phone controls for 20 seconds. A 10-second break
+separates games. The schedule takes 129 seconds before the usual score hold.
+
+1. Select the 12 black cells in a 5×5 grid. Tapping a cell again removes it.
+2. Recreate ten digits displayed as a US phone number. Formatting is ignored.
+3. Study five shapes, each in a different color. Their orders shuffle independently.
+   Only after the display disappears does everyone learn which order to enter.
+
+Each phone can revise its answer until the deadline. A matching black tile,
+correctly placed digit or correctly placed sequence item earns one point, up to
+27 per player. The host shows complete response counts during recall. Partial
+answers count toward the team total. The mock simulates all other players.
+
+Deets and Happy play fetch for each 23-second countdown and recall window.
+Reduced motion holds a resting pose. The local PNGs under `party/fetch/` are
+unchanged copies from `../DeetsMusicWindows/src/assets/skins/happy/` (Deets
+throw and watch, Happy sit, run with ball and drop, grass and small ball).
+The site already has the matching walk strip used for the outbound run.
+The scene timing is local to `party/fetch.js`.
+
+## Art
+
+After a five-second introduction, everyone draws during the same 60 seconds.
+The host shows the timer and Deets and Happy playing fetch. The mock shuffles
+each team's roster and matches one player per team on each shared prompt.
+It deals 15 prompts without replacement before reshuffling for larger teams.
+
+The phone keeps each artist's strokes in a fixed 800×600 coordinate system.
+Pointer capture and touch handling apply to the drawing surface. The tools
+move beside the canvas in landscape. Undo can restore a cleared drawing.
+
+The host displays one prompt's four drawings at a time in a 2×2 grid with
+live vote counts. The four featured artists sit out that ballot. Everyone
+else can vote once for any team, including their own. The phone shows the
+prompt and matching thumbnails. Each ballot closes after 20 seconds or when
+all eligible players vote. Between ballots the host shows cumulative team
+totals for five seconds. Total votes across all prompts determine placement
+for the final race. With one player per team nobody can vote and all teams tie.
+
+Use the phone picker to draw or vote as other players. The mock supplies
+sample sketches for untouched phones other than the selected human's and
+random votes for unattended phones. Drawings and votes stay in memory.
+
+## Finish
+
+After the final walk and payouts, Deets presents the four teams by race
+distance. Happy pulls in the five highest chip balances. The scrollable
+leaderboard lists every player by settled balance and shows net changes.
+Equal values share a rank, with roster order breaking display ties. Reduced
+motion shows all standings immediately.
+
+Switch phones to see each player's rank, balance, net change, chips bet,
+payouts including bonuses, winning bets and refunds. The recap also shows
+team placement, personal Math and Memory scores, team Trivia score and
+votes for that player's drawing.
+
+## Proposed room delivery
+
+- Before the countdown, send each phone the question IDs, prompts and choices.
+  Keep the key on the room server. Confirm readiness, estimate the server clock
+  offset and announce one start and end time. Rejoins use the original deadline.
+- Save each tap in a persistent phone queue before advancing. Send immediately
+  and remove only acknowledged answers. Retry unacknowledged entries on reconnect
+  in small batches. A final flush carries only missing entries.
+- Derive identity from the authenticated seat. Deduplicate by room, round, seat
+  and question, accept out-of-order arrivals and acknowledge exact retries.
+  Persist accepted answers before acknowledging. Update totals once per new answer.
+- Send batched score changes to the host and a snapshot on reconnect. Keep answer
+  ingestion independent of host rendering. Freeze the results once before payout.
+- The mock trusts local tap times. A real server cannot verify an offline tap time
+  from the phone clock alone. Decide whether to allow a bounded grace window for
+  casual play or enforce server receipt by the deadline before enabling live rooms.
+  Test simultaneous submissions, reconnect bursts and lost acknowledgements against
+  the actual service before claiming a room capacity.
 
 ## Test settings
 
-Select a team size and payout mode, then start a new race. Lock a phone ticket, fill
-other players, close betting, and adjust the simulated scores before running the round.
-Switch phones before filling to enter several tickets by hand.
+Dev · Simulate full game starts a new race with the selected team size and
+payout mode. It plays all seats, including the displayed phone. Betting,
+countdowns, each challenge stage, score holds, ballots and breaks each last
+five seconds. Race animations keep their normal pace. The simulation stops
+on the final standings. Dev · Stop simulation resets to regular betting.
 
-Eight rounds award 4/3/2/1 steps by place. Shared places skip the next place.
+In the playground controls, Dev · End round stops Math, Trivia or Memory at the current
+score. Pending Math answers still get their delivery grace period. Dev · Skip wait
+advances past the score or results hold without changing the automatic timing.
+
+Select a team size and payout mode, then start a new race. Switch phones to enter
+several tickets by hand. Choose the human player, simulate the others and lock or
+skip to start the countdown. Close betting remains a shortcut for early starts.
+In Art, Dev · Show drawings starts the first ballot. Dev · End vote closes
+the current ballot and Dev · Skip wait skips the break between ballots.
+
+Each of four rounds adds one race point plus one for each team beaten. Distinct
+scores award 4/3/2/1. Tied teams take the lowest place they occupy, so a tie at
+the top awards 3/3/2/1 and a four-way tie awards 1/1/1/1. The race uses cumulative
+points. Round bets still use challenge scores, including all tied leaders or trailers.
 Ties pay all matching picks. Pooled mode splits each market by winning stake, returning
 stakes if nobody wins. Integer leftovers go to the largest fractional shares in ticket
 order. Fixed mode returns three times a winning stake. In both modes add a house bonus
-to each winning race ticket, rounded to the nearest chip, of stake × (8 − round) / 7.
+to each winning race ticket, rounded to the nearest chip, of stake × (4 − round) / 3.
 These values are trial settings. Run `node party/engine.js` for settlement checks.
