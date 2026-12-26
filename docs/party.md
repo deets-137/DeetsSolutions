@@ -21,9 +21,13 @@ host and phone precedent. Revisit [the shared game shell](games.md) before wirin
 - Each team starts in column one of ten with its name above the lane. Forward-facing
   idle frames bob at rest. The walk cycle plays during movement. Progress is continuous
   between column centers, scaled to the leader on the final round.
-- Each market has a group of four bars on a common chip scale. The numbers below
-  the axis count chips on locked bets. The phone pairs a team dropdown with a
-  numeric text field. Draft markers stay in source and are hidden in this playground.
+- First and last race bets share a scale on the left edge of the lanes. The two round
+  markets share a separate scale on the lower left. The right half stays empty.
+  Closing betting slides the track to the simulated challenge. Running the race slides
+  it back before the sprites move. Locked chip totals remain visible through results
+  and refresh when betting opens. Reduced motion skips the slide and walk.
+- The phone pairs a team dropdown with a numeric text field. The phone panel scrolls
+  internally for long bet lists. Draft markers stay in source and are hidden here.
   The finish celebrates the leading team and the individual with the most chips.
 - Challenges are simulated. Planned formats are cumulative math over 20 seconds,
   configurable trivia (Tamil cinema, Tamil music, science), drawing a shared prompt and

@@ -52,7 +52,7 @@ after a deploy ([architecture.md](architecture.md), "Token stamps").
 | /deetsmusic/demo/ | chrome.css@2026-12-26, main.css@2026-12-26 | shared |
 | /mahjong/ | chrome.css@2026-12-26, table.css@2026-10-28, mahjong.css@2026-11-04c | shared |
 | /movies/ | chrome.css@2026-12-26, main.css@2026-12-26 | shared |
-| /party/ | chrome.css@2026-12-26, table.css@2026-10-28, party.css@2026-12-26b | shared |
+| /party/ | chrome.css@2026-12-26, table.css@2026-10-28, party.css@2026-12-26c | shared |
 | /poker/ | chrome.css@2026-12-26, table.css@2026-10-28, poker.css@2026-08-05 | shared |
 | /portfolio/ | chrome.css@2026-12-26, main.css@2026-12-26 | shared |
 | /privacy/ | chrome.css@2026-12-26 | shared |

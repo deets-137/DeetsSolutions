@@ -55,16 +55,60 @@
 .dp-scores input { width: 100%; display: block; }
 .dp-ticket { border-top: 1px solid var(--border); padding-top: var(--space-2); }
 #slip label { margin-bottom: calc(-1 * var(--space-2)); }
-.party table { width: 100%; border-collapse: collapse; font-size: .9rem; table-layout: fixed; }
-.party :is(td,th) { text-align: center; padding: var(--space-1); overflow-wrap: anywhere; }
-.party tr + tr { border-top: 1px solid var(--border); }
-.party th:first-child { width: 28%; text-align: left; }
-.party thead { color: var(--subtext); }
+/* The controls overlap in one grid cell, sized to the tallest action row. */
+#locked { min-width: 13ch; }
+.dp-commands { display: grid; grid-template-columns: minmax(0,1fr); position: relative; }
+.dp-commands > * { grid-area: 1 / 1; visibility: hidden; }
+.dp-commands > .active { visibility: visible; }
+.dp-win {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  overflow: auto;
+  padding: var(--space-2);
+  font-size: .85rem;
+}
+.dp-phone { align-self: stretch; grid-template-rows: auto minmax(0,1fr); min-height: 0; }
+#phone { height: 0; min-height: 100%; overflow: auto; align-content: start; scrollbar-gutter: stable; }
+#player { width: 65%; }
+#host { container-type: inline-size; }
+.dp-field {
+  --lane: calc(64px + var(--space-4) + 1.5rem);
+  display: grid;
+  grid-template-columns: clamp(5rem, 16%, 8rem) minmax(0, 1fr);
+  height: calc(4 * var(--lane));
+  background: var(--surface);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+}
+.dp-odds {
+  height: var(--lane);
+  padding: var(--space-2);
+  display: grid;
+  gap: var(--space-1);
+  align-content: center;
+  font-size: .8rem;
+  border-right: 1px solid var(--border);
+}
+.dp-odds .dp-label { font-size: .72rem; gap: var(--space-1); white-space: nowrap; }
+.dp-odds + .dp-odds { border-top: 1px solid var(--border); }
+.dp-meter { height: var(--space-1); background: var(--border); }
+.dp-meter i { display: block; height: 100%; background: var(--team); }
+.dp-viewport { overflow: clip; }
+.dp-slider { display: grid; grid-template-columns: 100% 100%; height: 100%; grid-template-rows: minmax(0,1fr); }
+.dp-slider.playing { transform: translateX(-100%); }
+#scores { align-content: safe center; padding: var(--space-4); overflow: auto; }
+.dp-score { margin-left: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .dp-slider { transition: transform var(--dur-glide) var(--ease-ui); }
+}
 /* One finish strip spans the entire field, including each lane heading. */
 .dp-track {
   position: relative;
   background: var(--surface);
-  border-radius: var(--radius-panel);
   padding-right: var(--space-4);
   overflow: hidden;
 }
@@ -83,7 +127,7 @@
   height: var(--space-3);
   border-radius: var(--radius-control);
 }
-.dp-lane { font-size: .9rem; }
+.dp-lane { font-size: .9rem; height: var(--lane); display: grid; grid-template-rows: 1fr auto; }
 .dp-lane .dp-label { padding: var(--space-1) var(--space-2); }
 .dp-lane + .dp-lane { border-top: 1px solid var(--border); }
 .dp-road {
@@ -107,10 +151,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .dp-run { --travel: calc(3 * var(--dur-glide)); }
   .dp-run img { animation: dp-idle calc(5 * var(--dur-glide)) steps(2) infinite alternate; }
-  .dp-run.moving { animation: dp-move var(--travel) var(--ease-ui); }
-  .dp-run.moving img { animation: dp-hide var(--travel), dp-idle calc(5 * var(--dur-glide)) var(--travel) steps(2) infinite alternate; }
+  .dp-run.moving { animation: dp-move var(--travel) var(--dur-glide) var(--ease-ui) backwards; }
+  .dp-run.moving img { animation: dp-hide var(--travel) var(--dur-glide), dp-idle calc(5 * var(--dur-glide)) calc(var(--travel) + var(--dur-glide)) steps(2) infinite alternate; }
   .dp-run.moving .walker__sprite::before {
-    animation: dp-show var(--travel), walker-frames calc(var(--travel) / 2) steps(4) 2;
+    animation: dp-show var(--travel) var(--dur-glide), walker-frames calc(var(--travel) / 2) var(--dur-glide) steps(4) 2;
   }
 }
 @keyframes dp-idle { to { transform: translateY(-2px); } }
@@ -118,7 +162,8 @@
 @keyframes dp-show { from,to { visibility: visible; } }
 @keyframes dp-move { from { left: var(--from); } to { left: var(--to); } }
 
-/* Every market uses the same chip scale. Wrap by market pair on phones. */
+/* Reserve the right half. The two round markets share one scale. */
+#round-bets { width: 50%; }
 .dp-chart {
   margin: 0;
   container-type: inline-size;
@@ -127,14 +172,14 @@
 }
 .dp-chart figcaption {
   display: flex;
-  justify-content: center;
+  justify-content: start;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-4);
   margin-bottom: var(--space-3);
 }
 .dp-plots {
   display: grid;
-  grid-template-columns: auto repeat(4,minmax(0,1fr));
+  grid-template-columns: auto repeat(2,minmax(0,1fr));
   row-gap: var(--space-4);
 }
 .dp-axis { display: flex; align-items: center; gap: var(--space-1); height: var(--plot); }
@@ -145,6 +190,7 @@
   justify-content: space-between;
   text-align: right;
   height: 100%;
+  min-width: 5ch;
   border-right: 1px solid var(--title);
   padding-right: var(--space-1);
   color: var(--subtext);
@@ -163,8 +209,9 @@
 .dp-bar i { width: 65%; height: var(--height); background: var(--team); }
 .dp-bar > span { display: block; margin-top: var(--space-1); font-size: clamp(.7rem,2cqi,.85rem); }
 .dp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@container (max-width: 38rem) {
-  .dp-plots { grid-template-columns: auto repeat(2,minmax(0,1fr)); }
+@container (max-width: 17rem) {
+  .dp-plots { grid-template-columns: auto minmax(0,1fr); }
+  .dp-chart figcaption { display: none; }
   .dp-axis:not(:first-child) { display: flex; }
 }
 @container (max-width: 18rem) {
@@ -174,14 +221,26 @@
 .party details p { margin-block: var(--space-2); }
 @media (max-width: 60rem) {
   .dp-layout { grid-template-columns: minmax(0,1fr); }
-  .dp-phone { width: min(100%, 24rem); justify-self: center; }
+  .dp-phone { width: min(100%, 24rem); height: 42rem; justify-self: center; }
   .dp-tools { justify-content: start; }
 }
 @media (max-width: 32rem) {
   .dp-box { padding: var(--space-2); }
-  .dp-road { container-type: inline-size; }
-  @container (max-width: 319px) {
-    .dp-run .walker__sprite { scale: .75; }
-  }
-  .party table { font-size: .8rem; }
+}
+.dp-road { container-type: inline-size; }
+@container (max-width: 319px) {
+  .dp-run .walker__sprite { scale: .75; }
+}
+@container (max-width: 239px) {
+  .dp-run .walker__sprite { scale: .5; }
+}
+@container (max-width: 23rem) {
+  .dp-lane .dp-label { font-size: .75rem; gap: var(--space-1); padding: var(--space-1); }
+  .dp-odds { padding: var(--space-1); font-size: .72rem; }
+  .dp-score { font-size: .65rem; }
+  #scores { padding: var(--space-2); font-size: .8rem; }
+  .dp-scores { grid-template-columns: minmax(0,1fr); }
+  .dp-scores label { display: grid; grid-template-columns: 1fr 45%; align-items: center; }
+  .dp-scores input { padding: var(--space-1); }
+  #phase { font-size: .85rem; }
 }

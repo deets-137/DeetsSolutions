@@ -13,6 +13,7 @@ window.PARTY_STRINGS = {
   funds:"[ph] Available", held:"[ph] In play", returned:"[ph] Paid out", chips:"[ph] chips",
   bonus:"[ph] Race win bonus", invalid:"[ph] Use whole chips within your balance.",
   team:"[ph] Team", richest:"[ph] Individual winner", champions:"[ph] Winning team",
+  first:"[ph] First", last:"[ph] Last", race:"[ph] Race",
   bets:"[ph] Bets (chips)",
   rules:"[ph] How this mock pays",
   pool:"[ph] Each market splits its pool among winning bets by stake. If nobody wins, stakes return.",
