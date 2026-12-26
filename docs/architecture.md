@@ -85,13 +85,13 @@ An id is a contract with every visitor's `localStorage`, so a rename is a
 migration, not a find-and-replace. Three things move together:
 
 1. The `[data-theme]` / `[data-skin]` block in `themes.css` / `skin.css`, the
-   `options` entry in `controls.js`, and the `<html>` attributes on all 17
+   `options` entry in `controls.js`, and the `<html>` attributes on all 18
    pages.
 2. A **`RETIRED` entry** in `controls.js` mapping old id → new. `current()`
    resolves through it and `apply()` writes the new id back, so a saved choice
    self-heals on first load instead of silently falling back to the default.
    One map serves both axes, which is safe only while no id appears on both.
-3. The **same map, mirrored into every pre-paint head script** (17 pages
+3. The **same map, mirrored into every pre-paint head script** (18 pages
    as of 2026-12-26, `404.html` included; they must stay byte-identical, since
    `_headers`' CSP allows the script by its hash) — an id
    resolved only after `controls.js` runs is exactly the flash of the wrong
@@ -135,7 +135,7 @@ the DeetsLife game — strolling across the bottom of the viewport.
 `js/walkers.js` (pages opt in by including it) spawns one walker soon after
 load and then keeps the gap between strolls under 30 seconds: Deets alone,
 Happy alone (who may pause for a sit), or the pair with Happy trailing.
-Eight pages leave it out: Resume, the 404, `auth/done.html`, both Privacy
+Nine pages leave it out: DeetsParty, Resume, the 404, `auth/done.html`, both Privacy
 pages, the DeetsHealth demo, and the DeetsMusic
 demo and admin pages.
 
@@ -175,7 +175,7 @@ two identical), Resume its updated-on date, DeetsMusic its tagline, and the
 intros (the Privacy pages). Eleven pages use `.page-bar` directly: Home,
 Portfolio, Resume, the 404, both Privacy pages, the auth landing, the
 DeetsMusic page and its demo and admin pages, and
-the DeetsHealth demo. The other six — SOTD, Movies, Profile,
+the DeetsHealth demo. DeetsParty pairs the host and phone under its own heading. Six pages — SOTD, Movies, Profile,
 Cities, Mahjong and Poker — open with `.sotd__bar` instead, because it pins
 (sticky) and carries the toolbar. Despite the name,
 `.sotd__bar` is **shared chrome, not journal CSS**: both primitives live
@@ -368,6 +368,10 @@ pushing tiles, and the play area's build/trade tray opens in-panel. The tab
 is in the phone menu, but the board needs 56rem: below it the bento hides and
 a desktop-only note shows (`cities.css`, "desktop-only guard"). The phase-1
 version of this entry is in the history file.
+
+### DeetsParty (`party/`)
+
+[DeetsParty](party.md) is a local two-panel race playground under Games.
 
 ### DeetsMahjong (`mahjong/`)
 
@@ -563,7 +567,7 @@ header carries this warning.
   the HTML is always fresh, a deploy would pair new markup with an old
   stylesheet. `_headers` sets `max-age=0, must-revalidate` with **one rule
   per directory that holds CSS or JS**: `/styles/*`, `/js/*`, `/games/*`,
-  `/deetsmusic/*`, `/cities/*`, `/mahjong/*`, `/poker/*`,
+  `/deetsmusic/*`, `/cities/*`, `/mahjong/*`, `/party/*`, `/poker/*`,
   `/profile/*`, `/sotd/*`, `/deetshealth/*`,
   `/movies/*`. **A new tab with its own assets needs a line there.** Each
   costs a ~100-byte 304 per asset per load. Worth knowing:
@@ -598,7 +602,7 @@ tab working).
 - **The site-wide CSP is `Content-Security-Policy-Report-Only`.** It blocks
   nothing; a visitor's console lists what an enforced policy would block.
   Scripts are `'self'` plus a short host list, and inline scripts are allowed
-  by **two hashes**: the pre-paint head script (byte-identical on all 17
+  by **two hashes**: the pre-paint head script (byte-identical on all 18
   pages) and `auth/done.html`'s hand-off. Change either script and recompute
   its hash (the command is in `_headers`' comment). Styles stay
   `'unsafe-inline'`. Enforcing waits on Cloudflare's injected bot-detection

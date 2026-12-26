@@ -21,3 +21,9 @@ updated: 2026-12-26
 | DeetsBall (`worker/`) | `ball-api.deets.solutions` | **demo only**, live 2026-11-25: the draft demo's JS worker (`deetsball-draft`, two DOs; a room closes 1 h after it is made). Not the Rust backend DeetsBall's design calls for — [ball.md](docs/ball.md) |
 
 Replaced when Aditya retired the DeetsBall demo and draft Worker.
+
+## 2026-12-26: DeetsParty page
+
+  script (17 pages, `404.html` included), or everyone who picked that option
+
+Replaced when DeetsParty joined Games.

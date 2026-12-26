@@ -221,3 +221,14 @@ main.css's DeetsBall sections.
   by **two hashes**: the pre-paint head script (byte-identical on all 22
 
 Replaced when Aditya retired the DeetsBall demo and draft Worker.
+
+## 2026-12-26: DeetsParty page
+
+   `options` entry in `controls.js`, and the `<html>` attributes on all 17
+3. The **same map, mirrored into every pre-paint head script** (17 pages
+Eight pages leave it out: Resume, the 404, `auth/done.html`, both Privacy
+the DeetsHealth demo. The other six — SOTD, Movies, Profile,
+  `/deetsmusic/*`, `/cities/*`, `/mahjong/*`, `/poker/*`,
+  by **two hashes**: the pre-paint head script (byte-identical on all 17
+
+Replaced when DeetsParty joined Games.

@@ -26,6 +26,8 @@ Rules of the house: [CLAUDE.md](../CLAUDE.md). Run, ship, gotchas: [tooling.md](
 
 Top first. One line each: what, the first step, the doc.
 
+- **DeetsParty.** Review the local host and phone playground and compare payouts before building challenges. [party.md](party.md)
+
 - **Music Publishing, Owners and counts.** Set up the first browser, pin its public key in the app and Worker, then migrate D1 before the Worker rollout. See [support](support.md#signed-announcements).
 
 0. **Fit each page to the wide layout (82rem+).** Home is built (content grows into the
