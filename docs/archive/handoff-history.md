@@ -919,3 +919,4 @@ One line each: date, what, and the commit's subject line (find it with `git log 
 - 2026-12-19 — Added the admin pages, legacy Worker compatibility and public usage disclosure. "DeetsMusic: add Publishing, Owners and usage metrics to the site"
 - 2026-12-25 — Added a preview and private playlist creator for Deets’ 2026 picks. "SOTD: create a private Apple Music playlist from the journal"
 - 2026-12-26 — Retired the DeetsBall site demo and archived its room code before removing the Worker. "Retire the DeetsBall demo and archive its draft Worker"
+- 2026-12-26 — Updated the local race display and phone bets. "Show DeetsParty chip totals and animate the ten-column track"

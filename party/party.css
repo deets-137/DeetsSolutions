@@ -58,33 +58,119 @@
 .party table { width: 100%; border-collapse: collapse; font-size: .9rem; table-layout: fixed; }
 .party :is(td,th) { text-align: center; padding: var(--space-1); overflow-wrap: anywhere; }
 .party tr + tr { border-top: 1px solid var(--border); }
-.party th[rowspan], .party th:only-child, .party tr > th:first-child:not(thead tr:nth-child(2) th) { width: 28%; text-align: left; }
+.party th:first-child { width: 28%; text-align: left; }
 .party thead { color: var(--subtext); }
-.party .leader { color: var(--canvas); background: var(--title); font-weight: bold; }
-.dp-track { background: var(--surface); border-radius: var(--radius-panel); padding-inline: var(--space-3); }
-.dp-lane { display: grid; grid-template-columns: 26% 1fr; align-items: center; font-size: .9rem; overflow-wrap: anywhere; }
-.dp-lane + .dp-lane { border-top: 1px solid var(--border); }
-.dp-road {
+/* One finish strip spans the entire field, including each lane heading. */
+.dp-track {
   position: relative;
-  padding: var(--space-1) calc(32px + var(--space-4)) var(--space-1) 0;
-  background: repeating-linear-gradient(to right,transparent 0 calc(25% - 1px),var(--border) calc(25% - 1px) 25%);
+  background: var(--surface);
+  border-radius: var(--radius-panel);
+  padding-right: var(--space-4);
+  overflow: hidden;
 }
-.dp-road::after {
+.dp-track::after {
   content: "";
   position: absolute;
   inset: 0 0 0 auto;
   width: var(--space-4);
   background: repeating-conic-gradient(var(--title) 0 25%, var(--canvas) 0 50%) 0 0 / var(--space-4) var(--space-4);
 }
-.dp-run { position: relative; left: var(--to); height: 64px; width: 32px; display: flex; align-items: end; }
-.dp-run .walker__sprite { transform: scaleX(-1); }
-.dp-run .inverse { filter: invert(1); }
-.dp-run .walker__sprite::before { animation-play-state: paused; }
-@media (prefers-reduced-motion: no-preference) {
-  .dp-run.moving { animation: dp-move calc(3 * var(--dur-glide)) var(--ease-ui); }
-  .dp-run.moving .walker__sprite::before { animation-play-state: running; animation-iteration-count: 2; }
+.dp-label { display: flex; align-items: center; gap: var(--space-2); }
+.dp-label::before {
+  content: "";
+  background: var(--team);
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: var(--radius-control);
 }
+.dp-lane { font-size: .9rem; }
+.dp-lane .dp-label { padding: var(--space-1) var(--space-2); }
+.dp-lane + .dp-lane { border-top: 1px solid var(--border); }
+.dp-road {
+  background: linear-gradient(to left,var(--border) 1px,transparent 1px) 0 0 / 10% 100%;
+  padding-bottom: var(--space-1);
+}
+.dp-run {
+  position: relative;
+  left: var(--to);
+  transform: translateX(-50%);
+  height: 64px;
+  width: 10%;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+}
+.dp-run .walker__sprite { flex: none; transform: scaleX(-1); }
+.dp-run .inverse { filter: invert(1); }
+.dp-run img { scale: -1 1; display: block; image-rendering: pixelated; }
+.dp-run .walker__sprite::before { visibility: hidden; animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .dp-run { --travel: calc(3 * var(--dur-glide)); }
+  .dp-run img { animation: dp-idle calc(5 * var(--dur-glide)) steps(2) infinite alternate; }
+  .dp-run.moving { animation: dp-move var(--travel) var(--ease-ui); }
+  .dp-run.moving img { animation: dp-hide var(--travel), dp-idle calc(5 * var(--dur-glide)) var(--travel) steps(2) infinite alternate; }
+  .dp-run.moving .walker__sprite::before {
+    animation: dp-show var(--travel), walker-frames calc(var(--travel) / 2) steps(4) 2;
+  }
+}
+@keyframes dp-idle { to { transform: translateY(-2px); } }
+@keyframes dp-hide { from,to { visibility: hidden; } }
+@keyframes dp-show { from,to { visibility: visible; } }
 @keyframes dp-move { from { left: var(--from); } to { left: var(--to); } }
+
+/* Every market uses the same chip scale. Wrap by market pair on phones. */
+.dp-chart {
+  margin: 0;
+  container-type: inline-size;
+  --plot: calc(3 * var(--space-6));
+  font-size: .85rem;
+}
+.dp-chart figcaption {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.dp-plots {
+  display: grid;
+  grid-template-columns: auto repeat(4,minmax(0,1fr));
+  row-gap: var(--space-4);
+}
+.dp-axis { display: flex; align-items: center; gap: var(--space-1); height: var(--plot); }
+.dp-axis span { writing-mode: vertical-rl; transform: rotate(180deg); }
+.dp-axis div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  height: 100%;
+  border-right: 1px solid var(--title);
+  padding-right: var(--space-1);
+  color: var(--subtext);
+}
+.dp-axis:not(:first-child) { display: none; }
+.dp-market { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); text-align: center; }
+.dp-market strong { grid-column: 1 / -1; margin-top: var(--space-1); }
+.dp-bar > div {
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  height: var(--plot);
+  border-bottom: 1px solid var(--title);
+  background: linear-gradient(var(--border) 1px, transparent 1px) 0 0 / 100% 50%;
+}
+.dp-bar i { width: 65%; height: var(--height); background: var(--team); }
+.dp-bar > span { display: block; margin-top: var(--space-1); font-size: clamp(.7rem,2cqi,.85rem); }
+.dp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@container (max-width: 38rem) {
+  .dp-plots { grid-template-columns: auto repeat(2,minmax(0,1fr)); }
+  .dp-axis:not(:first-child) { display: flex; }
+}
+@container (max-width: 18rem) {
+  .dp-bar > span { font-size: .65rem; }
+  .dp-market strong { font-size: .75rem; }
+}
 .party details p { margin-block: var(--space-2); }
 @media (max-width: 60rem) {
   .dp-layout { grid-template-columns: minmax(0,1fr); }
@@ -93,6 +179,9 @@
 }
 @media (max-width: 32rem) {
   .dp-box { padding: var(--space-2); }
+  .dp-road { container-type: inline-size; }
+  @container (max-width: 319px) {
+    .dp-run .walker__sprite { scale: .75; }
+  }
   .party table { font-size: .8rem; }
-  .dp-track { padding-inline: var(--space-1); }
 }

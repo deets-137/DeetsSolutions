@@ -18,8 +18,13 @@ host and phone precedent. Revisit [the shared game shell](games.md) before wirin
   amount, including zero. A player may pick their own team. First and last in the round
   use challenge scores. First and last in the race use final distance. Race bets stay
   locked until the finish, with better rewards for earlier calls.
-- The board switches between ticket counts and chip totals. The finish celebrates
-  the leading team and the individual with the most chips.
+- Each team starts in column one of ten with its name above the lane. Forward-facing
+  idle frames bob at rest. The walk cycle plays during movement. Progress is continuous
+  between column centers, scaled to the leader on the final round.
+- Each market has a group of four bars on a common chip scale. The numbers below
+  the axis count chips on locked bets. The phone pairs a team dropdown with a
+  numeric text field. Draft markers stay in source and are hidden in this playground.
+  The finish celebrates the leading team and the individual with the most chips.
 - Challenges are simulated. Planned formats are cumulative math over 20 seconds,
   configurable trivia (Tamil cinema, Tamil music, science), drawing a shared prompt and
   voting, and 10 seconds of memory exposure (5×5 grid, phone number and other puzzles).
