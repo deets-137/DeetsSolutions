@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-25T02:28:24Z",
+  "generated_at": "2026-12-26T02:00:16Z",
   "channel": "song-of-the-day",
-  "count": 529,
+  "count": 530,
   "songs": [
     {
       "post_id": 1,
@@ -6255,9 +6255,9 @@
       "resolved": "yes",
       "author": "Deets",
       "url": "https://music.apple.com/us/album/weetabix/1771503697?i=1771503924",
-      "apple_music_url": "https://music.apple.com/us/album/weetabix/1771503697?i=1771503924&uo=4",
-      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/eb/2d/c7/eb2dc7d3-4d1f-a654-0238-e788c5165d9b/mzaf_16370230937291053898.plus.aac.p.m4a",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/93/d6/e0/93d6e03a-9ac2-fb17-7e85-41ab366b0363/48725.jpg/600x600bb.jpg"
+      "apple_music_url": "https://music.apple.com/us/album/weetabix/6789333352?i=6789333600&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b7/e0/83/b7e083ce-8d32-4647-97ed-b0e1074aed45/mzaf_3619473007337773815.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/19/ed/6e/19ed6e26-cbf2-42db-d827-097b28adebd6/617308087277_Cover.jpg/600x600bb.jpg"
     },
     {
       "post_id": 273,
@@ -6278,9 +6278,9 @@
       "resolved": "yes",
       "author": "Deets",
       "url": "https://music.apple.com/us/album/ice-rink-epiphany/1771503697?i=1771504589",
-      "apple_music_url": "https://music.apple.com/us/album/ice-rink-epiphany/1771503697?i=1771504589&uo=4",
-      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/87/0b/2d/870b2d4a-97a8-788c-08c8-cd5bb9ebf5b3/mzaf_5825279953501182361.plus.aac.p.m4a",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/93/d6/e0/93d6e03a-9ac2-fb17-7e85-41ab366b0363/48725.jpg/600x600bb.jpg"
+      "apple_music_url": "https://music.apple.com/us/album/ice-rink-epiphany/6789333352?i=6789333752&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fb/91/7e/fb917ef1-f9c4-5c4e-4e9b-1843e1c52d7d/mzaf_4645228892259134045.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/19/ed/6e/19ed6e26-cbf2-42db-d827-097b28adebd6/617308087277_Cover.jpg/600x600bb.jpg"
     },
     {
       "post_id": 274,
@@ -6475,7 +6475,7 @@
       "track_name": "Until Dawn",
       "artist_name": "CLUB INDGO",
       "album": "SUNDRY: After Hours",
-      "genre": "R&B/Soul",
+      "genre": "Dance",
       "duration": "4:28",
       "duration_sec": 268,
       "release_date": "2024-07-09",
@@ -6485,9 +6485,9 @@
       "resolved": "yes",
       "author": "Deets",
       "url": "https://music.apple.com/us/album/until-dawn/1893151922?i=1893151930",
-      "apple_music_url": "https://music.apple.com/us/album/until-dawn/1893151922?i=1893151930&uo=4",
-      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6e/6b/da/6e6bdae9-393d-7f89-6c58-662c545d7000/mzaf_11316515966555273886.plus.aac.p.m4a",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d9/a0/71/d9a0711f-ff15-7c67-059c-e32b7b9ce424/artwork.jpg/600x600bb.jpg"
+      "apple_music_url": "https://music.apple.com/us/album/until-dawn/6823647642?i=6823647651&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/36/a7/31/36a731e4-f60c-1df4-2955-a3d904603e13/mzaf_2718900462969327778.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/01/a7/76/01a77646-ace5-df8a-7525-ed92e1446c37/825484199152_cover.jpg/600x600bb.jpg"
     },
     {
       "post_id": 283,
@@ -8108,7 +8108,7 @@
       "track_name": "HEADLOCK",
       "artist_name": "Luci Gang",
       "album": "Rolling Stone",
-      "genre": "Korean Hip-Hop",
+      "genre": "Hip-Hop",
       "duration": "1:58",
       "duration_sec": 118,
       "release_date": "2026-07-06",
@@ -8118,9 +8118,9 @@
       "resolved": "yes",
       "author": "Deets",
       "url": "https://music.apple.com/us/album/headlock/6783698001?i=6783698079",
-      "apple_music_url": "https://music.apple.com/us/album/headlock/6783698001?i=6783698079&uo=4",
-      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4f/44/b4/4f44b4d7-7d31-1932-524b-b412607f2e84/mzaf_2846457602607249535.plus.aac.p.m4a",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/74/76/98/747698de-0fbb-f3c3-710e-bf56fb632205/8800388555046_cover.jpg/600x600bb.jpg"
+      "apple_music_url": "https://music.apple.com/us/album/headlock/6812391493?i=6812391823&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f0/eb/91/f0eb91d1-72c0-4d23-a3d4-887614b40914/mzaf_11302461801014980074.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/92/fa/d4/92fad4d3-26af-db27-feda-81edce5f80f5/8800388555046_Cover.jpg/600x600bb.jpg"
     },
     {
       "post_id": 354,
@@ -9613,9 +9613,9 @@
       "resolved": "yes",
       "author": "Deets",
       "url": "https://music.apple.com/song/6801359870",
-      "apple_music_url": "https://music.apple.com/us/album/mama/6801359859?i=6801359870&uo=4",
-      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a8/3a/a5/a83aa5fd-782c-546c-8ae3-28115d1ffc1d/mzaf_17958305781087432758.plus.aac.p.m4a",
-      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/fe/f9/6d/fef96d89-c9c0-f30e-bdc0-198696c08898/129340.jpg/600x600bb.jpg"
+      "apple_music_url": "https://music.apple.com/us/album/mama/6840086761?i=6840086971&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c7/a3/36/c7a33680-deaa-76dd-df33-c437c8221c71/mzaf_1273303531764963072.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b0/40/23/b040235c-e3b2-fd79-d843-996282e281ea/131537.jpg/600x600bb.jpg"
     },
     {
       "post_id": 14321,
@@ -12169,6 +12169,29 @@
       "apple_music_url": "https://music.apple.com/us/album/sleep-and-friends/1687384928?i=1687385296&uo=4",
       "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6a/7f/6a/6a7f6a2a-27b1-a6ff-be00-3a85c25e9902/mzaf_12637119418771049378.plus.aac.p.m4a",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/05/2d/a5/052da58a-5b51-3777-6750-78476a6809ea/808391123175_Cover.jpg/600x600bb.jpg"
+    },
+    {
+      "post_id": 59520,
+      "posted_at": "2026-12-25T08:27:46.551000+00:00",
+      "date": "2026-12-24",
+      "day": "Thu",
+      "month": "12_2026",
+      "track_name": "The Place",
+      "artist_name": "Far Caspian",
+      "album": "Between Days - EP",
+      "genre": "Indie Rock",
+      "duration": "4:17",
+      "duration_sec": 257,
+      "release_date": "2018-08-21",
+      "release_year": 2018,
+      "age_yrs": 8,
+      "service": "apple_music",
+      "resolved": "yes",
+      "author": "Deets",
+      "url": "https://music.apple.com/us/album/the-place/1441448858?i=1441449023",
+      "apple_music_url": "https://music.apple.com/us/album/the-place/1441448858?i=1441449023&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/91/de/25/91de25b6-7d2e-e23b-b623-7e63e87786db/mzaf_9456037580438440774.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/16/c4/f8/16c4f8e5-c5de-2a81-8b00-c825e3096ae8/193483167732.jpg/600x600bb.jpg"
     }
   ]
 }
