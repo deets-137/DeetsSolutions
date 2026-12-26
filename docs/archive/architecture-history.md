@@ -187,3 +187,37 @@ the old DeetsHealth, renamed; DeetsHealth is now the phone agent).
 (The "globs match by extension" claim was wrong: `_headers` has one rule per
 directory. `_headers` was found to apply on 2026-10-23; the zone's Browser
 Cache TTL was what hid it, flipped 2026-11-23.)
+
+## 2026-12-26: DeetsBall demo retirement
+
+   `options` entry in `controls.js`, and the `<html>` attributes on all 22
+
+3. The **same map, mirrored into every pre-paint head script** (22 pages
+   as of 2026-12-02, `404.html` included; they must stay byte-identical, since
+
+Eleven pages leave it out: Resume, the 404, `auth/done.html`, both Privacy
+pages, the three DeetsBall pages, the DeetsHealth demo, and the DeetsMusic
+
+intros (the Privacy pages). Fourteen pages use `.page-bar` directly: Home,
+
+DeetsMusic page and its demo and admin pages, the three DeetsBall pages, and
+the DeetsHealth demo. The other eight — SOTD, Movies, League, Radio, Profile,
+
+  (`.site-nav__home`, wide only), then DeetsMusic, DeetsBall, DeetsHealth,
+
+### DeetsBall (`ball/`, `ball/draft/`, `ball/draft/room/`)
+
+**A demo, not the product** ([ball.md](ball.md)). `ball/` lists a team's
+players from `ball/snapshot.json`, a copy of a DeetsBall snapshot (never
+hand-edit it). `ball/draft/` and `ball/draft/room/` run a draft against the
+demo worker at `ball-api.deets.solutions`. All three carry `noindex` and stay
+out of the sitemap; the nav's DeetsBall group links `ball/`. Copy is
+`ball/strings.js`, written plainly with no `[ph]` (his call). Styles are
+main.css's DeetsBall sections.
+
+
+  `/profile/*`, `/sotd/*`, `/ball/*`, `/deetshealth/*`,
+
+  by **two hashes**: the pre-paint head script (byte-identical on all 22
+
+Replaced when Aditya retired the DeetsBall demo and draft Worker.

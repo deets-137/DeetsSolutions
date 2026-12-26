@@ -27,7 +27,7 @@ served flat.
 - **Never rename a theme or skin id without a `RETIRED` entry.** The id is a
   contract with every visitor's `localStorage`. Add old → new to `RETIRED` in
   `controls.js` **and** to the mirrored `R` map in every pre-paint head
-  script (22 pages, `404.html` included), or everyone who picked that option
+  script (17 pages, `404.html` included), or everyone who picked that option
   silently loses it. Those scripts stay byte-identical, and any change to them
   means a new hash in `_headers`' CSP (its comment has the command). Full
   procedure: [architecture.md](docs/architecture.md), "Renaming a theme or
@@ -65,10 +65,9 @@ HANDOFF. **Lessons already paid for: [docs/LESSONS.md](docs/LESSONS.md).**
 | About Me page (`/about/`) | [about.md](docs/about.md) |
 | DeetsBets (bets in cities and mahjong; an idea) | [bets.md](docs/bets.md) |
 | Journal data | [data.md](docs/data.md) |
-| Retired pages (DeetsRadio and League, 2026-12-14; DeetsTanks, 2026-11-23) | [archive/radio.md](docs/archive/radio.md), [archive/league.md](docs/archive/league.md), [archive/tanks.md](docs/archive/tanks.md) |
+| Retired pages (DeetsBall, 2026-12-26, DeetsRadio and League, 2026-12-14; DeetsTanks, 2026-11-23) | [archive/ball.md](docs/archive/ball.md), [archive/radio.md](docs/archive/radio.md), [archive/league.md](docs/archive/league.md), [archive/tanks.md](docs/archive/tanks.md) |
 | Accounts + game stats | [accounts.md](docs/accounts.md), [accounts-setup.md](docs/accounts-setup.md), [stats.md](docs/stats.md) |
 | DeetsMusic page (`deetsmusic/`): status, installs, releases, boards | [support.md](docs/support.md) |
-| DeetsBall's demo pages (`ball/`, `ball/draft/`): a demo, not the product | [ball.md](docs/ball.md) |
 | DeetsMusic page's product pass (shipped 2026-10-06, archived) | [archive/deetsmusic-page-pass.md](docs/archive/deetsmusic-page-pass.md) |
 | DeetsMusic web demo (`deetsmusic/demo/app/` is a build copy — never hand-edit) | DeetsMusic repo `docs/features/WEB-DEMO.md` |
 | DeetsHealth demo (`deetshealth/demo/app/` is a build copy — never hand-edit) | DeetsHealth repo `docs/ops/PUBLIC-DEMO.md` §11; [architecture.md](docs/architecture.md) |
@@ -125,8 +124,7 @@ narrowest file that needs it.
 ## Duplication: deliberate in journals, forbidden in games
 
 - **Journals each carry their own toolbar/popover kit** — `sotd.js` and
-  `movies.js` — and `ball/ball.js`
-  (DeetsBall's demo copied it from `movies.js`). That keeps them
+  `movies.js`. That keeps them
   self-contained, so a fix to that machinery in one **must be mirrored in the
   others**.
 - **Games share `games/table.js`** and must not start another copy.
@@ -201,7 +199,6 @@ plainly, with no `[ph]`. Only the owner reads them. He edits one when he wants t
 | Cities | Done — he cleared every remaining `[ph]` at once (chat, 2026-10-28); zero `[ph]` left |
 | Poker | Done — three passes (2026-08-03, 2026-08-04 ×2); zero `[ph]` left |
 | DeetsMusic | Done — whole-page pass 2026-09-14 in chat (filter/sort included), the board-thread strings 2026-09-15 (thread page, comments, moderation menu), and the poll strings 2026-09-15. The product pass-1 block (Features, Demos, Requirements and trust; 2026-10-06) approved in chat the same day, alt texts included; the install row's *Download Directly* / *Windows Store* are his words (2026-12-02); zero `[ph]` left |
-| DeetsBall demo (`ball/`) | No `[ph]` needed (his call, 2026-11-25): Claude writes `ball/strings.js` plainly |
 | DeetsHealth demo (`deetshealth/demo/`) | Done — the drafts approved as written after his visual pass (chat, 2026-12-02); zero `[ph]` left |
 | Settings panel (shared chrome) | Copy lives in the `S` table in `js/controls.js`, not a `strings.js`. Labels reused from DeetsMusic need no `[ph]` (his call, 2026-09-15); only new site-only wording does |
 
@@ -223,7 +220,6 @@ workers, D1s and League's KV deleted; the D1 exports are in
 | DeetsAccounts | `id.deets.solutions` | private repo; sole owner of the D1 |
 | DeetsPoker | `poker-api.deets.solutions` | private repo; secrets set 2026-08-03 (rotated across all five workers) |
 | DeetsSupport | `support.deets.solutions` + `music-api.deets.solutions` | **worker live 2026-09-11, page shipped 2026-09-14** — [support.md](docs/support.md). Owner routes (`/admin/*`) need `SESSION_SECRET` (shared with DeetsAccounts) + `OWNER_UID`, both set. Two custom-domain routes on one worker: the boards' JSON API on `support.`, and DeetsMusic's host on `music-api.` (`/token`, `/signin`, `/update/` installers from R2). The page lives at `deets.solutions/deetsmusic/`, never on `support.` |
-| DeetsBall (`worker/`) | `ball-api.deets.solutions` | **demo only**, live 2026-11-25: the draft demo's JS worker (`deetsball-draft`, two DOs; a room closes 1 h after it is made). Not the Rust backend DeetsBall's design calls for — [ball.md](docs/ball.md) |
 
 - Wire protocols are contract: the live transport, the in-page mock, and the
   worker must keep speaking them verbatim.

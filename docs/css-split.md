@@ -1,7 +1,7 @@
 ---
 status: foundation
 sources: [styles/chrome.css, styles/main.css, styles/table.css]
-updated: 2026-12-14
+updated: 2026-12-26
 ---
 # The stylesheets — the split, and what's left
 
@@ -55,7 +55,7 @@ rules, and six of them hardcoded a 1px border and drifted from the skin.
 retired the same day with Ocean's other settings rows.) Two exceptions, each marked in place: the wide
 layout's nav panel (`.site-nav`) keeps its own copy, because below 82rem it
 is the top header's nav; and boxes inside a card that skip the blur or the
-shadow (League's chips and match rows, the draft room's inner grid, a
+shadow (a
 DeetsHealth role pick) are not cards and stay out of the list.
 
 **`main.css` must never be linked without `chrome.css`** — it has no imports,
@@ -98,7 +98,6 @@ One banner-delimited section each, in file order (rough sizes):
 | DeetsRadio | ~1,180 |
 | Profile | ~375 |
 | DeetsMusic: the page, the admin dashboard, boards, polls, then the DeetsMusic demo and DeetsHealth demo subsections | ~2,010 |
-| DeetsBall: the demo, then the draft | ~345 |
 
 ## What's left (phase 2, unscheduled)
 

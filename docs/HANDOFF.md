@@ -1,7 +1,7 @@
 ---
 status: sop
 sources: []
-updated: 2026-12-17
+updated: 2026-12-26
 ---
 # Deets.Solutions — Handoff
 
@@ -13,13 +13,11 @@ updated: 2026-12-17
 > passes 150 lines, or if a Next up line says SHIPPED, MERGED, LIVE or DONE. The same file
 > holds the old log (2026-07 to 2026-12-13).
 
-## Now (2026-12-13)
+## Now
 
-A hand-built static site on Cloudflare Pages plus a ring of Worker repos. Everything built is
-on `master` and deployed; origin has only `master`. Live: the journals, the DeetsMusic page
-and its admin, three games (Cities, Mahjong, Poker unlisted), Portfolio and Resume, and the
-DeetsBall and DeetsHealth demos. Radio and League still ship but are retiring. The docs were
-brought up to date with the code on 2026-12-13, and each doc's history went to `archive/`.
+The static site uses Cloudflare Pages and separate Workers. It includes the journals,
+DeetsMusic and its admin, Cities, Mahjong, unlisted Poker, Portfolio, Resume and the
+DeetsHealth demo. See Parked for retired projects.
 
 Rules of the house: [CLAUDE.md](../CLAUDE.md). Run, ship, gotchas: [tooling.md](tooling.md)
 §1, §7, §8. Lessons already paid for: [LESSONS.md](LESSONS.md).
@@ -79,12 +77,11 @@ inside the wide layout are unchecked.
 **Looks**
 - [ ] Home on a wide screen (2026-12-14): bigger posters, the project cards filling Cool
       Stuff, the 72px icon; and the DeetsMusic releases row's scrollbar, now themed.
-- [ ] One card look (2026-12-14): the DeetsMusic page's boxes, Profile, the DeetsBall panels
+- [ ] One card look (2026-12-14): the DeetsMusic page's boxes, Profile
       and the DeetsHealth demo's box now follow the skin. On Ocean they lose their 1px line;
       on Press they take its stronger outline.
 - [ ] Settings without Ocean's four rows (2026-12-14): three rows and Reset. Ocean is
       fixed at cards 95, album light 80, soft edges.
-- [ ] The DeetsBall demo pages, and a draft on real phones ([ball.md](ball.md)).
 - [ ] The phone header (the pill row) on a real phone.
 - [ ] The Fullscreen pill, and Ocean's nested home tiles (cards at 95% over a 95% card
       stack darker).
@@ -120,6 +117,8 @@ and Cities' disconnect and rejoin.
 still sets the inert `--title-underline: none` (clear it at the next PDF rebuild).
 
 ## Parked
+
+- **DeetsBall demo** — retired. The host and phone code and draft Worker are [archived](archive/ball.md).
 
 - **Fit-to-screen fullscreen layout** — for his design; about 3 to 5 sessions.
 - **DeetsBets** — an idea, nothing built. [bets.md](bets.md)

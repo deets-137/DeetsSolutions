@@ -27,9 +27,6 @@ tab's count and latest entry.
   ([docs/rooms-web.md](docs/rooms-web.md)); `/league/` to Portfolio. Their
   docs and how to restore them: [docs/archive/radio.md](docs/archive/radio.md),
   [docs/archive/league.md](docs/archive/league.md).
-- **DeetsBall demo** — a team's players, and a Shotgun draft demo (a host
-  screen for a TV, a GM page for phones). A demo, not the product. See
-  [docs/ball.md](docs/ball.md).
 - **DeetsHealth demo** — the DeetsHealth console's shell build in a frame,
   with a role picker standing in for a login. `deetshealth/demo/app/` is a
   build copy from the DeetsHealth repo.
@@ -77,7 +74,6 @@ sotd/                 Song of the Day (page + generated songs.json)
 movies/               Movie log (page + generated movies.json)
 deetsmusic/           DeetsMusic page, its admin screens, and the web demo
                       (demo/app/ is a build copy; talks to DeetsSupport)
-ball/                 DeetsBall demo pages (talks to the DeetsBall demo worker)
 deetshealth/          DeetsHealth demo (demo/app/ is a build copy)
 radio/                only dev-token.js: the Apple Music token kept for
                       DeetsMusic Rooms (the Radio page retired 2026-12-14)
@@ -132,9 +128,7 @@ main ones:
 - [docs/about.md](docs/about.md) — the six-chapter walkthrough planned for `/about/`.
 - [docs/support.md](docs/support.md) — the DeetsMusic page and its
   DeetsSupport worker: downloads, release notes, boards, the admin screens.
-- [docs/ball.md](docs/ball.md) — DeetsBall's demo pages: a team's players,
-  and the Shotgun draft demo (host screen + GM phone page). A demo, not
-  the product.
+- [Archived DeetsBall demo](docs/archive/ball.md) — host screen, phone client and draft Worker.
 - [docs/games.md](docs/games.md) — the shared game foundation: wire
   protocol, the table shell, the Durable Object base, and how to add a
   game. Read this first for anything game-related.

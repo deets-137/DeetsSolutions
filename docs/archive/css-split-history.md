@@ -138,3 +138,11 @@ having its own copy). It stays a fixed literal on purpose — it outlines an
 arbitrary user-picked hex, so it must not follow the theme.
 
 The general lesson is the **"Change radius"** table in [games.md](../games.md).
+
+## 2026-12-26: DeetsBall demo retirement
+
+shadow (League's chips and match rows, the draft room's inner grid, a
+
+| DeetsBall: the demo, then the draft | ~345 |
+
+Replaced when Aditya retired the DeetsBall demo and draft Worker.

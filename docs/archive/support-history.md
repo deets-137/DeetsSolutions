@@ -1850,3 +1850,9 @@ are human-paced. R2 storage is free to 10 GB and egress is free, so every
 installer is kept. Nothing here approaches a paid tier at this traffic.
 The one thing that could is an intake flood, which is what the rate
 limit, the body cap and `KILL` are for.
+
+## 2026-12-26: DeetsBall demo retirement
+
+- **The nav.** DeetsMusic is the first nav group after Home, before DeetsBall, DeetsHealth,
+
+Replaced when Aditya retired the DeetsBall demo and draft Worker.

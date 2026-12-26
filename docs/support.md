@@ -1,7 +1,7 @@
 ---
 status: live
 sources: [deetsmusic/index.html, deetsmusic/strings.js, deetsmusic/deetsmusic.js, deetsmusic/admin/admin.js, deetsmusic/admin/flags.js, deetsmusic/admin/index.html, deetsmusic/mock.js, js/home.js]
-updated: 2026-12-14
+updated: 2026-12-26
 ---
 # Support — status, installs, releases and boards for every Deets app
 
@@ -1071,7 +1071,7 @@ report carries are his. Claude adds `[ph]`-prefixed placeholders only, per the r
   through `data-s` and `data-s-ph` (the text inside a `[data-s]` node is a stamped copy).
   `deetsmusic.js` is the page, `mock.js` is the in-page mock. The icon is
   `assets/deetsmusic/icon*.png`, from DeetsMusic's `src-tauri/icons/icon.png`.
-- **The nav.** DeetsMusic is the first nav group after Home, before DeetsBall, DeetsHealth,
+- **The nav.** DeetsMusic is the first nav group after Home, before DeetsHealth,
   Games, Blog and About Me, on every page. The label links to `/deetsmusic/`; its menu holds App (`/deetsmusic/`)
   and Demo (`/deetsmusic/demo/`); DeetsRadio left it when Radio retired (2026-12-14). The phone
   menu (`js/controls.js`) mirrors the desktop groups and reaches every tab.

@@ -1,9 +1,13 @@
 ---
-status: built
-sources: [ball/index.html, ball/ball.js, ball/strings.js, ball/snapshot.json, ball/draft/index.html, ball/draft/room/index.html, ball/draft-common.js, ball/draft-host.js, ball/draft-gm.js, _redirects]
-updated: 2026-12-14
+status: archived
+sources: []
+updated: 2026-12-26
 ---
 # DeetsBall pages (`/ball/`) — a demo
+
+> **RETIRED 2026-12-26** at Aditya’s request. The draft Worker and its custom domain were removed after checking the lobby was empty. The separate DeetsBall project remains intact.
+>
+> Site source at `a0c27c4`, Worker at `../DeetsBall` revision `472fb34`. The paired archive is `~/Documents/GitHub/DeetsWorkerExports/deetsball-draft-2026-12-26.tar.gz`. It includes the player snapshot, config and tests. Run `npm run worker:check` in its DeetsBall directory. The notes below describe the original demo.
 
 > **These pages are a demo, not the product.** DeetsBall (a free fantasy NBA app, sibling repo
 > `../DeetsBall`) has no real backend yet. The owner, 2026-11-25: "this is for a quick and

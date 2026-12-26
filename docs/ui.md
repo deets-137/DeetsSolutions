@@ -1,7 +1,7 @@
 ---
 status: foundation
 sources: [js/controls.js, js/account.js, js/toast.js, js/ocean.js, js/section-nav.js, styles/chrome.css]
-updated: 2026-12-14
+updated: 2026-12-26
 ---
 # UI
 
@@ -155,8 +155,8 @@ translucent mix and a blur). Shape comes from `--radius-panel` /
 
 ## The mobile nav menu: the compact bar
 
-Below the 56rem breakpoint the inline nav (Home plus six groups: DeetsMusic,
-DeetsBall, DeetsHealth, Games, Blog, About Me) plus the Vibe button
+Below the 56rem breakpoint the inline nav (Home plus five groups: DeetsMusic,
+DeetsHealth, Games, Blog, About Me) plus the Vibe button
 don't fit (they overflow tablet widths, not just phones — which is why this
 sits wider than the 41rem skin-default breakpoint), so the nav collapses:
 the inline `.site-nav` is hidden and a **second header row, the compact bar**,

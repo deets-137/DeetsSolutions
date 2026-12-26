@@ -1,7 +1,7 @@
 ---
 status: foundation
 sources: [js/controls.js, js/section-nav.js, js/account.js, js/walkers.js, styles/chrome.css, styles/themes.css, styles/skin.css, scripts/dev.js, _headers]
-updated: 2026-12-14
+updated: 2026-12-26
 ---
 # Architecture
 
@@ -85,14 +85,14 @@ An id is a contract with every visitor's `localStorage`, so a rename is a
 migration, not a find-and-replace. Three things move together:
 
 1. The `[data-theme]` / `[data-skin]` block in `themes.css` / `skin.css`, the
-   `options` entry in `controls.js`, and the `<html>` attributes on all 22
+   `options` entry in `controls.js`, and the `<html>` attributes on all 17
    pages.
 2. A **`RETIRED` entry** in `controls.js` mapping old id → new. `current()`
    resolves through it and `apply()` writes the new id back, so a saved choice
    self-heals on first load instead of silently falling back to the default.
    One map serves both axes, which is safe only while no id appears on both.
-3. The **same map, mirrored into every pre-paint head script** (22 pages
-   as of 2026-12-02, `404.html` included; they must stay byte-identical, since
+3. The **same map, mirrored into every pre-paint head script** (17 pages
+   as of 2026-12-26, `404.html` included; they must stay byte-identical, since
    `_headers`' CSP allows the script by its hash) — an id
    resolved only after `controls.js` runs is exactly the flash of the wrong
    look those blocks exist to prevent.
@@ -135,8 +135,8 @@ the DeetsLife game — strolling across the bottom of the viewport.
 `js/walkers.js` (pages opt in by including it) spawns one walker soon after
 load and then keeps the gap between strolls under 30 seconds: Deets alone,
 Happy alone (who may pause for a sit), or the pair with Happy trailing.
-Eleven pages leave it out: Resume, the 404, `auth/done.html`, both Privacy
-pages, the three DeetsBall pages, the DeetsHealth demo, and the DeetsMusic
+Eight pages leave it out: Resume, the 404, `auth/done.html`, both Privacy
+pages, the DeetsHealth demo, and the DeetsMusic
 demo and admin pages.
 
 The rides (Ocean's rowboat; the hot-air balloon, still keyed to the retired
@@ -172,10 +172,10 @@ row under a hairline (`.page-bar__lede`), with an optional full-strength
 width with balanced line breaks. Home and Portfolio carry his pitch (keep the
 two identical), Resume its updated-on date, DeetsMusic its tagline, and the
 404 its message. The `.page-meta` dim line under the bar remains for longer
-intros (the Privacy pages). Fourteen pages use `.page-bar` directly: Home,
+intros (the Privacy pages). Eleven pages use `.page-bar` directly: Home,
 Portfolio, Resume, the 404, both Privacy pages, the auth landing, the
-DeetsMusic page and its demo and admin pages, the three DeetsBall pages, and
-the DeetsHealth demo. The other eight — SOTD, Movies, League, Radio, Profile,
+DeetsMusic page and its demo and admin pages, and
+the DeetsHealth demo. The other six — SOTD, Movies, Profile,
 Cities, Mahjong and Poker — open with `.sotd__bar` instead, because it pins
 (sticky) and carries the toolbar. Despite the name,
 `.sotd__bar` is **shared chrome, not journal CSS**: both primitives live
@@ -204,7 +204,7 @@ start at the nav, with open space to their right.
   82rem), sticky at the top over the nav column.
 - *Nav panel*: `.site-nav` as a sticky glass card under the title, its groups
   open as small bold headings over their pages. Home comes first
-  (`.site-nav__home`, wide only), then DeetsMusic, DeetsBall, DeetsHealth,
+  (`.site-nav__home`, wide only), then DeetsMusic, DeetsHealth,
   Games, Blog, About Me. A page
   with a section nav (Portfolio, Resume) has it moved into the panel under its
   own item by `js/section-nav.js`, loaded `blocking="render"` so the move lands
@@ -471,16 +471,6 @@ downloadable PDF (see [data.md](data.md) for the rebuild pipeline).
   spacing together. The PDF runs to two pages (his call, 2026-11-22:
   the site keeps every entry), and no entry splits across the break.
 
-### DeetsBall (`ball/`, `ball/draft/`, `ball/draft/room/`)
-
-**A demo, not the product** ([ball.md](ball.md)). `ball/` lists a team's
-players from `ball/snapshot.json`, a copy of a DeetsBall snapshot (never
-hand-edit it). `ball/draft/` and `ball/draft/room/` run a draft against the
-demo worker at `ball-api.deets.solutions`. All three carry `noindex` and stay
-out of the sitemap; the nav's DeetsBall group links `ball/`. Copy is
-`ball/strings.js`, written plainly with no `[ph]` (his call). Styles are
-main.css's DeetsBall sections.
-
 ### DeetsHealth demo (`deetshealth/demo/`)
 
 A `.page-bar` page that frames the DeetsHealth console's shell. The frame's
@@ -574,7 +564,7 @@ header carries this warning.
   stylesheet. `_headers` sets `max-age=0, must-revalidate` with **one rule
   per directory that holds CSS or JS**: `/styles/*`, `/js/*`, `/games/*`,
   `/deetsmusic/*`, `/cities/*`, `/mahjong/*`, `/poker/*`,
-  `/profile/*`, `/sotd/*`, `/ball/*`, `/deetshealth/*`,
+  `/profile/*`, `/sotd/*`, `/deetshealth/*`,
   `/movies/*`. **A new tab with its own assets needs a line there.** Each
   costs a ~100-byte 304 per asset per load. Worth knowing:
   - `must-revalidate` alone does not help (it only applies once a response
@@ -608,7 +598,7 @@ tab working).
 - **The site-wide CSP is `Content-Security-Policy-Report-Only`.** It blocks
   nothing; a visitor's console lists what an enforced policy would block.
   Scripts are `'self'` plus a short host list, and inline scripts are allowed
-  by **two hashes**: the pre-paint head script (byte-identical on all 22
+  by **two hashes**: the pre-paint head script (byte-identical on all 17
   pages) and `auth/done.html`'s hand-off. Change either script and recompute
   its hash (the command is in `_headers`' comment). Styles stay
   `'unsafe-inline'`. Enforcing waits on Cloudflare's injected bot-detection

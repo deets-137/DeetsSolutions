@@ -33,7 +33,7 @@ a project-level reminder, and don't copy the full technical docs here.
   across the site's theme and skin combinations; follow the game-art
   exceptions in `CLAUDE.md`.
 - Don't change user-facing copy without a `[ph]` prefix, except for the
-  documented DeetsMusic admin and DeetsBall demo exceptions.
+  documented DeetsMusic admin exception.
 - Don't hand-edit generated journal JSON, reword the resume, or edit vendored
   files without following the regeneration, resume-build, or re-vendoring
   procedures in `CLAUDE.md` and the relevant docs.

@@ -128,3 +128,10 @@ its relationship to the journals' sticky `.sotd__bar`, is documented in
   kicked, room closed, and the sticky audio-blocked toast that the
   unblocking click retires; the meta line keeps persistent status).
   Ephemeral by design: no history, no queue beyond the visible stack.
+
+## 2026-12-26: DeetsBall demo retirement
+
+Below the 56rem breakpoint the inline nav (Home plus six groups: DeetsMusic,
+DeetsBall, DeetsHealth, Games, Blog, About Me) plus the Vibe button
+
+Replaced when Aditya retired the DeetsBall demo and draft Worker.
