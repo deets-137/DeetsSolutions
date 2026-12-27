@@ -26,7 +26,7 @@ Rules of the house: [CLAUDE.md](../CLAUDE.md). Run, ship, gotchas: [tooling.md](
 
 Top first. One line each: what, the first step, the doc.
 
-- **DeetsParty rooms.** Discuss the anonymous room architecture with Aditya, starting with host controls and reconnects. [Room flow](ideas/party-room.md)
+- **DeetsParty rooms.** Confirm player identity across tabs and room privacy with Aditya, then build the anonymous lobby. [Room flow](ideas/party-room.md)
 
 - **DeetsParty polish.** Review the player and host screens with Aditya. Start with Dev · Simulate full game in the [playground](http://localhost:8787/party-dev/). [party.md](party.md)
 
