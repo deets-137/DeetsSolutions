@@ -172,6 +172,9 @@ votes for that player's drawing.
 
 ## Proposed room delivery
 
+Start with the [room flow and open architecture questions](ideas/party-room.md).
+The timed challenge proposals below come after the lobby.
+
 The host display runs on a laptop connected to the TV. It takes no player seat.
 The organizer joins on a phone like every other player (his call, 2026-12-26).
 
