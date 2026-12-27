@@ -59,6 +59,9 @@
 /party/*
   Cache-Control: public, max-age=0, must-revalidate
 
+/party-dev/*
+  Cache-Control: public, max-age=0, must-revalidate
+
 /mahjong/*
   Cache-Control: public, max-age=0, must-revalidate
 

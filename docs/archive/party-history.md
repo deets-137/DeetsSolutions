@@ -19,6 +19,13 @@ Aditya requested one chip chart instead of separate ticket and chip counts.
   numeric text field. Draft markers stay in source and are hidden in this playground.
   The finish celebrates the leading team and the individual with the most chips.
 
+## 2026-12-26: Separate DeetsParty playground
+
+Games → DeetsParty opens the [local playground](http://localhost:8787/party/?mock).
+`party/index.html`. The pull checks the table, selected years and role matches.
+
+Replaced when the playground moved to /party-dev/.
+
 Aditya requested a fixed betting area with race bets beside the lanes and a sliding challenge.
 
 ## 2026-12-26: Round bets by team

@@ -1,4 +1,4 @@
-// Same-page dev harness. A single in-memory race feeds both panels.
+// Only /party-dev/ loads this harness. A single in-memory race feeds both panels.
 (() => {
   "use strict";
   const E = window.PartyEngine;

@@ -27,3 +27,9 @@ Replaced when Aditya retired the DeetsBall demo and draft Worker.
   script (17 pages, `404.html` included), or everyone who picked that option
 
 Replaced when DeetsParty joined Games.
+
+## 2026-12-26: Separate DeetsParty playground
+
+  script (18 pages, `404.html` included), or everyone who picked that option
+
+Replaced when the playground moved to /party-dev/.

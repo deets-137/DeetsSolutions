@@ -85,13 +85,13 @@ An id is a contract with every visitor's `localStorage`, so a rename is a
 migration, not a find-and-replace. Three things move together:
 
 1. The `[data-theme]` / `[data-skin]` block in `themes.css` / `skin.css`, the
-   `options` entry in `controls.js`, and the `<html>` attributes on all 18
+   `options` entry in `controls.js`, and the `<html>` attributes on all 19
    pages.
 2. A **`RETIRED` entry** in `controls.js` mapping old id → new. `current()`
    resolves through it and `apply()` writes the new id back, so a saved choice
    self-heals on first load instead of silently falling back to the default.
    One map serves both axes, which is safe only while no id appears on both.
-3. The **same map, mirrored into every pre-paint head script** (18 pages
+3. The **same map, mirrored into every pre-paint head script** (19 pages
    as of 2026-12-26, `404.html` included; they must stay byte-identical, since
    `_headers`' CSP allows the script by its hash) — an id
    resolved only after `controls.js` runs is exactly the flash of the wrong
@@ -567,7 +567,7 @@ header carries this warning.
   the HTML is always fresh, a deploy would pair new markup with an old
   stylesheet. `_headers` sets `max-age=0, must-revalidate` with **one rule
   per directory that holds CSS or JS**: `/styles/*`, `/js/*`, `/games/*`,
-  `/deetsmusic/*`, `/cities/*`, `/mahjong/*`, `/party/*`, `/poker/*`,
+  `/deetsmusic/*`, `/cities/*`, `/mahjong/*`, `/party/*`, `/party-dev/*`, `/poker/*`,
   `/profile/*`, `/sotd/*`, `/deetshealth/*`,
   `/movies/*`. **A new tab with its own assets needs a line there.** Each
   costs a ~100-byte 304 per asset per load. Worth knowing:
@@ -602,7 +602,7 @@ tab working).
 - **The site-wide CSP is `Content-Security-Policy-Report-Only`.** It blocks
   nothing; a visitor's console lists what an enforced policy would block.
   Scripts are `'self'` plus a short host list, and inline scripts are allowed
-  by **two hashes**: the pre-paint head script (byte-identical on all 18
+  by **two hashes**: the pre-paint head script (byte-identical on all 19
   pages) and `auth/done.html`'s hand-off. Change either script and recompute
   its hash (the command is in `_headers`' comment). Styles stay
   `'unsafe-inline'`. Enforcing waits on Cloudflare's injected bot-detection

@@ -232,3 +232,12 @@ the DeetsHealth demo. The other six — SOTD, Movies, Profile,
   by **two hashes**: the pre-paint head script (byte-identical on all 17
 
 Replaced when DeetsParty joined Games.
+
+## 2026-12-26: Separate DeetsParty playground
+
+   `options` entry in `controls.js`, and the `<html>` attributes on all 18
+3. The **same map, mirrored into every pre-paint head script** (18 pages
+  `/deetsmusic/*`, `/cities/*`, `/mahjong/*`, `/party/*`, `/poker/*`,
+  by **two hashes**: the pre-paint head script (byte-identical on all 18
+
+Replaced when the playground moved to /party-dev/.

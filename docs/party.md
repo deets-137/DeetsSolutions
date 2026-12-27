@@ -1,13 +1,15 @@
 ---
 status: built
-sources: [party/index.html, party/engine.js, party/math.js, party/memory.js, party/art.js, party/finale.js, party/fetch.js, party/trivia.js, party/tamil.js, scripts/pull-trivia.py, scripts/trivia-tamil.json, party/party.js, party/party.css, party/strings.js, party/checks.cjs]
+sources: [party-dev/index.html, party/index.html, party/engine.js, party/math.js, party/memory.js, party/art.js, party/finale.js, party/fetch.js, party/trivia.js, party/tamil.js, scripts/pull-trivia.py, scripts/trivia-tamil.json, party-dev/party.js, party/party.css, party/strings.js, party/checks.cjs]
 updated: 2026-12-26
 ---
 # DeetsParty
 
 ## Decisions from 2026-12-26
 
-Games → DeetsParty opens the [local playground](http://localhost:8787/party/?mock).
+Games → DeetsParty opens `/party/`, reserved for rooms (his call, 2026-12-26).
+It links to the [local playground](http://localhost:8787/party-dev/).
+Only the playground loads `party-dev/party.js`. Game modules stay in `party/`.
 The host display and one switchable phone share a single in-memory game. Refresh resets it.
 There is no room service yet. See [the retired draft demo](archive/ball.md) for the
 host and phone precedent. Revisit [the shared game shell](games.md) before wiring rooms.
@@ -98,7 +100,7 @@ node party/engine.js
 ```
 
 Review changed credits before shipping and bump the bank's cache stamp in
-`party/index.html`. The pull checks the table, selected years and role matches.
+`party-dev/index.html`. The pull checks the table, selected years and role matches.
 It cannot establish which cast members are leads or resolve disputed grosses.
 
 For another film industry, copy the JSON config and change the English Wikipedia
@@ -169,6 +171,9 @@ team placement, personal Math and Memory scores, team Trivia score and
 votes for that player's drawing.
 
 ## Proposed room delivery
+
+The host display runs on a laptop connected to the TV. It takes no player seat.
+The organizer joins on a phone like every other player (his call, 2026-12-26).
 
 - Before the countdown, send each phone the question IDs, prompts and choices.
   Keep the key on the room server. Confirm readiness, estimate the server clock

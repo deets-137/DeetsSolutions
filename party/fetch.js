@@ -6,7 +6,7 @@ window.partyFetch = (() => {
                       "sit_down","grass_tile","ball_small","walk_side","idle_down"]) {
     const img=new Image();
     img.src=name==="walk_side" ? "../assets/sprites/happy/walk_side.png" :
-      name==="idle_down" ? "../assets/sprites/deets/idle_down.png" : "./fetch/"+name+".png";
+      name==="idle_down" ? "/assets/sprites/deets/idle_down.png" : "/party/fetch/"+name+".png";
     strips[name]=img;
   }
 
