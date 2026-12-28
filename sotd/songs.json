@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-26T02:00:16Z",
+  "generated_at": "2026-12-28T01:15:33Z",
   "channel": "song-of-the-day",
-  "count": 530,
+  "count": 532,
   "songs": [
     {
       "post_id": 1,
@@ -12192,6 +12192,52 @@
       "apple_music_url": "https://music.apple.com/us/album/the-place/1441448858?i=1441449023&uo=4",
       "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/91/de/25/91de25b6-7d2e-e23b-b623-7e63e87786db/mzaf_9456037580438440774.plus.aac.p.m4a",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/16/c4/f8/16c4f8e5-c5de-2a81-8b00-c825e3096ae8/193483167732.jpg/600x600bb.jpg"
+    },
+    {
+      "post_id": 60051,
+      "posted_at": "2026-12-26T02:05:10.408000+00:00",
+      "date": "2026-12-25",
+      "day": "Fri",
+      "month": "12_2026",
+      "track_name": "",
+      "artist_name": "",
+      "album": "",
+      "genre": "",
+      "duration": "",
+      "duration_sec": null,
+      "release_date": "",
+      "release_year": null,
+      "age_yrs": null,
+      "service": "apple_music",
+      "resolved": "no",
+      "author": "Deets",
+      "url": "https://music.apple.com/us/playlist/2026-deets-sotds/pl.u-38oWWp4s1J35Bv",
+      "apple_music_url": "",
+      "preview_url": "",
+      "artwork_url": ""
+    },
+    {
+      "post_id": 60052,
+      "posted_at": "2026-12-27T09:18:27.561000+00:00",
+      "date": "2026-12-26",
+      "day": "Sat",
+      "month": "12_2026",
+      "track_name": "500 Days",
+      "artist_name": "AUGUST 08",
+      "album": "Towards The Sun",
+      "genre": "R&B/Soul",
+      "duration": "2:26",
+      "duration_sec": 146,
+      "release_date": "2022-04-08",
+      "release_year": 2022,
+      "age_yrs": 4,
+      "service": "apple_music",
+      "resolved": "yes",
+      "author": "Deets",
+      "url": "https://music.apple.com/us/album/500-days/1622757972?i=1622758309",
+      "apple_music_url": "https://music.apple.com/us/album/500-days/1622757972?i=1622758309&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/67/bb/13/67bb13d3-21dd-8459-0674-8f91c7108477/mzaf_11106232160880393923.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/43/73/41/437341b9-70a0-9d12-abfa-45f8ddd08372/22UMGIM49675.rgb.jpg/600x600bb.jpg"
     }
   ]
 }
