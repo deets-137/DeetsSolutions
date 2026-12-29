@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-28T01:15:33Z",
+  "generated_at": "2026-12-29T02:00:24Z",
   "channel": "song-of-the-day",
-  "count": 532,
+  "count": 534,
   "songs": [
     {
       "post_id": 1,
@@ -3726,7 +3726,7 @@
       "author": "Deets",
       "url": "https://music.apple.com/us/album/kids-feat-kyle/1545059519?i=1545059738",
       "apple_music_url": "https://music.apple.com/us/album/kids-feat-kyle/1545059519?i=1545059738&uo=4",
-      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/dc/0b/2b/dc0b2bbb-f81e-e157-4669-68965c083021/mzaf_7088005964690759451.plus.aac.p.m4a",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c2/6e/7a/c26e7a81-3a38-d10b-7e81-37ecf10f59d5/mzaf_6436756480253357755.plus.aac.p.m4a",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/db/7f/2b/db7f2b14-47fe-2c3c-c039-e0870bbbafb7/872.jpg/600x600bb.jpg"
     },
     {
@@ -12238,6 +12238,52 @@
       "apple_music_url": "https://music.apple.com/us/album/500-days/1622757972?i=1622758309&uo=4",
       "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/67/bb/13/67bb13d3-21dd-8459-0674-8f91c7108477/mzaf_11106232160880393923.plus.aac.p.m4a",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/43/73/41/437341b9-70a0-9d12-abfa-45f8ddd08372/22UMGIM49675.rgb.jpg/600x600bb.jpg"
+    },
+    {
+      "post_id": 61117,
+      "posted_at": "2026-12-28T10:18:01.058000+00:00",
+      "date": "2026-12-27",
+      "day": "Sun",
+      "month": "12_2026",
+      "track_name": "heart pieces",
+      "artist_name": "Moux",
+      "album": "heart pieces - Single",
+      "genre": "Classical Crossover",
+      "duration": "2:29",
+      "duration_sec": 149,
+      "release_date": "2021-03-18",
+      "release_year": 2021,
+      "age_yrs": 5,
+      "service": "apple_music",
+      "resolved": "yes",
+      "author": "Deets",
+      "url": "https://music.apple.com/us/album/heart-pieces/1556765650?i=1556765652",
+      "apple_music_url": "https://music.apple.com/us/album/heart-pieces/1556765650?i=1556765652&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/65/bd/36/65bd36b2-3a62-ac3a-8955-b276d2619825/mzaf_1568188915236317355.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/8a/5b/e7/8a5be746-2b9e-303a-a9ef-de088472d5f9/21UMGIM15236.rgb.jpg/600x600bb.jpg"
+    },
+    {
+      "post_id": 61118,
+      "posted_at": "2026-12-28T22:40:43.672000+00:00",
+      "date": "2026-12-28",
+      "day": "Mon",
+      "month": "12_2026",
+      "track_name": "Kids (feat. KYLE)",
+      "artist_name": "Benny Sings",
+      "album": "Music",
+      "genre": "Pop",
+      "duration": "3:17",
+      "duration_sec": 197,
+      "release_date": "2021-04-07",
+      "release_year": 2021,
+      "age_yrs": 5,
+      "service": "apple_music",
+      "resolved": "yes",
+      "author": "Deets",
+      "url": "https://music.apple.com/song/1545059738",
+      "apple_music_url": "https://music.apple.com/us/album/kids-feat-kyle/1545059519?i=1545059738&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c2/6e/7a/c26e7a81-3a38-d10b-7e81-37ecf10f59d5/mzaf_6436756480253357755.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/db/7f/2b/db7f2b14-47fe-2c3c-c039-e0870bbbafb7/872.jpg/600x600bb.jpg"
     }
   ]
 }
