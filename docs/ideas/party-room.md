@@ -10,6 +10,9 @@ Anyone can host at `/party/` without logging in. The private
 room and drawings at `party-api.deets.solutions`. Start with six or more players.
 [The playground](../party-dev/index.html) remains a single-browser simulation.
 
+The [parked Jeopardy plan](party-jeopardy.md#mobile-admin-and-room-access)
+proposes a signed-in phone controller for the game after Drawing.
+
 ## Agreed flow · 2026-12-26
 
 1. The organizer opens `/party/` on a laptop connected to the TV and creates

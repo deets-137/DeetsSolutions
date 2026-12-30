@@ -1,7 +1,7 @@
 ---
 status: sop
 sources: []
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # Deets.Solutions — Handoff
 
@@ -118,6 +118,8 @@ and Cities' disconnect and rejoin.
 still sets the inert `--title-underline: none` (clear it at the next PDF rebuild).
 
 ## Parked
+
+- **DeetsParty Jeopardy.** Wait for the Drawing session to finish and Aditya to resume. Then prototype one turn with placeholders in the playground. [Plan](ideas/party-jeopardy.md)
 
 - **DeetsParty race.** Review scoring, ties, bet limits and payouts before bringing back the four-game mode. [party.md](party.md)
 

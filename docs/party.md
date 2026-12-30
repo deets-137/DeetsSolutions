@@ -5,6 +5,8 @@ updated: 2026-12-30
 ---
 # DeetsParty
 
+Parked for after Drawing · [Jeopardy board, phone controls and question bank](ideas/party-jeopardy.md).
+
 ## Drawing playground
 
 Games → DeetsParty opens [the room lobby](../party/index.html). Create a
