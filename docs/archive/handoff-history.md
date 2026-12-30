@@ -950,3 +950,4 @@ One line each: date, what, and the commit's subject line (find it with `git log 
 - 2026-12-29 — Added live anonymous rooms, host roster locking, QR join and tab takeover. "Connect DeetsParty to the live room Worker and share lobby controls"
 - 2026-12-29 — Added automatic teams, bounded lobby fades and drawing through results. "Run the DeetsParty drawing round across connected players"
 - 2026-12-30 — Balanced sets, updated timers and fetch, and added live tallies, artist reveals and animated team scores on TV and phones. "Update DeetsParty drawing rounds, live voting and artist reveals"
+- 2026-12-30 — Built the placeholder trivia board, quizmaster phone and playground transition. "Run team trivia after Drawing in DeetsParty"

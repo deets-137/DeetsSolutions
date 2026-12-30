@@ -115,7 +115,7 @@
     const root=document.documentElement;
     bindFullscreen(root,$("fullscreen"),()=>root.classList.contains("dp-tv"),full=>{
       root.classList.toggle("dp-tv",full);
-      main.querySelector("h1").textContent=full ? D.tvTitle : S.name;
+      main.querySelector("h1").textContent=full && state?.game?.stage!=="quiz" ? D.tvTitle : S.name;
       $("fullscreen").textContent=full ? D.exitTV : D.fullscreen;
       window.scrollTo(0,0);
     });
@@ -181,6 +181,16 @@
     controls();
     connection.send(msg);
   }
+  async function judge(matchId,move) {
+    const res=await fetch(api+"/quiz/"+code,{
+      method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({...move,match:matchId,epoch,token:credential.token}),
+      signal:AbortSignal.timeout(10000)
+    });
+    const data=await res.json();
+    if (!res.ok) throw {code:data.error};
+    return data.quiz;
+  }
   function receive(msg) {
     if (ended) return;
     if (msg.type==="tally") {
@@ -232,7 +242,7 @@
           main.classList.add("dp-player");
           main.innerHTML='<strong id="status" role="status"></strong><section id="phone"></section>';
         }
-        match=partyMatch({main,isHost:role==="host",send,draft:packet=>connection.send(packet)});
+        match=partyMatch({main,isHost:role==="host",send,judge,draft:packet=>connection.send(packet)});
       }
       match.update(state,myId);
       controls();
@@ -242,6 +252,8 @@
     match?.stop();
     match=null;
     if (role==="host") {
+      $("start").hidden=false;
+      main.querySelector("h1").textContent=document.documentElement.classList.contains("dp-tv") ? D.tvTitle : S.name;
       const n=state.players.length;
       $("phase").textContent=D.lobby+" | "+n+" "+(n===1 ? S.player : D.players);
       for (const p of state.players) {

@@ -5,7 +5,7 @@ updated: 2026-12-30
 ---
 # DeetsParty
 
-Parked for after Drawing · [Jeopardy board, phone controls and question bank](ideas/party-jeopardy.md).
+After Drawing, try the [trivia board and quizmaster phone](ideas/party-jeopardy.md).
 
 ## Drawing playground
 

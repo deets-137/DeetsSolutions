@@ -1,14 +1,30 @@
 ---
-status: parked
-sources: []
+status: built
+sources: [party/quiz.mjs, party/quiz-ui.js, party-dev/drawing.js, party/match.js, party/rooms.js, party/fetch.js, party/checks.cjs]
 updated: 2026-12-30
 ---
 # DeetsParty · Jeopardy after Drawing
 
-Design only. Wait for the other session to finish [Drawing](../party.md#results)
-and for Aditya to resume this work. Start with a complete placeholder board.
-The family's questions can arrive later. This is separate from the original
-race playground's Tamil cinema trivia.
+## Try the playground
+
+Open [/party-dev/](../../party-dev/index.html). No account needed.
+
+- **Full night.** Join on the phone and add simulated players to reach six or
+  more, or use mocks alone. Select the future quizmaster's phone before Start
+  game. Draw, vote and finish all sets. Drawing's early advance controls can
+  speed this up. Choose Continue to trivia on the leaderboard. The phone
+  switches back to the original player, labelled Quizmaster. Switch to
+  another seat to check the passive view.
+- **Shortcut.** Test trivia with mocks fills the lobby to at least eight
+  players and uses the selected phone or the first player.
+- **Setup.** Confirm at least two teams and tap Open board. Teams with players
+  besides the quizmaster are checked by default. Solo players can play aloud
+  with a team. These choices leave Drawing's roster alone. From the full flow,
+  Return to Drawing results works until the board opens.
+- **Try a steal.** Pick A, then 200. Only the phone should show the answer.
+  Pass twice, award another team, correct the score and return to the board.
+  Check that the next picker follows the original picker. After all 25 tiles
+  choose Show results. End game on the TV returns to the lobby.
 
 ## One room, two games
 
@@ -42,7 +58,7 @@ are Aditya's decisions (2026-12-30).
 4. **Judge.** The host can award any team the full tile value, including on a
    steal, or choose nobody. Passing alone awards nothing. Record one outcome
    per tile. A correction should replace the previous award without moving
-   the turn again. Suggested controls include undo and question history.
+   the turn again. Undo pass restarts the previous attempt. History allows corrections.
 5. **Reveal.** Show the answer on TV with the recipient, points and updated
    score, or a neutral no-award result. Leave time for discussion. Only the
    host advances back to the board, even with timers enabled. After the last
@@ -62,18 +78,17 @@ again. The reveal never has a countdown.
 
 ## Mobile admin and room access
 
-Proposed route `/party/admin/`. Follow the [DeetsMusic admin](../support.md#the-admin-page)
-sign-in pattern. The Party Worker should verify Aditya's Deets account and
-room authorization for each privileged action. Keep regular Drawing rooms
-anonymous. The current [room rules](party-room.md) give the creating browser
-sole control. This proposal adds a trivia controller while preserving laptop
-ownership. A player seat, code or public QR grants no admin access.
+In [connected rooms](party-room.md), the laptop opts in at Drawing results.
+On the same phone used for Drawing, sign in to the owner account and tap
+Host on this phone. Controls open in the existing room without a second join.
 
-Proposed flow: associate the laptop's room with Aditya's account so his
-signed-in phone can find it automatically. Resolve how to authorize that
-association for an anonymously created room before building it. Keep
-unrevealed answers out of public site files and audience messages. Only the
-authorized controller needs the current answer before reveal.
+The Party Worker verifies the DeetsAccounts session and primary owner for
+every `POST /quiz/CODE`, then checks epoch, match and Drawing seat token.
+The first authorized sync binds the controller to that seat. Only the private
+reply includes the current answer before reveal. WebSocket snapshots carry
+the public view. Changes require the current revision. Refresh restores the
+controller through the seat and a fresh authorized sync. The laptop retains
+room ownership. See the private Worker README for required secrets.
 
 ## Question bank
 
@@ -93,44 +108,22 @@ The blank template was checked on 2026-12-30. Preserve its layout.
 | B3:B12 | Alternating Clue and Answer labels |
 | C3:G12 | Each clue sits directly above its answer in the same column |
 
-An optional offline script can later convert an export into the same bank
-format. Validate all five names, expected values and 25 complete pairs before
-replacing the bank. Keep real family content private. No in-game import,
-admin import UI, Google connection or required generation step.
+In the private DeetsParty repo, optional `import_quiz.py` converts a CSV
+export to an ignored Worker input. The playground keeps its placeholders.
+No runtime Google access or spreadsheet edits.
 
 ## Deets and Happy on TV
 
-Use only Aditya's existing hand-drawn frames (his call, 2026-12-30).
-No AI-generated frames or additional artwork. Reuse [the fetch scene](../../party/fetch.js)
-and existing sprite strips. Keep the phone focused on controls. These are
-optional staging ideas, and quiet idle poses are enough.
+Use only Aditya's hand-drawn frames (his call, 2026-12-30).
+[The fetch scene](../../party/fetch.js) keeps the pair still on the board.
+Deets throws along the bottom strip. Happy walks with the visible clock
+and reverses direction for steals. Pause and manual mode use sitting poses.
+Reveals and results use fetch, with team confetti for an award. Reduced
+motion uses still poses. Nothing waits for an animation.
 
-| Moment | Existing animation to try |
-| --- | --- |
-| Transition and board | Deets idles while Happy sits or walks along the bottom edge. |
-| Tile selection | Aim Deets' existing ball throw at the tile, then open the clue. |
-| Answering | Happy walks toward the ball alongside the visible clock. Reverse direction on steals. |
-| Pause or timer off | Happy sits or idles. Resume from the saved clock position. |
-| Reveal | Happy retrieves and drops the ball. Use existing confetti for an award. |
-| Results | Reuse the fetch loop. |
+## Defaults to playtest
 
-Drive movement from the game clock. Never delay a host action for animation.
-Keep scores and text clear, and use static poses with reduced motion.
-
-## When work resumes
-
-1. Recheck the finished Drawing results, timer and room protocol in both
-   repositories. Follow [game change radius](../games.md#change-radius--read-this-before-you-edit).
-   Prototype one full turn in the playground with the placeholder bank.
-2. Settle the remaining questions with Aditya before depending on them.
-   - At zero, should the clock alert the host and wait for a ruling
-     (suggested for an answer already in progress), or advance automatically?
-   - Who picks first? Four teams split 25 picks 7/6/6/6. Giving the last
-     Drawing team first pick was suggested. Decide how to handle unassigned
-     players and teams left empty when the quizmaster steps out.
-   - Keep separate results or combine games? Drawing averages up to 1,000
-     points per team. Agree on weighting before combining scores.
-3. Share turn rules across playground and Worker. Check wraparound, all teams
-   passing, full steals, overrides, duplicate taps, pause/off, the last tile
-   and the manual reveal exit. Test real reconnects, private answers and
-   unauthorized controls with the Worker and player phones disconnected.
+At zero the display waits for the host's ruling. The first active team starts
+unless the host changes the picker. With four teams the first gets seven picks
+and the others six. Trivia scores start at zero and have a separate leaderboard.
+Ties share rank. Test on physical phones and a TV before game night.

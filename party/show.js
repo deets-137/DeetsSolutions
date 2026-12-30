@@ -222,7 +222,8 @@ window.PartyShow=(()=>{
     const names=new Map(players.map(p=>[p.id,p.name]));
     const {individual,averages}=results;
     host.innerHTML=`
-      <div class="dp-actions"><button id="finish-close">${D.close}</button><button id="back">${D.back}</button></div>
+      <div class="dp-actions"><button id="finish-close">${D.close}</button><button id="back">${D.back}</button>
+        <button class="primary" id="start-quiz">${S.quiz.start}</button></div>
       <div class="dp-awards">
         <div class="dp-row"><div class="dp-presenter"></div><h3>${D.top}</h3><div class="dp-pup"></div></div>
         <div id="winners">${list(individual.slice(0,5),p=>`

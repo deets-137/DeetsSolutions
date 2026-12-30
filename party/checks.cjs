@@ -378,5 +378,58 @@ module.exports = ({createGame, applyAction, rounds, bonus, racePoints, mathRound
   assert.equal(players[3].team,null);
   const restored=shared.drawingGame(people,prompts,999999,{state:JSON.parse(JSON.stringify(drawing.snapshot()))});
   assert.deepEqual(restored.standings(),scores);
+  checkQuiz(assert);
   console.log("DeetsParty checks passed");
 };
+
+function checkQuiz(assert) {
+  const {quizStart,quizMove,quizView}=require("./quiz.mjs");
+  const q=quizStart([{id:1,team:0},{id:2,team:1},{id:3,team:null},{id:4,team:3}],1);
+  assert.deepEqual(q.teams,[1,3]);
+  let now=0;
+  const move=(action,data={})=>quizMove(q,{revision:q.revision,action,...data},now);
+  const view=()=>quizView(q,now);
+  assert(!move("begin",{teams:[1,1]}));
+  assert(move("begin",{teams:[0,1,2,3]}));
+  assert(move("picker",{team:3}));
+  assert(move("pick",{tile:1}));
+  assert(!move("pick",{tile:2}));
+  assert.equal(view().answer,undefined);
+  assert.equal(quizView(q,now,true).answer,"Answer A | 200");
+  now+=5000;
+  assert(move("timer",{timed:true,paused:true}));
+  now+=50000;
+  assert.equal(view().remaining,40000);
+  assert(move("pass"));
+  assert.equal(view().remaining,15000);
+  assert.equal(view().paused,false);
+  assert.equal(view().order[1],0);
+  assert(move("undo"));
+  assert(move("timer",{timed:false,paused:false}));
+  now+=60000;
+  assert.equal(view().remaining,45000);
+  assert(move("timer",{timed:true,paused:false}));
+  now+=47000;
+  assert.equal(view().remaining,0);
+  assert.equal(view().phase,"ask");
+  for(let i=0;i<3;i++) assert(move("pass"));
+  assert(!move("pass"));
+  assert(move("award",{team:null}));
+  assert.equal(view().answer,"Answer A | 200");
+  assert(!move("award",{team:1}));
+  assert(move("correct",{tile:1,team:2}));
+  assert(move("next"));
+  assert.equal(q.picker,0);
+  assert(!move("pick",{tile:1}));
+  for(let tile=0;tile<25;tile++) {
+    if(tile===1) continue;
+    assert(move("pick",{tile}));
+    assert(move("pass"));
+    assert(move("award",{team:view().order[1]}));
+    assert(move("next"));
+  }
+  assert.equal(view().phase,"results");
+  assert.equal(view().scores.reduce((a,b)=>a+b),7500);
+  assert(move("correct",{tile:1,team:null}));
+  assert.equal(view().scores.reduce((a,b)=>a+b),7300);
+}

@@ -57,6 +57,20 @@ window.partyFetch = (() => {
       grass();
       const w=canvas.width;
       const deets=Math.max(18,Math.round(w*.09)), home=deets+32;
+      if (scene?.stage==="quiz") {
+        const end=w-24, reverse=scene.reverse;
+        const progress=calm.matches || manual ? 0 : Math.min(1,elapsed/seconds);
+        const from=reverse ? end : home, to=reverse ? home : end;
+        const still=calm.matches || manual || scene.paused || progress===1;
+        if (!still && !reverse && elapsed<.5) sprite("throw_side",Math.floor(elapsed*8),deets,true);
+        else sprite("idle_down",0,deets);
+        if (still) sprite("sit_down",0,from+(to-from)*progress);
+        else walk("walk_side",from,to,progress);
+        const flight=still || reverse ? 1 : Math.min(1,Math.max(0,elapsed-.25));
+        if (elapsed>=.25 || flight===1)
+          ball(deets+10+(to-deets-10)*flight,37*(1-flight)+172*flight*(1-flight));
+        return;
+      }
       let playTime=seconds;
       if (scene && !calm.matches) {
         const {stage,entrance=1}=scene;

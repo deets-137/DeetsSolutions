@@ -179,3 +179,13 @@ The room now assigns teams and runs the drawing game with shared rules.
 room and drawings. Use the local Worker for testing the multiplayer game.
 
 The public room now supports drawing through results.
+
+## 2026-12-30: Quizmaster phone
+
+The [parked Jeopardy plan](party-jeopardy.md#mobile-admin-and-room-access)
+proposes a signed-in phone controller for the game after Drawing.
+
+Keep host controls on the laptop for now (his call, 2026-12-26). The host
+creates the room and starts the game. Aim for a passive display during play.
+
+The owner phone controls trivia after the laptop opts in.

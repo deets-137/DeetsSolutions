@@ -1,6 +1,8 @@
 // One in-memory room, with a switchable phone for local playtesting.
 "use strict";
-window.partyDrawing = function (main,S,{drawingGame,nextTeam}) {
+window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,quizView}) {
+  let quiz,stopRemote;
+  const Q=S.quiz;
   const D=S.drawing, E=window.PartyEngine;
   const $=id=>document.getElementById(id) || panel.querySelector("#"+id);
   const prompt=g=>S.prompts[g.prompt];
@@ -61,6 +63,7 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam}) {
           <div class="dp-actions">
             <button id="assign">${D.assign}</button>
             <button id="clear-teams">${D.clear}</button>
+            <button id="quick-quiz">${Q.quick}</button>
           </div>
         </div>
       </section>
@@ -127,7 +130,7 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam}) {
     const doc=panel.ownerDocument;
     const tv=presenting || tvPreview.getAttribute("aria-pressed")==="true";
     doc.documentElement.classList.toggle("dp-tv",tv);
-    doc.querySelector(".dp-host > h1").textContent=tv ? D.tvTitle : S.name+" · "+D.title;
+    doc.querySelector(".dp-host > h1").textContent=quiz ? S.name : tv ? D.tvTitle : S.name+" · "+D.title;
     doc.defaultView.scrollTo(0,0);
   }
   tvPreview.onclick=()=>{
@@ -192,6 +195,7 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam}) {
           tvPreview.disabled=false;
           E.teams.forEach(t=>page.style.setProperty("--gseat-"+t,window.DeetsColors.PRESETS[t]));
         } else {
+          E.teams.forEach(t=>page.style.setProperty("--gseat-"+t,window.DeetsColors.PRESETS[t]));
           phone=doc.createElement("section");
           phone.id="phone";
           page.replaceChildren(phone);
@@ -211,8 +215,8 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam}) {
   }
 
   function syncPicker() {
-    picker.replaceChildren(...players.map(p=>new Option(p.name,p.id)));
-    if (!game && players.length<80) picker.prepend(new Option(D.newPhone,-1));
+    picker.replaceChildren(...players.map(p=>new Option(quiz && p.id===human ? Q.host+" · "+p.name : p.name,p.id)));
+    if (!game && !quiz && players.length<80) picker.prepend(new Option(D.newPhone,-1));
     picker.value=selected;
   }
   function showRoster() {
@@ -266,6 +270,10 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam}) {
   $("clear-teams").onclick=()=>teams(false);
 
   function lobby() {
+    stopRemote?.();
+    quiz=stopRemote=null;
+    next.hidden=false;
+    layoutHost();
     clearInterval(interval);
     stopFetch?.();
     stopFetch=null;
@@ -368,7 +376,13 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam}) {
       reveal:game && game.index===game.groups.length-1 ? D.finish : D.break,rest:D.startVote,done:D.again})[stage];
     clock();
   }
-  next.onclick=()=>!game || game.stage==="done" ? start() : advance();
+  next.onclick=()=>{
+    if (!quiz) return !game || game.stage==="done" ? start() : advance();
+    quiz=null;
+    syncPicker();
+    layoutHost();
+    render();
+  };
   timer.onclick=()=>{
     timed=!timed;
     game?.setTimer(performance.now(),timed);
@@ -379,6 +393,10 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam}) {
     controls();
   };
   $("end").onclick=()=>{
+    if (quiz) {
+      if (quiz.phase==="results" || confirm(D.leave)) lobby();
+      return;
+    }
     const resume=timed && !game.paused;
     if (resume) game.setTimer(performance.now(),true,true);
     if (confirm(D.leave)) lobby();
@@ -400,8 +418,20 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam}) {
     return game.stage==="reveal" ? game.current.artists.map(id=>players[id].name) : undefined;
   }
   function showPhone() {
+    stopRemote?.();
+    stopRemote=null;
     picker.value=selected;
     phone.ownerDocument.defaultView.scrollTo(0,0);
+    if (quiz) {
+      if (selected!==human) {
+        phone.textContent=Q.watch;
+        return;
+      }
+      stopRemote=PartyQuiz.phone(phone,quizView(quiz,performance.now(),true),msg=>{
+        if (quizMove(quiz,msg,performance.now())) renderQuiz();
+      });
+      return;
+    }
     if (!game) return editPlayer(players[selected]);
     if (game.stage==="done") return recap();
     const g=game.current, id=selected, own=game.assignments[id];
@@ -465,6 +495,7 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam}) {
 
   function finale() {
     PartyShow.finale(host,studio,players,results,paint);
+    $("start-quiz").onclick=beginQuiz;
     $("back").onclick=lobby;
     $("finish-close").onclick=()=>{
       if (!confirm(D.reset)) return;
@@ -476,6 +507,35 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam}) {
       timed=true;
       lobby();
     };
+  }
+  $("quick-quiz").onclick=()=>{
+    if (game || quiz) return;
+    while (players.length<8) {
+      let suffix=players.length+1;
+      while (nameTaken(S.player+" "+suffix)) suffix++;
+      seat(S.player+" "+suffix,true);
+    }
+    human=selected<0 ? 0 : selected;
+    beginQuiz();
+  };
+  function beginQuiz() {
+    quiz=quizStart(players,human,timed);
+    selected=human;
+    syncPicker();
+    $("sim-controls").hidden=next.hidden=timer.hidden=pause.hidden=$("minimum").hidden=true;
+    $("end").hidden=false;
+    $("clock").textContent="";
+    $("phase").textContent=Q.title;
+    layoutHost();
+    renderQuiz();
+  }
+  function renderQuiz() {
+    timed=quiz.timed;
+    next.hidden=!game || quiz.phase!=="setup";
+    next.textContent=Q.return;
+    stopFetch?.();
+    stopFetch=PartyQuiz.tv(host,quizView(quiz,performance.now()));
+    showPhone();
   }
   function recap() {
     PartyShow.recap(phone,studio,players,results,selected,prompt(game.assignments[selected]),paint);

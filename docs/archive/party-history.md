@@ -256,3 +256,9 @@ glides the existing cards to their new positions. Reduced motion skips
 the glide. Dense rosters tighten spacing, then scroll if necessary.
 
 Automatic joins replace the initial picker. The local room service now runs the drawing game.
+
+## 2026-12-30: Trivia
+
+Parked for after Drawing · [Jeopardy board, phone controls and question bank](ideas/party-jeopardy.md).
+
+The placeholder board is playable in the playground.

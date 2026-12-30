@@ -10,8 +10,8 @@ Anyone can host at `/party/` without logging in. The private
 room and drawings at `party-api.deets.solutions`. Start with six or more players.
 [The playground](../party-dev/index.html) remains a single-browser simulation.
 
-The [parked Jeopardy plan](party-jeopardy.md#mobile-admin-and-room-access)
-proposes a signed-in phone controller for the game after Drawing.
+See [trivia after Drawing](party-jeopardy.md#mobile-admin-and-room-access)
+for the owner phone controller.
 
 ## Agreed flow · 2026-12-26
 
@@ -30,8 +30,8 @@ proposes a signed-in phone controller for the game after Drawing.
    reconnect to their seats throughout the game. Late arrivals wait for
    the lobby to reopen. Revisit this rule when discussing uneven teams.
 
-Keep host controls on the laptop for now (his call, 2026-12-26). The host
-creates the room and starts the game. Aim for a passive display during play.
+The laptop creates the room and controls Drawing (his call, 2026-12-26).
+After Drawing the laptop can enable trivia controls on the owner's phone.
 
 Only the browser profile that created the room can host it (his call,
 2026-12-26). The join code and QR never grant host privileges. There is

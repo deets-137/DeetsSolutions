@@ -26,6 +26,8 @@ Rules of the house: [CLAUDE.md](../CLAUDE.md). Run, ship, gotchas: [tooling.md](
 
 Top first. One line each: what, the first step, the doc.
 
+- **DeetsParty trivia.** Playtest the [mock phone and board](ideas/party-jeopardy.md) after Drawing. Before live use verify Worker owner secrets, sign-in and physical devices.
+
 - **DeetsParty rooms.** Playtest drawing on physical devices. Check burst submissions and reconnects under real party conditions. [Room flow](ideas/party-room.md)
 
 - **DeetsParty drawing.** Check the [playground](http://localhost:8787/party-dev/) Fullscreen button with Ocean held still. Intermittent hover flashing needs Aditya’s display. [party.md](party.md)
@@ -118,8 +120,6 @@ and Cities' disconnect and rejoin.
 still sets the inert `--title-underline: none` (clear it at the next PDF rebuild).
 
 ## Parked
-
-- **DeetsParty Jeopardy.** Wait for the Drawing session to finish and Aditya to resume. Then prototype one turn with placeholders in the playground. [Plan](ideas/party-jeopardy.md)
 
 - **DeetsParty race.** Review scoring, ties, bet limits and payouts before bringing back the four-game mode. [party.md](party.md)
 

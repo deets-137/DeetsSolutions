@@ -1,9 +1,11 @@
 // Live drawing view. Only the room advances time, accepts input and tallies votes.
 "use strict";
-window.partyMatch=function({main,isHost,send,draft}) {
+window.partyMatch=function({main,isHost,send,draft,judge}) {
   const {S}=window.PartyLobby,D=S.drawing,R=S.rooms,$=id=>document.getElementById(id);
   let g,players,me,screen,interval,stopFetch,draftTimer,until=0,blocked=false;
   let unsaved=false;
+  let stopped=false,judging=false,privateRevision=-1;
+  const Q=S.quiz;
   const drawings=[];
   const host=$("stage");
   const lobby=isHost ? Array.from(host.childNodes) : [];
@@ -71,6 +73,8 @@ window.partyMatch=function({main,isHost,send,draft}) {
   }
   function buttons() {
     const done=g.stage==="done";
+    $("start").hidden=false;
+    main.querySelector("h1").textContent=document.documentElement.classList.contains("dp-tv") ? D.tvTitle : S.name;
     $("minimum").hidden=true;
     $("phase").textContent=g.entries || g.stage==="rest" ? "" : D[g.stage];
     $("timer").hidden=done;
@@ -89,6 +93,7 @@ window.partyMatch=function({main,isHost,send,draft}) {
     host.dataset.stage=g.stage;
     if (g.stage==="done") {
       PartyShow.finale(host,studio,players,g.results,(c,id)=>paint(c,g.best.find(p=>p.id===id).ink));
+      $("start-quiz").onclick=()=>action("quiz");
       $("back").onclick=()=>action("end");
       $("finish-close").onclick=()=>{if(confirm(R.confirm)) send({type:"close"});};
     } else if (g.entries) {
@@ -120,11 +125,59 @@ window.partyMatch=function({main,isHost,send,draft}) {
         canVote ? choice=>{ if (active()) action("vote",{choice}); } : null,artistNames());
     } else PartyShow.phonePanel(phone,g.stage==="ready" ? D.ready : "",D.wait);
   }
+  function offerRemote(error="") {
+    const phone=$("phone");
+    phone.innerHTML=`<h2>${Q.title}</h2><p>${Q.watch}</p><button>${Q.remote}</button><p role="alert"></p>`;
+    phone.querySelector("p[role]").textContent=error;
+    phone.querySelector("button").onclick=()=>request({action:"sync"});
+  }
+  async function request(move) {
+    if (judging || stopped) return;
+    const phone=$("phone");
+    judging=phone.inert=true;
+    try {
+      const q=await judge(g.id,move);
+      if (stopped || g.stage!=="quiz") return;
+      privateRevision=q.revision;
+      stopFetch?.();
+      stopFetch=PartyQuiz.phone(phone,q,request);
+    } catch(e) {
+      if (stopped || g.stage!=="quiz") return;
+      stopFetch?.();
+      privateRevision=-1;
+      offerRemote(e.code==="owner" ? Q.owner : R[e.code] || R.unavailable);
+    } finally {
+      judging=phone.inert=false;
+    }
+  }
+  function trivia() {
+    clearInterval(interval);
+    interval=null;
+    if (isHost) {
+      stopFetch?.();
+      main.querySelector("h1").textContent=S.name;
+      $("phase").textContent=Q.title;
+      $("clock").textContent="";
+      $("minimum").hidden=$("timer").hidden=$("pause").hidden=$("start").hidden=true;
+      $("lock").hidden=$("close-room").hidden=true;
+      $("leave").hidden=false;
+      $("start").hidden=g.quiz.phase!=="setup";
+      $("start").textContent=Q.return;
+      stopFetch=PartyQuiz.tv(host,g.quiz);
+    } else if (g.controller && !judging && privateRevision<g.quiz.revision) {
+      request({action:"sync"});
+    } else if (!g.controller && g.quiz.phase!=="setup") {
+      $("phone").textContent=Q.watch;
+    } else if (!g.controller && screen!=="quiz") offerRemote();
+    screen="quiz";
+  }
   function update(state,id,receipt=false) {
     const fresh=g?.id!==state.game.id;
     g=state.game;
     players=state.players;
     me=id;
+    if (g.stage==="quiz") return trivia();
+    privateRevision=-1;
     // A private vote/submit receipt has no new clock sample.
     if (!receipt) until=performance.now()+g.remaining;
     const key=[g.id,g.stage,g.index,g.submitted,g.choice].join("/");
@@ -150,7 +203,7 @@ window.partyMatch=function({main,isHost,send,draft}) {
   function controls(busy) {
     blocked=busy;
     if (isHost) {
-      for (const button of main.querySelectorAll(".dp-controls button:not(#fullscreen),#back,#finish-close"))
+      for (const button of main.querySelectorAll(".dp-controls button:not(#fullscreen),#back,#finish-close,#start-quiz"))
         button.disabled=busy;
     } else {
       if (!busy && unsaved && !draftTimer) dirty();
@@ -158,6 +211,7 @@ window.partyMatch=function({main,isHost,send,draft}) {
     }
   }
   function stop() {
+    stopped=true;
     clearInterval(interval);
     clearTimeout(draftTimer);
     stopFetch?.();
@@ -168,7 +222,8 @@ window.partyMatch=function({main,isHost,send,draft}) {
     }
   }
   if (isHost) {
-    $("start").onclick=()=>g.stage==="done" ? action("again",{timed:g.timed}) : action("advance");
+    $("start").onclick=()=>g.stage==="quiz" ? action("cancelQuiz") :
+      g.stage==="done" ? action("again",{timed:g.timed}) : action("advance");
     $("timer").onclick=()=>action("timer",{timed:!g.timed,paused:false});
     $("pause").onclick=()=>action("timer",{timed:true,paused:!g.paused});
     $("leave").onclick=()=>{ if (confirm(D.leave)) action("end"); };

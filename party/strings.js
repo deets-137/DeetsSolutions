@@ -1,5 +1,17 @@
 window.PARTY_STRINGS = {
   name: "DeetsParty",
+  quiz:{
+    title:"[ph] Trivia",start:"[ph] Continue to trivia",remote:"[ph] Host on this phone",
+    ready:"[ph] Phones away",waiting:"[ph] Waiting for the quizmaster",watch:"[ph] Play along on the TV.",
+    owner:"[ph] Sign in with the owner account on your Drawing phone, then try again.",
+    teams:"[ph] Choose at least two teams",begin:"[ph] Open board",picks:"[ph] Picking",
+    answering:"[ph] Answering",steal:"[ph] Steal",time:"[ph] Time’s up",pass:"[ph] Pass to",
+    award:"[ph] Award",other:"[ph] Award another team",none:"[ph] No points",undo:"[ph] Undo pass",
+    cancel:"[ph] Cancel question",history:"[ph] History",correct:"[ph] Correct score",
+    categories:"[ph] Categories",category:"[ph] Category",answer:"[ph] Answer",board:"[ph] Return to board",
+    results:"[ph] Trivia results",finish:"[ph] Show results",host:"[ph] Quizmaster",
+    quick:"[ph] Test trivia with mocks",back:"[ph] Back",return:"[ph] Return to Drawing results"
+  },
   rooms:{
     minimum:"[ph] At least six players are needed.", stale:"[ph] This stage has already ended.",
     invalidPlay:"[ph] That action isn’t available now.", tooMany:"[ph] Drawing limit reached. Undo a stroke before continuing.",

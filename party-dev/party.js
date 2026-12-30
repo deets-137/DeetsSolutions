@@ -1,4 +1,5 @@
 import {drawingGame,nextTeam} from "../party/rules.mjs?v=2026-12-30n";
+import * as quizRules from "../party/quiz.mjs?v=2026-12-30q";
 // Only /party-dev/ loads this harness. Keep the original race available for regression checks.
 (() => {
   "use strict";
@@ -7,7 +8,7 @@ import {drawingGame,nextTeam} from "../party/rules.mjs?v=2026-12-30n";
   const S = window.PartyLobby.S;
   const main = document.querySelector(".party");
   E.teams.forEach(t => main.style.setProperty("--gseat-"+t, window.DeetsColors.PRESETS[t]));
-  if (!new URLSearchParams(location.search).has("race")) return window.partyDrawing(main,S,{drawingGame,nextTeam});
+  if (!new URLSearchParams(location.search).has("race")) return window.partyDrawing(main,S,{drawingGame,nextTeam,...quizRules});
   const $ = id => document.getElementById(id);
   const list = (items, render) => items.map(render).join("");
   const options = (items, value) => list(items, (label,i) =>
