@@ -1,6 +1,38 @@
 /* SOTD and Movies share the base card layouts in main.css. */
 .sotd__grid[data-view="full"] .song__head { overflow-wrap: anywhere; }
 
+/* Line rows already expose their state for keyboard and touch. Keep the
+   chevron in the same corner when the cover grows and the row opens. */
+.sotd__grid[data-view="line"] .song {
+  position: relative;
+  padding-inline-end: calc(var(--space-3) + var(--icon-glyph) + var(--space-2));
+}
+.sotd__grid[data-view="line"] .song::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset-inline-end: var(--space-4);
+  top: var(--space-6);
+  box-sizing: border-box;
+  width: calc(var(--icon-glyph) / 2);
+  aspect-ratio: 1;
+  border-right: calc(var(--icon-stroke) * 1px) solid currentColor;
+  border-bottom: calc(var(--icon-stroke) * 1px) solid currentColor;
+  color: var(--subtext);
+  translate: 0 -50%;
+  rotate: 45deg;
+  transform: translate(-20%, -20%);
+}
+.sotd__grid[data-view="line"] .song[aria-expanded="true"]::after {
+  rotate: 225deg;
+  color: var(--title);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sotd__grid[data-view="line"] .song::after {
+    transition: rotate var(--dur-med) var(--ease-ui), color var(--dur-med) var(--ease-ui);
+  }
+}
+
 /* In an expanded movie, override the collapsed row's two :not() filters
    so rewatch and watchlist badges come back alongside ratings and likes. */
 .sotd__grid--movies[data-view="line"] .movie.song--open .song__chip {
@@ -70,6 +102,7 @@
   .sotd__grid[data-view="line"] .song--open {
     flex-direction: column;
     align-items: center;
+    padding-inline-end: var(--space-4);
   }
   .sotd__grid[data-view="line"] .song--open .song__body {
     width: 100%;

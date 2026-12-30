@@ -319,6 +319,8 @@ SOTD and Movies load `styles/journals.css` after `main.css`. At 56rem and
 below, the toolbar menus span the panel even when the buttons wrap. Line
 view keeps the cover, title, artist or year, and duration or rating. Tap a
 row to show the remaining details below the cover.
+On both pages the Line view chevron follows the row's `aria-expanded`
+state. It points down when closed and up in the title color when open.
 
 Below 41rem the title wrapper uses `display: contents` so the toolbar
 stays pinned below the compact nav while the title scrolls away. From

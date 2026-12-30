@@ -52,7 +52,7 @@ after a deploy ([architecture.md](architecture.md), "Token stamps").
 | /deetsmusic/admin/ | chrome.css@2026-12-26, main.css@2026-12-26 | shared |
 | /deetsmusic/demo/ | chrome.css@2026-12-26, main.css@2026-12-26 | shared |
 | /mahjong/ | chrome.css@2026-12-26, table.css@2026-10-28, mahjong.css@2026-11-04c | shared |
-| /movies/ | chrome.css@2026-12-26, main.css@2026-12-26, journals.css@2026-12-29b | shared |
+| /movies/ | chrome.css@2026-12-26, main.css@2026-12-26, journals.css@2026-12-29c | shared |
 | /party-dev/ | chrome.css@2026-12-26, table.css@2026-10-28, party.css@2026-12-26u | shared |
 | /party/ | chrome.css@2026-12-26 | shared |
 | /poker/ | chrome.css@2026-12-26, table.css@2026-10-28, poker.css@2026-08-05 | shared |
@@ -61,7 +61,7 @@ after a deploy ([architecture.md](architecture.md), "Token stamps").
 | /privacy/deetsfilm/ | chrome.css@2026-12-26 | shared |
 | /profile/ | chrome.css@2026-12-26, main.css@2026-12-26 | shared |
 | /resume/ | chrome.css@2026-12-26, main.css@2026-12-26 | shared |
-| /sotd/ | chrome.css@2026-12-26, main.css@2026-12-26, journals.css@2026-12-29b | DIFFERENT (tmwqQJ83vS) |
+| /sotd/ | chrome.css@2026-12-26, main.css@2026-12-26, journals.css@2026-12-29c | DIFFERENT (tmwqQJ83vS) |
 
 "Pre-paint script" is the inline theme script that must be byte-identical on every page,
 with its hash in `_headers`' CSP (CLAUDE.md, "Never").

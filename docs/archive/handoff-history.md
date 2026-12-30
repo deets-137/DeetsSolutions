@@ -939,3 +939,4 @@ One line each: date, what, and the commit's subject line (find it with `git log 
 - 2026-12-26 — Reserved /party/ for rooms. "Move the DeetsParty playground to /party-dev/"
 - 2026-12-29 — Kept journal rows and toolbar menus within the phone screen. "Fit SOTD and Movies rows and menus to mobile screens"
 - 2026-12-29 — Kept both journal toolbars in reach while scrolling. "Pin the SOTD and Movies phone toolbars and enlarge touch targets"
+- 2026-12-29 — Added the approved indicator to expandable journal rows. "Show expansion chevrons in SOTD and Movies Line view"
