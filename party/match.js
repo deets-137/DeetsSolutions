@@ -182,8 +182,14 @@ window.partyMatch=function({main,isHost,send,draft,judge}) {
     if (!receipt) until=performance.now()+g.remaining;
     const key=[g.id,g.stage,g.index,g.submitted,g.choice].join("/");
     if (fresh) drawings[me]=[];
-    if (!isHost && g.stage==="draw" && g.ink && (fresh || g.submitted)) {
+    // A submit receipt reuses the last snapshot object. Its ink can be much
+    // older than the strokes the player submitted after reconnecting.
+    if (!receipt && !isHost && g.stage==="draw" && g.ink && (fresh || g.submitted)) {
       drawings[me]=unpack(g.ink);
+    }
+    if (!receipt && !fresh && !isHost && g.stage==="draw" && !g.submitted && state.type==="snapshot") {
+      // If the last draft went into a dead connection, send the current canvas again.
+      dirty();
     }
     if (isHost) buttons();
     if (screen!==key) {

@@ -139,9 +139,21 @@ index and absolute slot counts. Phones get their own private receipt and see
 totals at reveal. Return to lobby keeps the roster
 and clears sketches. Play again uses a fresh deck and a new game ID.
 
+With `reuseEntries: true` at join, each socket receives the drawings once
+per ballot. Timer updates and reveal can carry `reuseEntries: true` in the
+game in place of the sketches. Reuse only with matching game ID and ballot
+index. A fresh snapshot always includes the gallery. Older clients still
+receive full galleries. A returning artist resends local draft edits and
+keeps the submitted preview independent of any older snapshot.
+
 The site owns `party/rules.mjs`. In DeetsParty run `npm run vendor` to copy
 it and regenerate the prompt keys after edits. Verify with `npm run check:vendor`
 and `npm test`. Run `node party/engine.js` in DeetsSolutions.
+
+Then run `node stress.mjs` in DeetsParty for the local 8, 37 and 80 player
+rehearsals through trivia results. The 37-player case staggers submissions
+and votes, and tests late commands. Repeat with real devices on the venue
+network before relying on a player count.
 
 At reveal the room sends `artists` to the host and phones in the same slot
 order as `entries`. Resolve these IDs against the roster for display names.

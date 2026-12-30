@@ -10,7 +10,7 @@
   const api=local ? "http://127.0.0.1:"+port : "https://party-api.deets.solutions";
   const transport=DeetsTransport.create({
     api,allowOverride:false,joinErrors:["invalid","denied","locked","slow"],
-    joinFields:({tab,role,generation,team,epoch})=>({tab,role,generation,team,epoch})
+    joinFields:({tab,role,generation,team,epoch})=>({tab,role,generation,team,epoch,reuseEntries:true})
   });
   const home=new URL("/party/",location.origin);
   if (local) home.searchParams.set("partyPort",port);
@@ -222,6 +222,17 @@
       return;
     }
     if (!["snapshot","state"].includes(msg.type)) return;
+    if (msg.game?.reuseEntries) {
+      const previous=state?.game;
+      if (!previous?.entries || previous.id!==msg.game.id || previous.index!==msg.game.index) {
+        // Ask for a full snapshot instead of displaying a mismatched gallery.
+        connection.close();
+        pending=false;
+        connect();
+        return;
+      }
+      msg.game.entries=previous.entries;
+    }
     const first=!state;
     if (msg.type==="snapshot") {
       myId=msg.you;
