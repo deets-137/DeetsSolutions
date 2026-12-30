@@ -1,7 +1,7 @@
 ---
 status: sop
 sources: []
-updated: 2026-12-26
+updated: 2026-12-29
 ---
 # LESSONS — mistakes already paid for on this site
 
@@ -13,6 +13,11 @@ themselves live in [CLAUDE.md](../CLAUDE.md). This is the why behind some of
 them.
 
 ## Code
+
+- **Read the time unit before calling animate()** (2026-12-29). The glide
+  picker writes milliseconds and the normal token uses seconds. Multiplying
+  both by 1,000 made a 440ms DeetsParty fade take 440 seconds. Check
+  `ms` first and test both forms. See `PartyLobby.milliseconds`.
 
 - **Promote, don't copy (games).** The turn timer and the `--gseat` accent
   were each written twice before being promoted, and a bug rode along in

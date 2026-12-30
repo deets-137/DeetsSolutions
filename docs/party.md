@@ -1,6 +1,6 @@
 ---
-status: built
-sources: [party-dev/index.html, party/index.html, party/lobby.js, party/rooms.js, party/qr.js, party/engine.js, party/math.js, party/memory.js, party/art.js, party/finale.js, party/fetch.js, party/trivia.js, party/tamil.js, scripts/pull-trivia.py, scripts/trivia-tamil.json, party-dev/party.js, party-dev/drawing.js, party/party.css, party/strings.js, party/checks.cjs]
+status: live
+sources: [party-dev/index.html, party/index.html, party/lobby.js, party/rooms.js, party/rules.mjs, party/match.js, party/show.js, party/qr.js, party/engine.js, party/math.js, party/memory.js, party/art.js, party/finale.js, party/fetch.js, party/trivia.js, party/tamil.js, scripts/pull-trivia.py, scripts/trivia-tamil.json, party-dev/party.js, party-dev/drawing.js, party/party.css, party/strings.js, party/checks.cjs]
 updated: 2026-12-29
 ---
 # DeetsParty
@@ -10,25 +10,28 @@ updated: 2026-12-29
 Games → DeetsParty opens [the room lobby](../party/index.html). Create a
 room on the host and join with its four-letter code or QR. The host can
 lock the roster, reopen it and close the room. See [rooms](ideas/party-room.md).
+With at least six players, Start game locks the roster and begins drawing.
 
-[The drawing playground](../party-dev/index.html) remains a separate
-in-memory game. Its host and switchable phone share the live lobby's card
-renderer, form and TV controls. Refresh resets the playground. The live
-room stops at roster lock while multiplayer drawing is still pending.
+The multiplayer game and [the drawing playground](../party-dev/index.html)
+share rules, the lobby, drawing tools, gallery and results. The playground
+simulates other phones in memory. Refresh resets it. For real socket testing,
+use the local Worker URL described in [rooms](ideas/party-room.md).
 
 ### Playtest
 
 The playground opens on individual drawing (his call, 2026-12-29).
-The lobby starts empty. Choose New phone, enter a unique display name,
-optionally choose Team 1–4 and tap Join. Each join adds one player. Use
+The lobby starts empty. Choose New phone, enter a unique display name
+and tap Join. Each player receives a team automatically. After joining,
+switch teams or choose No team while the lobby is open (his call, 2026-12-29). Use
 the phone picker to save edits or join again as another player. The host
 count follows the roster (his call, 2026-12-29). Start game opens at six
 players. The host has no kick control for this in-person game.
 
-The lobby stacks cards in four columns with team counts and matching
-borders. Players without a team share a row underneath. Moving teams
-glides the existing cards to their new positions. Reduced motion skips
-the glide. Dense rosters tighten spacing, then scroll if necessary.
+The four team stacks show counts and full-color outlines. Players without
+a team appear as plain names below the divider. New cards fade in by join order.
+The last fade starts within two fade durations, even for 80 players.
+A team change glides the affected card. Dense rows resize together to
+avoid overlap. Reduced motion skips both animations.
 
 Show the total in the lobby heading and keep set numbers for voting and
 reveals. Team headings pair a dot with the name and count. For DeetsParty,
@@ -59,6 +62,13 @@ allows native fullscreen. Otherwise it fills the tab and follows window
 resizes, including manual maximization. Exit or Escape returns to the
 selected preview size without resetting the game. The phone and mock
 controls are outside the TV view.
+
+For the local playground fullscreen hover test, the outer page and phone
+pause ambient motion behind the TV. The host keeps Ocean visible and still.
+Compare with `/party-dev/?movingOcean=1` to run the host waves alone. Escape
+restores the previous motion settings. Dev · TV view inside the preview and
+the room page still follow Vibe. The cause of intermittent flashing on
+Aditya’s display is unconfirmed.
 
 Start game locks the roster and shuffles players independently of teams.
 Everyone draws once on the same clock. For n players, make ceil(n/4) sets of

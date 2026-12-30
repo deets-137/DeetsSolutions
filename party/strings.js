@@ -1,6 +1,8 @@
 window.PARTY_STRINGS = {
   name: "DeetsParty",
   rooms:{
+    minimum:"[ph] At least six players are needed.", stale:"[ph] This stage has already ended.",
+    invalidPlay:"[ph] That action isn’t available now.", tooMany:"[ph] Drawing limit reached. Undo a stroke before continuing.",
     create:"[ph] Create room", host:"[ph] Host on this screen", enter:"[ph] Join on your phone",
     room:"[ph] Room", code:"[ph] Room code", open:"[ph] Continue", lock:"[ph] Lock roster",
     unlock:"[ph] Reopen lobby", locked:"[ph] The roster is locked.", close:"[ph] Close room",
@@ -114,7 +116,7 @@ window.PARTY_STRINGS = {
     back:"[ph] Return to lobby", close:"[ph] Close room", end:"[ph] End game",
     leave:"[ph] End this game and return to the lobby?", reset:"[ph] Clear this local room and its players?",
     players:"[ph] Players", set:"[ph] Set", name:"[ph] Display name",
-    duplicate:"[ph] Pick a unique name.", none:"[ph] None", assign:"[ph] Dev · Assign teams",
+    duplicate:"[ph] Pick a unique name.", none:"[ph] No team", assign:"[ph] Dev · Assign teams",
     clear:"[ph] Clear teams", teams:"[ph] Team averages", optional:"[ph] Team (optional)",
     on:"[ph] Turn timer on", off:"[ph] Turn timer off", manual:"[ph] Timer off",
     pause:"[ph] Pause timer", resume:"[ph] Resume timer", paused:"[ph] Paused",

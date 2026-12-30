@@ -209,3 +209,20 @@ and a switchable phone. Refresh resets the room. There is no room service yet.
 See [room flow](ideas/party-room.md) for the separate multiplayer proposal.
 
 The lobby has a Worker. Drawing is still simulated.
+
+## 2026-12-29: Automatic teams and multiplayer drawing
+
+[The drawing playground](../party-dev/index.html) remains a separate
+in-memory game. Its host and switchable phone share the live lobby's card
+renderer, form and TV controls. Refresh resets the playground. The live
+room stops at roster lock while multiplayer drawing is still pending.
+
+The lobby starts empty. Choose New phone, enter a unique display name,
+optionally choose Team 1–4 and tap Join. Each join adds one player. Use
+
+The lobby stacks cards in four columns with team counts and matching
+borders. Players without a team share a row underneath. Moving teams
+glides the existing cards to their new positions. Reduced motion skips
+the glide. Dense rosters tighten spacing, then scroll if necessary.
+
+Automatic joins replace the initial picker. The local room service now runs the drawing game.

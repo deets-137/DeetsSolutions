@@ -19,13 +19,19 @@ window.PartyLobby = (()=>{
   function buildForm(phone,p) {
     phone.innerHTML=`<form class="dp-box" id="join">
       <label for="name">${D.name}</label><input id="name" maxlength="24" required autocomplete="off">
-      <label for="team">${D.optional}</label><select id="team">${list([null,...E.teams],t=>
+      <label for="team" ${p ? "" : "hidden"}>${D.optional}</label><select id="team" ${p ? "" : "hidden"}>${list([null,...E.teams],t=>
         `<option value="${t ?? ""}">${teamName(t)}</option>`)}</select>
       <small role="alert" id="name-error"></small>
       <button type="submit" class="primary" id="join-button">${p ? D.joined : D.join}</button>
     </form>`;
   }
-  const cards=new WeakMap();
+  // The site tokens use seconds, but the local motion picker writes milliseconds.
+  function milliseconds(style,property) {
+    const value=style.getPropertyValue(property).trim();
+    const time=parseFloat(value);
+    return Number.isFinite(time) && time>0 ? time*(value.endsWith("ms") ? 1 : 1000) : 0;
+  }
+  const cards=new WeakMap(), nextFade=new WeakMap();
   function stackTeams(roster,players) {
     const doc=roster.ownerDocument, win=doc.defaultView;
     const motion=win.matchMedia("(prefers-reduced-motion: no-preference)").matches;
@@ -33,10 +39,11 @@ window.PartyLobby = (()=>{
     // Measure in the host viewport. A second move starts wherever the first
     // glide has reached, even if the laptop preview itself is scaled.
     const previousCards=roster.querySelectorAll(".dp-member");
-    if (motion) previousCards.forEach(card=>before.set(card,card.getBoundingClientRect()));
-    previousCards.forEach(card=>card.getAnimations().forEach(animation=>animation.cancel()));
-
-    const groups=[[],[],[],[],[]];
+    if (motion) previousCards.forEach(card=>before.set(card,{
+      rect:card.getBoundingClientRect(),stack:card.parentElement
+    }));
+    if (!motion) previousCards.forEach(card=>card.getAnimations().forEach(animation=>animation.cancel()));
+    const groups=[[],[],[],[],[]],arrivals=[],moves=[];
     for (const player of players) {
       let card=cards.get(player);
       if (!card) {
@@ -45,29 +52,53 @@ window.PartyLobby = (()=>{
         cards.set(player,card);
       }
       if (card.textContent!==player.name) card.textContent=card.title=player.name;
-      groups[player.team ?? 4].push(card);
+      const team=player.team ?? 4, old=before.get(card);
+      if (!old) arrivals.push(card);
+      else if (old.stack.parentElement!==roster.children[team]) {
+        card.getAnimations().forEach(animation=>animation.cancel());
+        moves.push(card);
+      }
+      groups[team].push(card);
     }
     groups.forEach((members,i)=>{
       const group=roster.children[i];
       group.hidden=i===4 && !members.length;
       group.querySelector("b").textContent=members.length;
-      group.querySelector("ul").replaceChildren(...members);
+      const stack=group.querySelector("ul");
+      // Keep unchanged cards mounted so another join can't interrupt a fade.
+      const keep=new Set(members);
+      for (const child of Array.from(stack.children)) if (!keep.has(child)) child.remove();
+      members.forEach((card,j)=>{
+        if (stack.children[j]!==card) stack.insertBefore(card,stack.children[j] || null);
+      });
     });
     const rows=Math.max(...groups.slice(0,4).map(g=>g.length))+Math.ceil(groups[4].length/4);
     roster.style.setProperty("--rows",Math.max(1,rows));
     roster.classList.toggle("dp-dense",rows>12);
     if (!motion) return;
     const style=win.getComputedStyle(roster);
-    const duration=parseFloat(style.getPropertyValue("--dur-glide"))*1000;
+    const duration=milliseconds(style,"--dur-glide");
     const easing=style.getPropertyValue("--ease-glide").trim();
-    const after=groups.flat().map(card=>[card,card.getBoundingClientRect()]);
+    if (arrivals.length) {
+      const fade=milliseconds(style,"--dur-med"), now=win.performance.now();
+      const spacing=Math.min(fade/5,2*fade/Math.max(1,arrivals.length-1));
+      let delay=Math.max(0,(nextFade.get(roster) || 0)-now);
+      for (const card of arrivals) {
+        // Even an 80-player burst finishes in at most three fade durations.
+        delay=Math.min(2*fade,delay);
+        card.animate([{opacity:0},{opacity:1}],{
+          delay,duration:fade,easing:style.getPropertyValue("--ease-ui").trim(),fill:"backwards"
+        });
+        delay+=spacing;
+      }
+      nextFade.set(roster,now+delay);
+    }
+    // A whole batch may change the row height. Never translate the old rows
+    // over newly occupied slots while the stack compacts.
+    const after=moves.map(card=>[card,card.getBoundingClientRect()]);
     for (const [card,rect] of after) {
       const old=before.get(card);
-      if (!old) {
-        card.animate([{opacity:0,transform:"scale(.95)"},{opacity:1,transform:"none"}],{duration,easing});
-        continue;
-      }
-      const dx=old.left-rect.left, dy=old.top-rect.top;
+      const dx=old.rect.left-rect.left, dy=old.rect.top-rect.top;
       if (dx || dy) card.animate([
         {transform:`translate(${dx}px,${dy}px)`},{transform:"none"}
       ],{duration,easing});
@@ -108,5 +139,5 @@ window.PartyLobby = (()=>{
     document.addEventListener("webkitfullscreenchange",syncFullscreen);
     return leaveTV;
   }
-  return {S,buildRoster,buildForm,stackTeams,bindFullscreen};
+  return {S,buildRoster,buildForm,stackTeams,bindFullscreen,milliseconds};
 })();

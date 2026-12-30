@@ -1,13 +1,14 @@
 ---
 status: live
-sources: [party/index.html, party/rooms.js, party/qr.js, party/lobby.js, games/transport.js]
+sources: [party/index.html, party/rooms.js, party/rules.mjs, party/match.js, party/show.js, party/qr.js, party/lobby.js, games/transport.js]
 updated: 2026-12-29
 ---
 # DeetsParty rooms
 
-Anyone can host at `/party/` without logging in. The lobby uses the private
-[DeetsParty Worker](https://github.com/deets-137/DeetsParty) at
-`party-api.deets.solutions`. Drawing remains in [the playground](../party-dev/index.html).
+Anyone can host at `/party/` without logging in. The private
+[DeetsParty Worker](https://github.com/deets-137/DeetsParty) owns the
+room and drawings at `party-api.deets.solutions`. Start with six or more players.
+[The playground](../party-dev/index.html) remains a single-browser simulation.
 
 ## Agreed flow · 2026-12-26
 
@@ -16,10 +17,9 @@ Anyone can host at `/party/` without logging in. The lobby uses the private
    display takes no player seat.
 2. Everyone, including the organizer, joins on a phone by scanning the QR
    code or entering the room code at `/party/`. Joining needs no account.
-3. Each player enters a display name and can optionally pick a team. The
-   TV shows four team columns and counts, with unaffiliated players below
-   (his call, 2026-12-29). Players can edit their own names and switch
-   teams while the lobby is open. The TV updates live.
+3. Enter a unique display name. Joining assigns a team automatically.
+   While the lobby is open, anyone can change their name, switch teams
+   or choose No team (his call, 2026-12-29). The TV updates live.
 4. Team selection is unrestricted. Even if everyone picks the same team,
    the lobby accepts those choices. No forced shuffle or balance check.
 5. Start locks the roster, names and team assignments until the room
@@ -104,24 +104,38 @@ case-insensitively. The current test ceiling is 80 players.
   handles ping, reconnect, version gaps and wake checks. Snapshots include
   the viewer's ID. Public state contains names, team choices, IDs, roster
   lock and version. Only the sender receives its acknowledgement.
-- The room stores membership and the deadline in SQLite. A single alarm
-  rechecks inactivity. Lock roster is the host's test for the future game
-  start. Reopen lobby retains all seats and the same code.
+- SQLite stores the roster, game state and individual sketches. A single
+  alarm follows the next phase deadline or room expiry. Manual and paused
+  stages retain the room expiry. Host controls remain on the laptop.
 - To test locally, run `npm run play` in DeetsParty and `npm run dev` in
   DeetsSolutions. Open `/party/?partyPort=PORT` on the site server using
   the printed loopback Worker port. Test other players in separate profiles.
 
-## Planned automatic teams
+## Automatic teams
 
-For an automatic join, let the Worker pick a team inside the same room
-operation that checks the lock and unique name and persists the new player.
-Count the current roster after each accepted join. Choose a smallest team,
-rotating among ties. Do not await a network call between the count and write.
-A duplicate or reconnect keeps its existing assignment. Explicit team
-choices and No team remain available. Never rebalance existing players.
-Test simultaneous batches of 40, 41 and 80, join retries and a lock during
-a burst. From an empty lobby, automatic team counts should differ by at
-most one. The current picker still uses explicit choices.
+The room chooses a smallest team after checking the name and roster lock,
+rotating through ties. Count and save in one synchronous operation. An
+existing seat keeps its assignment on retry and reconnect. A manual move
+changes the counts used for the next join without moving anybody else.
+
+## Drawing protocol
+
+Start requires at least six players and locks the roster. The Worker owns
+prompt assignment, timing, votes, scores and rematches. The timer can be
+paused or disabled. Early submissions lock drawings. Drafts arrive at most
+about once every 300 ms. At the deadline the latest received draft counts,
+so an offline or last-moment stroke can be missing. Submit sends the full
+drawing. Each packet has at most 512 strokes and 6,000 sampled points.
+
+Only an artist sees their prompt while drawing. A reconnect restores that
+artist's saved sketch. Each vote carries the game, stage and ballot index.
+The room sends anonymous drawings in slot order, rejects self-votes and
+retries, and withholds counts until reveal. Return to lobby keeps the roster
+and clears sketches. Play again uses a fresh deck and a new game ID.
+
+The site owns `party/rules.mjs`. In DeetsParty run `npm run vendor` to copy
+it and regenerate the prompt keys after edits. Verify with `npm run check:vendor`
+and `npm test`. Run `node party/engine.js` in DeetsSolutions.
 
 ## First test with real devices
 
@@ -139,9 +153,9 @@ Try a taken name on join and on rename. Check the toast on the requesting
 phone and verify that the TV roster stays unchanged. Race two phones for
 one free name and check that only one succeeds.
 
-Once Start is available, try joining, renaming and switching teams after
-Start. Verify that all three fail while a returning phone can still reclaim
-its seat. Return to the lobby and verify that all three actions work again.
+Use six players to test joining, renaming and switching teams after Start.
+Verify all three fail while a returning phone can still reclaim its seat.
+Return to the lobby and verify that all three actions work again.
 
 Check that End Game preserves the code and roster. Close Room and verify
 that old host and player sessions cannot resume the room. Use a simulated
@@ -151,8 +165,5 @@ Open the host URL in another browser and verify it has no host controls.
 
 ## Next
 
-Agree on when to default to automatic assignment. Wire drawing submission,
-room clocks, private prompts, anonymous ballots and score delivery next.
-
-See [DeetsParty](../party.md) for the current mock and the earlier ideas
-about delivering timed challenges once rooms work.
+Exercise drawing and vote bursts on slower networks before choosing a
+production capacity. See [DeetsParty](../party.md) for the rules and timer controls.

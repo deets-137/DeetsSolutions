@@ -663,7 +663,7 @@
   color: var(--title);
 }
 .dp-live #join, .dp-live #phone { max-width: 26rem; width: 100%; margin-inline: auto; }
-.dp-live.dp-host #stage {
+.dp-live.dp-host #stage[data-stage="lobby"] {
   grid-template-columns: minmax(10rem,20%) minmax(0,1fr);
   align-content: stretch;
   gap: var(--space-4);
@@ -680,9 +680,12 @@
 .dp-live #join-site { overflow-wrap: anywhere; }
 .dp-live #qr { width: min(100%,22rem); height: auto; image-rendering: pixelated; }
 .dp-live #members { min-width: 0; min-height: 0; }
+.dp-live #status:empty { display: none; }
+.dp-live #gallery { align-self: start; }
+.dp-tv .dp-live #gallery { align-self: stretch; }
 .dp-tv .dp-live #roster { height: 100%; }
 @media (max-width: 56rem) {
-  .dp-live.dp-host #stage { grid-template-columns: minmax(0,1fr); }
+  .dp-live.dp-host #stage[data-stage="lobby"] { grid-template-columns: minmax(0,1fr); }
   .dp-live #join-card { grid-template-columns: minmax(0,9rem) minmax(0,1fr); align-items: center; }
   .dp-live.dp-host #roster { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .dp-live #roster .dp-solo ul { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -712,8 +715,19 @@
 #tv-preview[aria-pressed="true"]::before { visibility: visible; }
 .dp-screen iframe { display: block; border: 0; max-width: none; transform-origin: top left; }
 #scaled { overflow: clip; margin-inline: auto; }
-#scaled.dp-expanded { position: fixed; inset: 0; z-index: 1; }
+#scaled.dp-expanded { position: fixed; inset: 0; z-index: 1; background: var(--canvas); }
 #scaled.dp-expanded #host-preview { width: 100%; height: 100%; }
+/* Fullscreen playground only. Keep Ocean's artwork in place while the
+   host controls repaint. Release the hidden previews' animation layers. */
+html.dp-behind-tv :is(.ocean__bob,.ocean__train,.storm__strike,.storm__hold),
+html.dp-still-sea :is(.ocean__bob,.ocean__train) {
+  animation-play-state: paused;
+  will-change: auto;
+}
+html:is(.dp-behind-tv,.dp-still-sea) :is(.ocean__train,.ocean__neon,.ocean__glow) {
+  transition: none;
+  will-change: auto;
+}
 html:has(#scaled.dp-expanded) { overflow: hidden; scrollbar-gutter: auto; }
 body:has(#scaled.dp-expanded) > :is(.site-header,.dg-pill) { visibility: hidden; }
 #sim-controls:not([hidden]) { display: grid; gap: var(--space-2); }
@@ -825,7 +839,7 @@ body:has(.dp-player) .site-dock > .settings { margin: 0; align-self: center; }
   gap: var(--space-2);
   color: var(--text);
   font: var(--fw-nav) 1em/1.4 var(--font-body);
-  padding-inline: var(--space-1);
+  padding: 0 var(--space-1) var(--space-1);
 }
 #roster h3::before, .dp-team > header strong::before {
   content: "";
@@ -847,9 +861,9 @@ body:has(.dp-player) .site-dock > .settings { margin: 0; align-self: center; }
 #roster .dp-solo ul { grid-template-columns: repeat(4,minmax(0,1fr)); }
 .dp-member {
   padding: var(--space-1) var(--space-3);
-  border: 2px solid var(--team);
+  border: 1px solid color-mix(in srgb,var(--team) 82%,var(--border));
   border-radius: var(--radius-control);
-  background: var(--surface);
+  background: color-mix(in srgb,var(--team) 8%,var(--surface));
   text-align: center;
   font-weight: var(--fw-nav);
   line-height: 1.35;
@@ -858,7 +872,8 @@ body:has(.dp-player) .site-dock > .settings { margin: 0; align-self: center; }
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-#roster.dp-dense ul { row-gap: var(--space-1); }
+#roster.dp-dense ul { row-gap: var(--space-1); grid-auto-rows: var(--seat-height); }
+#roster .dp-column, #roster .dp-solo { min-width: 0; }
 html:not(.dp-tv) #roster.dp-dense { height: var(--roster-height); }
 #winners strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .dp-print.dp-best {
@@ -973,13 +988,15 @@ html.dp-tv { scrollbar-gutter: auto; }
   grid-template-rows: auto minmax(0,1fr);
 }
 .dp-tv #roster { max-height: none; }
-#roster.dp-dense { container-type: size; --roster-head: 2.25em; }
-#roster.dp-dense:has(.dp-solo:not([hidden])) { --roster-head: 5em; }
+#roster.dp-dense { container-type: size; --roster-head: 2em; }
+#roster.dp-dense:has(.dp-solo:not([hidden])) { --roster-head: 3.5em; }
+#roster.dp-dense ul {
+  --seat-height: clamp(1.45em,calc((100cqh - var(--roster-head)) / var(--rows) - var(--space-1)),2.35em);
+}
 #roster.dp-dense .dp-member {
   padding-block: 0;
-  /* Allow one row per player after headings, inter-row gaps and the two borders.
-     An especially crowded team can still scroll without shrinking the text. */
-  line-height: clamp(1.1em,calc((100cqh - var(--roster-head)) / var(--rows) - var(--space-2)),2em);
+  min-height: 0;
+  line-height: calc(var(--seat-height) - 2px);
 }
 .dp-tv #gallery {
   container-type: size;

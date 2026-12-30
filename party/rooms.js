@@ -22,7 +22,7 @@
   const randomKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,"0")).join("");
   const tab=randomKey(), identities=new Map();
   let code="", epoch="", role="", key="", credential, connection, ended=false, offline=false;
-  let state, myId, pending=false, checking, editing=false;
+  let state, myId, pending=false, checking, editing=false, match, timed=true;
   main.classList.add("party","dp-drawing","dp-live");
   DeetsColors.PRESETS.slice(0,4).forEach((c,t)=>main.style.setProperty("--gseat-"+t,c));
   const notify=(message,kind="warn")=>DeetsToast.push({kind,text:message});
@@ -38,6 +38,7 @@
     if (ended) return;
     ended=true;
     clearInterval(checking);
+    match?.stop();
     connection?.close();
     if (reason==="closed" && read()?.epoch===epoch) localStorage.removeItem(key);
     document.documentElement.classList.remove("dp-tv");
@@ -87,11 +88,16 @@
     main.classList.add("dp-host");
     main.innerHTML=`<h1>${S.name}</h1>
       <section id="host" class="dp-box">
-        <div class="dp-row"><h2 id="phase" aria-live="polite"></h2><strong id="status"></strong></div>
+        <div class="dp-row"><h2 id="phase" aria-live="polite"></h2><strong id="clock" role="timer"></strong><strong id="status"></strong></div>
         <div class="dp-row dp-controls">
-          <button id="fullscreen">${D.fullscreen}</button>
           <div class="dp-actions">
-            <button id="close-room">${R.close}</button><button class="primary" id="lock"></button>
+            <button id="timer"></button><button id="pause" hidden></button>
+            <button id="fullscreen">${D.fullscreen}</button>
+          </div>
+          <div class="dp-actions">
+            <small id="minimum">${D.minimum}</small><button id="leave" hidden>${D.end}</button>
+            <button id="close-room">${R.close}</button><button id="lock"></button>
+            <button class="primary" id="start">${D.start}</button>
           </div>
         </div>
         <div id="stage" data-stage="lobby">
@@ -137,16 +143,30 @@
       const name=$("name").value.trim(),team=$("team").value==="" ? null : Number($("team").value);
       if (!name) return notify(R.invalid);
       if (connection) send({type:"edit",name,team});
-      else connect({name,team,create:true});
+      else connect({name,create:true});
     };
     controls();
   }
   function controls() {
     if (ended || !$("status")) return;
     const blocked=offline || pending;
+    if (match) {
+      $("status").textContent=offline ? R.offline : "";
+      match.controls(blocked);
+      return;
+    }
     $("status").textContent=offline ? R.offline : state?.locked ? R.locked :
       role==="player" && state ? R.joined : "";
     if (role==="host") {
+      $("timer").hidden=$("lock").hidden=$("close-room").hidden=false;
+      $("pause").hidden=$("leave").hidden=true;
+      $("minimum").hidden=state.players.length>=6;
+      $("start").disabled=blocked || state.players.length<6;
+      $("start").textContent=D.start;
+      $("start").onclick=()=>send({type:"start",timed});
+      $("timer").disabled=blocked;
+      $("timer").textContent=timed ? D.off : D.on;
+      $("timer").onclick=()=>{ timed=!timed; controls(); };
       $("lock").textContent=state.locked ? R.unlock : R.lock;
       $("lock").disabled=$("close-room").disabled=blocked;
     } else {
@@ -163,12 +183,23 @@
   }
   function receive(msg) {
     if (ended) return;
+    if (msg.type==="progress" || msg.type==="accepted") {
+      const g=state?.game;
+      if (!match || !g || g.id!==msg.match) return;
+      if (msg.type==="progress") return match.progress(msg.count);
+      pending=false;
+      if (msg.action==="submit") g.submitted=true;
+      if (msg.action==="vote" && g.index===msg.index) g.choice=msg.choice;
+      match.update(state,myId,true);
+      controls();
+      return;
+    }
     if (msg.type==="replaced" || msg.type==="closed") return finish(msg.type);
     if (msg.type==="error") {
       if (msg.code==="no-table") return finish("closed");
       pending=false;
       controls();
-      notify(message(msg));
+      notify(match && msg.code==="invalid" ? R.invalidPlay : message(msg));
       if ($("name-error")) $("name-error").textContent=message(msg);
       return;
     }
@@ -183,9 +214,26 @@
       offline=false;
       pending=false;
     }
+    if (msg.ack || state?.game?.stage!==msg.game?.stage) pending=false;
     state=msg;
+    if (first && role==="host") hostView();
+    if (msg.game) {
+      timed=msg.game.timed;
+      if (!match) {
+        if (role==="player") {
+          main.classList.add("dp-player");
+          main.innerHTML='<strong id="status" role="status"></strong><section id="phone"></section>';
+        }
+        match=partyMatch({main,isHost:role==="host",send,draft:packet=>connection.send(packet)});
+      }
+      match.update(state,myId);
+      controls();
+      return;
+    }
+    const returning=!!match;
+    match?.stop();
+    match=null;
     if (role==="host") {
-      if (first) hostView();
       const n=state.players.length;
       $("phase").textContent=D.lobby+" | "+n+" "+(n===1 ? S.player : D.players);
       for (const p of state.players) {
@@ -195,7 +243,7 @@
       stackTeams($("roster"),[...identities.values()]);
     } else {
       const me=state.players.find(p=>p.id===myId);
-      if (first || msg.ack || msg.type==="snapshot") playerView(me);
+      if (first || returning || msg.ack || msg.type==="snapshot") playerView(me);
       if (msg.ack) notify(R.saved,"success");
     }
     if (msg.ack) pending=false;

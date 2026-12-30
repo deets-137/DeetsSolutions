@@ -26,9 +26,9 @@ Rules of the house: [CLAUDE.md](../CLAUDE.md). Run, ship, gotchas: [tooling.md](
 
 Top first. One line each: what, the first step, the doc.
 
-- **DeetsParty rooms.** Review automatic team assignment, then wire multiplayer drawing to the lobby. [Room flow](ideas/party-room.md)
+- **DeetsParty rooms.** Playtest drawing on physical devices. Check burst submissions and reconnects under real party conditions. [Room flow](ideas/party-room.md)
 
-- **DeetsParty drawing.** More UI edits after room wiring. Use Dev · TV view in the [playground](http://localhost:8787/party-dev/) for side-by-side tests. [party.md](party.md)
+- **DeetsParty drawing.** Check the [playground](http://localhost:8787/party-dev/) Fullscreen button with Ocean held still. Intermittent hover flashing needs Aditya’s display. [party.md](party.md)
 
 - **Music Publishing, Owners and counts.** Set up the first browser, pin its public key in the app and Worker, then migrate D1 before the Worker rollout. See [support](support.md#signed-announcements).
 

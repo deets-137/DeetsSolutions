@@ -40,7 +40,7 @@ window.partyMath = function ({demo,players, human, playerName, S, onReady, finis
     if (!before) return;
     const bounds=grid.getBoundingClientRect();
     const style=getComputedStyle(grid);
-    const duration=parseFloat(style.getPropertyValue("--dur-glide"))*1000;
+    const duration=PartyLobby.milliseconds(style,"--dur-glide");
     const easing=style.getPropertyValue("--ease-ui").trim();
     cards.forEach(c=>c.getAnimations().forEach(a=>a.cancel()));
     const after=cards.map(c=>c.getBoundingClientRect());

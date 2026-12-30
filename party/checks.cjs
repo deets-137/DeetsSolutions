@@ -342,5 +342,19 @@ module.exports = ({createGame, applyAction, rounds, bonus, racePoints, mathRound
     if (auto.stage==="rest") auto.advance(0);
   }
   assert.equal(auto.stage,"done");
+  const shared=require("./rules.mjs");
+  const players=[];
+  let cursor=0;
+  for(let i=0;i<80;i++) {
+    const team=shared.nextTeam(players,cursor);
+    assert.equal(team,i%4);
+    players.push({id:i,team});
+    cursor=(team+1)%4;
+  }
+  players[3].team=null;
+  assert.equal(shared.nextTeam(players,cursor),3);
+  assert.equal(players[3].team,null);
+  const restored=shared.drawingGame(people,prompts,999999,{state:JSON.parse(JSON.stringify(drawing.snapshot()))});
+  assert.deepEqual(restored.standings(),scores);
   console.log("DeetsParty checks passed");
 };

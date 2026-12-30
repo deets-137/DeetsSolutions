@@ -948,3 +948,4 @@ One line each: date, what, and the commit's subject line (find it with `git log 
 - 2026-12-29 — Added side-by-side TV testing, stable host controls and team stacks without kicking. "Preview the TV layout beside the phone and group DeetsParty players by team"
 - 2026-12-29 — Simplified the lobby heading and team labels, then queued room wiring. "Make drawing the default DeetsParty playground with host and phone previews"
 - 2026-12-29 — Added live anonymous rooms, host roster locking, QR join and tab takeover. "Connect DeetsParty to the live room Worker and share lobby controls"
+- 2026-12-29 — Added automatic teams, bounded lobby fades and drawing through results. "Run the DeetsParty drawing round across connected players"

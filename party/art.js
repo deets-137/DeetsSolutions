@@ -24,7 +24,7 @@ window.partyStudio = function (S,drawings,panel=document.getElementById("phone")
       else stroke.points.forEach((p,i)=>segment(ctx,stroke.color,stroke.points[i-1] || p,p));
     }
   }
-  function sketch(id,enabled,onSubmit) {
+  function sketch(id,enabled,onSubmit,changed) {
     panel.insertAdjacentHTML("beforeend",`<div class="dp-studio"><canvas id="sketch" width="800" height="600" aria-label="${S.sketch}"></canvas>
         <div class="dp-pens"><div class="dp-ink">${colors.map((c,i)=>`
           <button aria-label="${names[i]}" title="${names[i]}" style="--ink:${c}">
@@ -49,12 +49,14 @@ window.partyStudio = function (S,drawings,panel=document.getElementById("phone")
     $("art-undo").onclick=()=>{
       if (pointer!==null || !enabled()) return;
       strokes.pop();
+      changed?.();
       replay(ctx,strokes);
       tools();
     };
     $("art-clear").onclick=()=>{
       if (pointer!==null || !enabled()) return;
       strokes.push({clear:true});
+      changed?.();
       blank(ctx);
       tools();
     };
@@ -69,6 +71,7 @@ window.partyStudio = function (S,drawings,panel=document.getElementById("phone")
         segment(ctx,stroke.color,prev || point,point);
         stroke.points.push(point);
       }
+      changed?.();
     }
     canvas.onpointerdown=e=>{
       if (pointer!==null || !e.isPrimary || e.button!==0 || !enabled()) return;

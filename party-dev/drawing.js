@@ -1,15 +1,17 @@
 // One in-memory room, with a switchable phone for local playtesting.
-window.partyDrawing = function (main,S) {
-  "use strict";
+"use strict";
+window.partyDrawing = function (main,S,{drawingGame,nextTeam}) {
   const D=S.drawing, E=window.PartyEngine;
   const $=id=>document.getElementById(id) || panel.querySelector("#"+id);
-  const teamName=t=>t===null ? D.none : S.team+" "+(t+1);
   const prompt=g=>S.prompts[g.prompt];
   const letters=D.labels;
-  const color=t=>t===null ? "var(--title)" : "var(--gseat-"+t+")";
-  const percent=row=>(row.points/10)+"%";
-  const list=(items,fn)=>items.map(fn).join("");
   const players=[];
+  let cursor=0;
+  function seat(name,mock) {
+    const team=nextTeam(players,cursor);
+    cursor=(team+1)%4;
+    players.push({id:players.length,name,team,mock});
+  }
   let game, studio, drawings, results, stopFetch, interval;
   let selected=-1, timed=true, previous=[], manual=new Set(), human;
   main.classList.add("dp-drawing");
@@ -84,6 +86,8 @@ window.partyDrawing = function (main,S) {
   const monitors=[[D.air,1440,900],[D.desktop,1280,800],[D.desktop,1920,1080]];
   const monitor=$("monitor"), display=$("display");
   const screenBox=$("scaled"), fullscreen=$("fullscreen"), tvPreview=$("tv-preview");
+  // Compare host motion on the same computer without touching shared Vibe settings.
+  const movingOcean=new URLSearchParams(location.search).get("movingOcean")==="1";
   let presenting=false;
   monitor.replaceChildren(...monitors.map(([label,w,h],i)=>new Option(label+" · "+w+" × "+h,i)));
   function fitHost() {
@@ -131,6 +135,11 @@ window.partyDrawing = function (main,S) {
   };
   function present(full) {
     presenting=full;
+    // The surrounding playground and phone are still mounted behind the TV.
+    // Neither needs to animate a second scene while the host fills the screen.
+    document.documentElement.classList.toggle("dp-behind-tv",full);
+    phone.ownerDocument.documentElement.classList.toggle("dp-behind-tv",full);
+    panel.ownerDocument.documentElement.classList.toggle("dp-still-sea",full && !movingOcean);
     screenBox.classList.toggle("dp-expanded",full);
     fullscreen.textContent=full ? D.exitTV : D.fullscreen;
     fitHost();
@@ -240,7 +249,7 @@ window.partyDrawing = function (main,S) {
       const id=players.length;
       let suffix=id+1, name=S.player+" "+suffix;
       while (nameTaken(name)) name=S.player+" "+(++suffix);
-      players.push({id,name,team:null,mock:true});
+      seat(name,true);
     }
     if (selected<0 && players.length===80) selected=0;
     showRoster();
@@ -291,8 +300,10 @@ window.partyDrawing = function (main,S) {
       }
       if (!p) {
         selected=players.length;
-        p={id:selected,mock:false};
-        players.push(p);
+        seat(name,false);
+        showRoster();
+        showPhone();
+        return;
       }
       p.name=input.value=name;
       p.team=team.value==="" ? null : Number(team.value);
@@ -305,7 +316,7 @@ window.partyDrawing = function (main,S) {
     if (players.length<6) return;
     if (selected<0) selected=0;
     $("sim-controls").hidden=true;
-    game=E.drawingGame(players,Object.keys(S.prompts),performance.now(),{timed,previous});
+    game=drawingGame(players,Object.keys(S.prompts),performance.now(),{timed,previous});
     syncPicker();
     previous=game.groups.map(g=>g.prompt);
     human=selected;
@@ -372,25 +383,10 @@ window.partyDrawing = function (main,S) {
     else studio.sample(ctx,g.artists.indexOf(id),g.prompt);
   }
   function gallery(parent,interactive) {
-    const g=game.current, reveal=game.stage==="reveal";
-    const highest=Math.max(...g.counts);
-    parent.innerHTML=list(g.artists,(_,i)=>{
-      const best=reveal && highest>0 && g.counts[i]===highest;
-      const tag=interactive ? "button" : "div";
-      const label=interactive ? `aria-label="${D.letter.replace("{choice}",letters[i])}"` : "";
-      return `<${tag} class="dp-print${best ? " dp-best" : ""}" ${label}>
-        ${studio.canvasTag}<span class="dp-row"><strong>${letters[i]}</strong>
-        ${best ? `<small>${D.best}</small>` : ""}
-        ${reveal ? `<b>${S.votes} · ${g.counts[i]}</b>` : ""}</span></${tag}>`;
-    });
-    const voter=selected, ballot=game.index;
-    g.artists.forEach((artist,i)=>{
-      const tile=parent.children[i];
-      paint(tile.querySelector("canvas"),artist);
-      if (interactive) tile.onclick=()=>{
-        if (selected===voter && game.vote(ballot,voter,i,performance.now())) showPhone();
-      };
-    });
+    const g=game.current, voter=selected, ballot=game.index;
+    PartyShow.gallery(parent,studio,g.artists,game.stage==="reveal" ? g.counts : null,paint,interactive ? i=>{
+      if (selected===voter && game.vote(ballot,voter,i,performance.now())) showPhone();
+    } : null);
   }
 
   function showPhone() {
@@ -456,35 +452,12 @@ window.partyDrawing = function (main,S) {
   }
 
   function finale() {
-    const {individual,averages}=results;
-    host.innerHTML=`
-      <div class="dp-actions"><button id="close-room">${D.close}</button><button id="back">${D.back}</button></div>
-      <div class="dp-awards">
-        <div class="dp-row"><div class="dp-presenter"></div><h3>${D.top}</h3><div class="dp-pup"></div></div>
-        <div id="winners">${list(individual.slice(0,5),p=>`
-          <div>${studio.canvasTag}<strong>#${p.place} · <span></span></strong><b>${p.points} · ${percent(p)}</b></div>`)}</div>
-        <div class="dp-confetti" aria-hidden="true">${list(Array.from({length:32}),(_,i)=>
-          `<i style="--x:${i*31%100}%;--fall:${i%7};--team:${color(i%4)}"></i>`)}</div>
-      </div>
-      ${averages.length ? `<h3>${D.teams}</h3><div class="dp-averages">${list(averages,t=>`
-        <div class="dp-place" style="--team:${color(t.team)}" data-place="${t.place}">
-          <b>#${t.place}</b><span class="dp-label">${teamName(t.team)}</span><b>${t.points}</b></div>`)}</div>` : ""}
-      <h3 id="all-players">${S.leaderboard} · ${players.length}</h3>
-      <div class="dp-ranking" tabindex="0" role="region" aria-labelledby="all-players">
-        <table><thead><tr>${list([S.rank,S.player,S.votes,D.share,D.points],s=>`<th scope="col">${s}</th>`)}</tr></thead>
-        <tbody>${list(individual,p=>`<tr><td>#${p.place}</td><th scope="row"></th>
-          <td>${p.votes}/${p.total}</td><td>${percent(p)}</td><td><b>${p.points}</b></td></tr>`)}</tbody></table>
-      </div>`;
-    host.querySelectorAll("tbody th").forEach((el,i)=>{ el.textContent=players[individual[i].id].name; });
-    Array.from($("winners").children).forEach((tile,i)=>{
-      const id=individual[i].id;
-      tile.querySelector("span").textContent=players[id].name;
-      paint(tile.querySelector("canvas"),id);
-    });
+    PartyShow.finale(host,studio,players,results,paint);
     $("back").onclick=lobby;
-    $("close-room").onclick=()=>{
+    $("finish-close").onclick=()=>{
       if (!confirm(D.reset)) return;
       players.length=0;
+      cursor=0;
       previous=[];
       selected=-1;
       $("size").value=40;
@@ -493,16 +466,7 @@ window.partyDrawing = function (main,S) {
     };
   }
   function recap() {
-    const p=results.individual.find(row=>row.id===selected);
-    const team=results.averages.find(row=>row.team===p.team);
-    phone.innerHTML=`<h3>${S.recap}</h3>
-      <div class="dp-wallet"><div>${S.rank}<b>#${p.place} / ${players.length}</b></div>
-        <div>${D.points}<b>${p.points}</b></div></div>
-      <strong>${prompt(game.assignments[selected])}</strong>${studio.canvasTag}
-      <div class="dp-row">${S.artVotes}<b>${p.votes} / ${p.total}</b></div>
-      <div class="dp-row">${D.share}<b>${percent(p)}</b></div>
-      ${team ? `<div class="dp-row">${teamName(p.team)} · ${S.teamPlace}<b>#${team.place}</b></div>` : ""}`;
-    paint(phone.querySelector("canvas"),selected);
+    PartyShow.recap(phone,studio,players,results,selected,prompt(game.assignments[selected]),paint);
   }
   panel.inert=true;
   mount(desktop,"host",$("retry-host"));

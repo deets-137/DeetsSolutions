@@ -127,3 +127,50 @@ the current room state.
   drawing storage and rematch balances after the lobby works.
 
 The room Worker now owns the lobby and reconnects. Aditya chose code or QR admission and newest-tab takeover.
+
+## 2026-12-29: Automatic teams and multiplayer drawing
+
+Anyone can host at `/party/` without logging in. The lobby uses the private
+[DeetsParty Worker](https://github.com/deets-137/DeetsParty) at
+`party-api.deets.solutions`. Drawing remains in [the playground](../party-dev/index.html).
+
+3. Each player enters a display name and can optionally pick a team. The
+   TV shows four team columns and counts, with unaffiliated players below
+   (his call, 2026-12-29). Players can edit their own names and switch
+   teams while the lobby is open. The TV updates live.
+
+- The room stores membership and the deadline in SQLite. A single alarm
+  rechecks inactivity. Lock roster is the host's test for the future game
+  start. Reopen lobby retains all seats and the same code.
+
+## Planned automatic teams
+
+For an automatic join, let the Worker pick a team inside the same room
+operation that checks the lock and unique name and persists the new player.
+Count the current roster after each accepted join. Choose a smallest team,
+rotating among ties. Do not await a network call between the count and write.
+A duplicate or reconnect keeps its existing assignment. Explicit team
+choices and No team remain available. Never rebalance existing players.
+Test simultaneous batches of 40, 41 and 80, join retries and a lock during
+a burst. From an empty lobby, automatic team counts should differ by at
+most one. The current picker still uses explicit choices.
+
+Once Start is available, try joining, renaming and switching teams after
+Start. Verify that all three fail while a returning phone can still reclaim
+its seat. Return to the lobby and verify that all three actions work again.
+
+## Next
+
+Agree on when to default to automatic assignment. Wire drawing submission,
+room clocks, private prompts, anonymous ballots and score delivery next.
+
+See [DeetsParty](../party.md) for the current mock and the earlier ideas
+about delivering timed challenges once rooms work.
+
+The room now assigns teams and runs the drawing game with shared rules.
+
+## 2026-12-29: Multiplayer release
+
+room and drawings. Use the local Worker for testing the multiplayer game.
+
+The public room now supports drawing through results.
