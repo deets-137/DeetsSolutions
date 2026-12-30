@@ -1,7 +1,7 @@
 ---
 status: sop
 sources: []
-updated: 2026-12-26
+updated: 2026-12-29
 ---
 # Deets.Solutions — Handoff
 
@@ -56,9 +56,6 @@ Top first. One line each: what, the first step, the doc.
 6. **UI port steps 5 and 7.** Step 5: one shared synchronous `js/prepaint.js` instead of
    the 22 inline pre-paint scripts (mind the `RETIRED` / `R` rule and the CSP hash).
    Step 7: the arrow-key pass. [ui-direction.md](ui-direction.md)
-7. **SOTD and Movies' toolbar never pins on a phone.** Its sticky is scoped to
-   `.sotd__bar` (title + toolbar), so it scrolls away with the title.
-   [architecture.md](architecture.md), "Page bar"
 8. **A phone can take a game seat it can't play.** Below 56rem it can type a code and sit,
    then gets "needs a wider screen" while holding a seat that never turns bot. Shared
    shell. First step: check it still happens. [games.md](games.md)

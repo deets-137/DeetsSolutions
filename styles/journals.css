@@ -7,11 +7,45 @@
   display: inline-block;
 }
 
+/* With the title and toolbar stacked, the short title wrapper would
+   otherwise stop the sticky toolbar as soon as the title scrolls away. */
+@media (width < 41rem) {
+  .sotd__bar { display: contents; }
+  .sotd__title { margin-bottom: var(--space-3); }
+  .sotd-toolbar { margin-bottom: var(--space-4); }
+  .sotd-toolbar .tb-ctrl { flex: 1 1 auto; }
+  .sotd-toolbar .tb-pill {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 22rem) {
+  .sotd-toolbar, .sotd-toolbar .tb-pill { gap: var(--space-1); }
+  .sotd-toolbar .tb-pill__caret { display: none; }
+}
+
+@media (max-width: 56rem), (pointer: coarse) {
+  .sotd-toolbar :is(button, .filter-check, input:not([type="checkbox"])) {
+    min-height: var(--pick-h);
+  }
+  .sotd-toolbar button { min-width: var(--pick-h); }
+
+  /* Leave room for the pinned panel, including a second row of buttons.
+     The menu scrolls independently once the page can scroll no further. */
+  .sotd-toolbar .tb-pop {
+    max-height: calc(100dvh - var(--journal-top, var(--space-2)) - 100% - var(--space-5));
+    overflow-y: auto;
+  }
+}
+
 @media (max-width: 56rem) {
+  .sotd { --journal-top: calc(var(--compact-bar-h) + var(--space-4)); }
   /* A pill can be anywhere on either row. Anchor its menu to the whole
      sticky panel (the toolbar on phones, the title bar on tablets). */
   .sotd__bar,
   .sotd-toolbar { flex-wrap: wrap; }
+  .sotd-toolbar .tb-pill { padding-inline: var(--space-1); }
   .sotd-toolbar .tb-ctrl { position: static; }
   .sotd-toolbar .tb-pop {
     inset-inline: 0;
@@ -47,5 +81,5 @@
 
 @media (min-width: 41rem) and (max-width: 56rem) {
   /* Here the whole panel pins. Keep it clear of the compact nav. */
-  .sotd__bar { top: calc(var(--compact-bar-h) + var(--space-4)); }
+  .sotd__bar { top: var(--journal-top); }
 }

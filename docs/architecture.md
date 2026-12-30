@@ -320,6 +320,11 @@ below, the toolbar menus span the panel even when the buttons wrap. Line
 view keeps the cover, title, artist or year, and duration or rating. Tap a
 row to show the remaining details below the cover.
 
+Below 41rem the title wrapper uses `display: contents` so the toolbar
+stays pinned below the compact nav while the title scrolls away. From
+41rem the title and toolbar pin together. Compact screens and coarse
+pointers use the page picker's minimum height for toolbar controls.
+
 ### Movies (`movies/`)
 
 A Letterboxd film log in the same shape. `movies.json` is generated from a
