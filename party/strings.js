@@ -121,7 +121,7 @@ window.PARTY_STRINGS = {
     on:"[ph] Turn timer on", off:"[ph] Turn timer off", manual:"[ph] Timer off",
     pause:"[ph] Pause timer", resume:"[ph] Resume timer", paused:"[ph] Paused",
     ready:"[ph] Get ready", draw:"[ph] Draw", vote:"[ph] Vote", reveal:"[ph] Results",
-    rest:"[ph] Take a breather", done:"[ph] Leaderboard", next:"[ph] Next set",
+    done:"[ph] Leaderboard", next:"[ph] Next set",
     startDraw:"[ph] Start drawing", startVote:"[ph] Start vote", show:"[ph] Reveal votes",
     break:"[ph] Start break", finish:"[ph] Show leaderboard",
     phones:"[ph] Draw on your phone", wait:"[ph] Watch the TV", points:"[ph] Points",

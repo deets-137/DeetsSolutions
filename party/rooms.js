@@ -183,6 +183,14 @@
   }
   function receive(msg) {
     if (ended) return;
+    if (msg.type==="tally") {
+      const g=state?.game;
+      if (role==="host" && g?.stage==="vote" && g.id===msg.match && g.index===msg.index) {
+        g.voteCounts=msg.counts;
+        PartyShow.tally($("stage"),msg.counts);
+      }
+      return;
+    }
     if (msg.type==="progress" || msg.type==="accepted") {
       const g=state?.game;
       if (!match || !g || g.id!==msg.match) return;

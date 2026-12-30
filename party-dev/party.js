@@ -1,4 +1,4 @@
-import {drawingGame,nextTeam} from "../party/rules.mjs?v=2026-12-30c";
+import {drawingGame,nextTeam} from "../party/rules.mjs?v=2026-12-30n";
 // Only /party-dev/ loads this harness. Keep the original race available for regression checks.
 (() => {
   "use strict";

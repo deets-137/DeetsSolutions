@@ -1,7 +1,7 @@
 ---
 status: live
 sources: [party/index.html, party/rooms.js, party/rules.mjs, party/match.js, party/show.js, party/qr.js, party/lobby.js, games/transport.js]
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # DeetsParty rooms
 
@@ -129,13 +129,23 @@ drawing. Each packet has at most 512 strokes and 6,000 sampled points.
 
 Only an artist sees their prompt while drawing. A reconnect restores that
 artist's saved sketch. Each vote carries the game, stage and ballot index.
-The room sends anonymous drawings in slot order, rejects self-votes and
-retries, and withholds counts until reveal. Return to lobby keeps the roster
+The room sends anonymous drawings in slot order and rejects self-votes and
+retries. During voting only the host receives totals. Host snapshots include
+`voteCounts`, and each accepted vote sends a `tally` with the match ID, ballot
+index and absolute slot counts. Phones get their own private receipt and see
+totals at reveal. Return to lobby keeps the roster
 and clears sketches. Play again uses a fresh deck and a new game ID.
 
 The site owns `party/rules.mjs`. In DeetsParty run `npm run vendor` to copy
 it and regenerate the prompt keys after edits. Verify with `npm run check:vendor`
 and `npm test`. Run `node party/engine.js` in DeetsSolutions.
+
+At reveal the room sends `artists` to the host and phones in the same slot
+order as `entries`. Resolve these IDs against the roster for display names.
+During reveal the host alone receives `awards`. Slots contain team and points
+in ballot order, with no artist IDs. The totals sum settled awards through
+this set. Rebuild them from the ballots on reconnect so replaying a screen
+cannot award points twice.
 
 ## First test with real devices
 

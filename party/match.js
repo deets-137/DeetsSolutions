@@ -72,7 +72,7 @@ window.partyMatch=function({main,isHost,send,draft}) {
   function buttons() {
     const done=g.stage==="done";
     $("minimum").hidden=true;
-    $("phase").textContent=D[g.stage]+(["vote","reveal"].includes(g.stage) ? " · "+D.set+" "+(g.index+1)+"/"+g.total : "");
+    $("phase").textContent=g.entries || g.stage==="rest" ? "" : D[g.stage];
     $("timer").hidden=done;
     $("timer").textContent=g.timed ? D.off : D.on;
     $("pause").hidden=done || !g.timed;
@@ -82,22 +82,22 @@ window.partyMatch=function({main,isHost,send,draft}) {
     $("start").textContent=({ready:D.startDraw,draw:D.startVote,vote:D.show,rest:D.startVote,
       reveal:g.index===g.total-1 ? D.finish : D.break,done:D.again})[g.stage];
   }
+  function artistNames() {
+    return g.artists?.map(id=>players.find(p=>p.id===id)?.name);
+  }
   function hostStage() {
     host.dataset.stage=g.stage;
     if (g.stage==="done") {
       PartyShow.finale(host,studio,players,g.results,(c,id)=>paint(c,g.best.find(p=>p.id===id).ink));
       $("back").onclick=()=>action("end");
       $("finish-close").onclick=()=>{if(confirm(R.confirm)) send({type:"close"});};
-    } else if (g.stage==="draw") {
-      host.innerHTML=`<div class="dp-interlude"><div><h2>${D.phones}</h2><p id="submissions"></p></div>
-        <canvas id="fetch-scene" aria-hidden="true"></canvas></div>`;
-      stopFetch=partyFetch($("fetch-scene"),performance.now(),60);
     } else if (g.entries) {
-      host.innerHTML=`<h2>${S.prompts[g.prompt]}</h2><div id="gallery"></div>`;
-      PartyShow.gallery($("gallery"),studio,g.entries,g.counts,paint);
+      PartyShow.ballot(host,studio,g.entries,paint,g.index,g.total,S.prompts[g.prompt],
+        g.counts ?? g.voteCounts ?? g.entries.map(()=>0),
+        {reveal:g.stage==="reveal",names:artistNames(),awards:g.awards,remaining:g.remaining});
     } else {
-      host.innerHTML=`<div class="dp-interlude"><h2>${g.stage==="ready" ? D.phones :
-        D.next+" · "+(g.index+2)+"/"+g.total}</h2><div class="dp-pup" aria-hidden="true"></div></div>`;
+      stopFetch=PartyShow.interlude(host,g.index,g.total,g.duration ?? g.remaining,()=>
+        !g.timed ? null : g.paused ? g.remaining : Math.max(0,until-performance.now()));
     }
   }
   function playerStage() {
@@ -116,10 +116,9 @@ window.partyMatch=function({main,isHost,send,draft}) {
       const canVote=g.stage==="vote" && g.slot<0 && g.choice===undefined;
       const message=g.slot>=0 ? S.noVote+" · "+D.labels[g.slot] :
         g.choice!==undefined ? D.picked.replace("{choice}",D.labels[g.choice]) : canVote ? S.favorite : D.reveal;
-      phone.innerHTML+=`<h3>${subject}</h3><p>${message}</p><div class="dp-ballot"></div>`;
-      PartyShow.gallery(phone.querySelector(".dp-ballot"),studio,g.entries,g.counts,paint,
-        canVote ? choice=>{ if (active()) action("vote",{choice}); } : null);
-    } else phone.innerHTML+=`<h3>${D[g.stage]}</h3><p>${D.wait}</p>`;
+      PartyShow.phoneBallot(phone,subject,message,studio,g.entries,g.counts,paint,
+        canVote ? choice=>{ if (active()) action("vote",{choice}); } : null,artistNames());
+    } else PartyShow.phonePanel(phone,g.stage==="ready" ? D.ready : "",D.wait);
   }
   function update(state,id,receipt=false) {
     const fresh=g?.id!==state.game.id;
@@ -136,14 +135,14 @@ window.partyMatch=function({main,isHost,send,draft}) {
     if (isHost) buttons();
     if (screen!==key) {
       screen=key;
-      stopFetch?.();
+      stopFetch?.(g.stage==="vote");
       stopFetch=null;
       clearTimeout(draftTimer);
       draftTimer=null;
       unsaved=false;
       if (isHost) hostStage();
       else playerStage();
-    }
+    } else if (isHost && g.stage==="vote" && g.voteCounts) PartyShow.tally(host,g.voteCounts);
     progress(g.submittedCount);
     tick();
     if (!interval) interval=setInterval(tick,150);

@@ -5,6 +5,11 @@ updated: 2026-12-26
 ---
 # DeetsParty room history
 
+## 2026-12-30: Host tallies
+
+The room sends anonymous drawings in slot order, rejects self-votes and
+retries, and withholds counts until reveal. Return to lobby keeps the roster
+
 ## 2026-12-26: Host controls
 
 - Where should host controls live? How does the organizer recover them if

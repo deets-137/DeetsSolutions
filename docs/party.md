@@ -1,7 +1,7 @@
 ---
 status: live
 sources: [party-dev/index.html, party/index.html, party/lobby.js, party/rooms.js, party/rules.mjs, party/match.js, party/show.js, party/qr.js, party/engine.js, party/math.js, party/memory.js, party/art.js, party/finale.js, party/fetch.js, party/trivia.js, party/tamil.js, scripts/pull-trivia.py, scripts/trivia-tamil.json, party-dev/party.js, party-dev/drawing.js, party/party.css, party/strings.js, party/checks.cjs]
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # DeetsParty
 
@@ -46,6 +46,11 @@ Both previews use the real `/party/` page in separate same-origin frames.
 The host defaults to a 1440 × 900 laptop viewport scaled to fit, with a
 100% view and two desktop sizes. The phone starts at 390 × 844 CSS pixels.
 Its header keeps Deets and Vibe above the join panel (his call, 2026-12-29).
+On phones the voting and results panel puts the clock beside the prompt,
+with voting status and pictures below. Each picture has an inverted letter
+at top left. Only the reveal adds the inverted vote count at bottom right.
+During the five-second break the
+phone keeps the clock and TV reminder. The host shows the next set number.
 Change sizes or rotate the phone without reloading. The playground keeps
 its controls outside both frames. Check touch, safe areas and browser
 controls on physical phones once rooms are available.
@@ -70,21 +75,41 @@ restores the previous motion settings. Dev · TV view inside the preview and
 the room page still follow Vibe. The cause of intermittent flashing on
 Aditya’s display is unconfirmed.
 
-Start game locks the roster and shuffles players independently of teams.
+Start game locks the roster. On start and rematch, spread each team's artists
+as evenly as possible across sets. A team appears at most once per set unless
+it has more players than there are sets. Spread solo players evenly too.
+Shuffle the artists within each set and preserve assignments on reconnect.
 Everyone draws once on the same clock. For n players, make ceil(n/4) sets of
 four, then remove one slot from each of the first 4 × ceil(n/4) − n sets.
 Six is the smallest roster that supports sets of three or four with voters.
 Each set shares one prompt. A game uses up to 20 of the 42 prompts.
 
-- Get ready for 5 seconds, then draw for 60. Deets and Happy play fetch on TV.
+- Get ready for 5 seconds, then draw for 2 minutes. Deets and Happy play fetch on TV.
+  Happy starts seated on the grass. Deets walks in from the left. Both exit
+  left in the last two seconds of drawing. If voting starts early, they
+  finish leaving without delaying the ballot. The same grass and entrance
+  return for the five-second break, with both leaving before the next vote.
+  Reduced motion keeps the pair seated or standing still.
   Submit locks that phone’s drawing early and leaves a preview on screen.
   The TV counts explicit submissions. When everyone submits, a running timer
   advances to voting. Paused or manual play still waits for the host.
   The deadline or Start vote uses the latest sketches, including unfinished ones.
-- Vote for 20 seconds per set. The TV shows the prompt and anonymous drawings.
+- Vote for 30 seconds per set. During voting and results the TV replaces the
+  phase label with a heading like `1/4 | A cat in a party hat` above the gallery.
+  Each anonymous drawing has its letter at top left and its running vote count
+  at bottom right. Both invert the ink beneath them and use the skin's title font.
   Each player outside that set can vote once. Even a full ballot gets its full time.
-- Reveal counts and highlight all tied leaders for 10 seconds. Keep names
-  and team labels off the TV until the leaderboard. Take a 5-second break
+- Allow 45 seconds per set for the reveal and points tally. Show the counts
+  on phones and highlight all tied leaders.
+  When voting closes, show each artist's name in bold below their picture
+  on both TV and phones. In the points list, show that name beside the
+  team-colored dot. Keep the team names on the running totals.
+  Confetti bursts from each winning picture on the TV unless nobody voted.
+  The pictures then move into a list by descending points, ties in letter
+  order. Each award appears beside the picture and adds to its team's running
+  total. Solo players keep individual points only. These totals are sums.
+  Final team ranks still use averages. Reduced motion shows the settled list immediately and
+  skips confetti and rolling numbers. Take a 5-second break
   before the next vote. The last reveal goes straight to the finale.
 - Pause timer freezes the current clock while drawing and voting stay open.
   Resume timer continues from the saved time. Turn timer off makes every
@@ -94,8 +119,9 @@ Each set shares one prompt. A game uses up to 20 of the 42 prompts.
 
 Switch phones during play to test other artists or voters. The selected
 starting phone keeps its own sketch, even if blank. Untouched other phones
-get sample sketches. At vote close, the mock fills in random votes for
-unattended phones. Visiting an eligible phone reserves its vote for a person.
+get sample sketches. Simulated players vote at random times while the vote
+clock runs. Visit a phone before it votes to reserve it for manual play.
+At close the mock fills in any remaining unattended votes.
 
 ### Results
 
@@ -262,7 +288,9 @@ random votes for unattended phones. Drawings and votes stay in memory.
 ## Finish
 
 After the final walk and payouts, Deets presents the four teams by race
-distance. Happy pulls in the five highest chip balances. The scrollable
+distance. Happy faces the scoreboard and backs up, pulling it by a braided
+rope that follows his muzzle. This animation is exclusive to the race finale.
+The scoreboard shows the five highest chip balances. The scrollable
 leaderboard lists every player by settled balance and shows net changes.
 Equal values share a rank, with roster order breaking display ties. Reduced
 motion shows all standings immediately.

@@ -5,6 +5,36 @@ updated: 2026-12-26
 ---
 # DeetsParty history
 
+## 2026-12-30: Drawing timers
+
+- Get ready for 5 seconds, then draw for 60. Deets and Happy play fetch on TV.
+- Vote for 20 seconds per set. During voting and results the TV replaces the
+- Reveal the counts on phones and highlight all tied leaders for 10 seconds.
+
+## 2026-12-30: Reveal the artists
+
+  Final team ranks still use averages. Keep artist names off the TV until
+  the leaderboard. Reduced motion shows the settled list immediately and
+
+## 2026-12-30: Spread teammates across drawing sets
+
+Start game locks the roster and shuffles players independently of teams.
+
+## 2026-12-30: Live voting on the TV
+
+with voting status and pictures below. During the five-second break the
+
+  Reduced motion skips the burst and the TV's rolling numbers. Keep names
+  and team labels off the TV until the leaderboard. Take a 5-second break
+
+distance. Happy pulls in the five highest chip balances. The scrollable
+
+- Vote for 20 seconds per set. The TV shows the prompt and anonymous drawings.
+- Reveal counts and highlight all tied leaders for 10 seconds. Keep names
+
+get sample sketches. At vote close, the mock fills in random votes for
+unattended phones. Visiting an eligible phone reserves its vote for a person.
+
 ## 2026-12-26: Chip chart
 
 - The board switches between ticket counts and chip totals. The finish celebrates

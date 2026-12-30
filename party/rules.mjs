@@ -19,21 +19,36 @@ function shuffled(items, rand) {
   return result;
 }
 
-// Each artist gets one ballot. Optional teams only affect the final averages.
+// Deal each team in one continuous pass over the sets. Keeping the cursor
+// between teams balances set sizes; dealing oversized teams first also
+// spreads their unavoidable extra seats before any set takes another.
+function drawingSets(players,count,rand) {
+  const sets=Array.from({length:count},()=>[]);
+  const order=shuffled(teams,rand).map(team=>players.filter(p=>p.team===team))
+    .sort((a,b)=>b.length-a.length);
+  order.push(players.filter(p=>p.team===null));
+  let cursor=0;
+  for (const members of order) {
+    for (const {id} of shuffled(members,rand)) sets[cursor++ % count].push(id);
+  }
+  // Keep triples first and randomize both ballot order and letter positions.
+  return shuffled(sets,rand).sort((a,b)=>a.length-b.length).map(ids=>shuffled(ids,rand));
+}
+
+// Each artist gets one ballot. Teams accumulate points but rank by average.
 export function drawingGame(players, prompts, start, {previous=[], timed=true, rand=Math.random,state=null}={}) {
   const count=Math.ceil(players.length/4);
   const deck=state ? [] : shuffled(prompts.filter(key=>!previous.includes(key)),rand);
   if (players.length<6 || (!state && deck.length<count)) throw Error("drawing setup");
-  const ids=state ? [] : shuffled(players.map(p=>p.id),rand), assignments=[], groups=[];
-  const triples=count*4-players.length;
+  const sets=state ? null : drawingSets(players,count,rand), assignments=[], groups=[];
   for (let i=0;i<count;i++) {
     const saved=state?.groups[i];
-    const artists=saved?.artists ?? ids.splice(0,i<triples ? 3 : 4);
+    const artists=saved ? saved.artists : sets[i];
     const group={artists,prompt:saved?.prompt ?? deck[i],votes:new Map(saved?.votes),counts:saved?.counts.slice() ?? artists.map(()=>0)};
     artists.forEach(id=>{ assignments[id]=group; });
     groups.push(group);
   }
-  const durations={ready:5000,draw:60000,vote:20000,reveal:10000,rest:5000,done:0};
+  const durations={ready:5000,draw:120000,vote:30000,reveal:45000,rest:5000,done:0};
   let stage="ready", index=0, paused=false, since=start, left=durations.ready;
   const current=()=>groups[index];
   const running=()=>timed && !paused && stage!=="done";
@@ -107,8 +122,22 @@ export function drawingGame(players, prompts, start, {previous=[], timed=true, r
     }
     return {individual,averages:rank(averages)};
   }
-  return {snapshot,groups,assignments,remaining,expired,setTimer,canDraw,submit,shouldAdvance,vote,advance,standings,
+  // Reconstruct the running totals from settled ballots, including after a reconnect.
+  // Expose only the current slot's award and team, never an artist identity.
+  function awards() {
+    if (stage!=="reveal") return;
+    const scores=new Map(standings().individual.map(({id,team,points})=>[id,{team,points}]));
+    const totals=teams.filter(t=>players.some(p=>p.team===t)).map(team=>({team,points:0}));
+    for (const group of groups.slice(0,index+1)) {
+      for (const id of group.artists) {
+        const {team,points}=scores.get(id);
+        if (team!==null) totals.find(t=>t.team===team).points+=points;
+      }
+    }
+    return {slots:current().artists.map(id=>scores.get(id)),totals};
+  }
+  return {snapshot,groups,assignments,remaining,expired,setTimer,canDraw,submit,shouldAdvance,vote,advance,standings,awards,
     hasSubmitted:id=>submitted.has(id),get submittedCount(){return submitted.size;},
     get stage(){return stage;},get index(){return index;},get current(){return current();},
-    get paused(){return paused;},get timed(){return timed;}};
+    get duration(){return durations[stage];},get paused(){return paused;},get timed(){return timed;}};
 }

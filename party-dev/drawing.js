@@ -14,6 +14,7 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam}) {
   }
   let game, studio, drawings, results, stopFetch, interval;
   let selected=-1, timed=true, previous=[], manual=new Set(), human;
+  let pendingVotes=[];
   main.classList.add("dp-drawing");
   const panel=document.createElement("section");
   panel.id="host";
@@ -331,7 +332,15 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam}) {
     render();
   }
   function tick() {
-    if (game.shouldAdvance(performance.now())) advance();
+    const now=performance.now();
+    if (game.stage==="vote" && game.timed && !game.paused) {
+      const left=game.remaining(now);
+      while (pendingVotes.length && pendingVotes[0].at>=left) {
+        const {id}=pendingVotes.shift();
+        if (!manual.has(id)) cast(game.index,id,Math.floor(Math.random()*game.current.artists.length));
+      }
+    }
+    if (game.shouldAdvance(now)) advance();
     else clock();
   }
   function clock() {
@@ -349,7 +358,7 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam}) {
     const stage=game?.stage || "lobby";
     const playing=stage!=="lobby" && stage!=="done";
     const ballot=["vote","reveal"].includes(stage);
-    if (game) $("phase").textContent=D[stage]+(ballot ? " · "+D.set+" "+(game.index+1)+"/"+game.groups.length : "");
+    if (game) $("phase").textContent=ballot || stage==="rest" ? "" : D[stage];
     timer.hidden=stage==="done";
     timer.textContent=timed ? D.off : D.on;
     pause.hidden=!playing || !timed;
@@ -376,19 +385,20 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam}) {
     else if (resume) game.setTimer(performance.now(),true);
   };
 
-  // Render sketches on demand. Never put a name or team in the ballot DOM.
+  // Render sketches on demand. Keep artist names out of the DOM until reveal.
   function paint(canvas,id) {
     const g=game.assignments[id], ctx=canvas.getContext("2d");
     if (drawings[id].length || id===human) studio.replay(ctx,drawings[id]);
     else studio.sample(ctx,g.artists.indexOf(id),g.prompt);
   }
-  function gallery(parent,interactive) {
-    const g=game.current, voter=selected, ballot=game.index;
-    PartyShow.gallery(parent,studio,g.artists,game.stage==="reveal" ? g.counts : null,paint,interactive ? i=>{
-      if (selected===voter && game.vote(ballot,voter,i,performance.now())) showPhone();
-    } : null);
+  function cast(ballot,id,choice) {
+    if (!game.vote(ballot,id,choice,performance.now())) return;
+    PartyShow.tally(host,game.current.counts);
+    if (selected===id) showPhone();
   }
-
+  function artistNames() {
+    return game.stage==="reveal" ? game.current.artists.map(id=>players[id].name) : undefined;
+  }
   function showPhone() {
     picker.value=selected;
     phone.ownerDocument.defaultView.scrollTo(0,0);
@@ -416,16 +426,17 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam}) {
       if (canVote) manual.add(id);
       const message=artist>=0 ? S.noVote+" · "+letters[artist] :
         choice!==undefined ? D.picked.replace("{choice}",letters[choice]) : reveal ? D.reveal : S.favorite;
-      phone.innerHTML+=`<h3>${prompt(g)}</h3><p>${message}</p><div class="dp-ballot"></div>`;
-      gallery(phone.querySelector(".dp-ballot"),canVote);
+      const ballot=game.index;
+      PartyShow.phoneBallot(phone,prompt(g),message,studio,g.artists,reveal ? g.counts : null,paint,
+        canVote ? i=>{ if (selected===id) cast(ballot,id,i); } : null,artistNames());
     } else {
-      phone.innerHTML+=`<h3>${D[game.stage]}</h3><p>${D.wait}</p>`;
+      PartyShow.phonePanel(phone,game.stage==="ready" ? D.ready : "",D.wait);
     }
     clock();
   }
 
   function render() {
-    stopFetch?.();
+    stopFetch?.(game.stage==="vote");
     stopFetch=null;
     const stage=game.stage;
     host.dataset.stage=stage;
@@ -433,19 +444,20 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam}) {
       clearInterval(interval);
       results=game.standings();
       finale();
-    } else if (stage==="draw") {
-      host.innerHTML=`<div class="dp-interlude"><div><h2>${D.phones}</h2><p id="submissions"></p></div>
-        <canvas id="fetch-scene" aria-hidden="true"></canvas></div>`;
-      progress();
-      stopFetch=window.partyFetch($("fetch-scene"),performance.now(),60);
     } else if (stage==="vote" || stage==="reveal") {
-      if (stage==="vote") manual=new Set();
-      host.innerHTML=`<h2>${prompt(game.current)}</h2><div id="gallery"></div>`;
-      gallery($("gallery"),false);
+      const g=game.current;
+      if (stage==="vote") {
+        manual=new Set();
+        const duration=game.remaining(performance.now());
+        pendingVotes=players.filter(p=>p.mock && !g.artists.includes(p.id))
+          .map(({id})=>({id,at:duration*(.1+.8*Math.random())})).sort((a,b)=>b.at-a.at);
+      }
+      PartyShow.ballot(host,studio,g.artists,paint,game.index,game.groups.length,prompt(g),g.counts,
+        {reveal:stage==="reveal",names:artistNames(),awards:game.awards()});
     } else {
-      host.innerHTML=`<div class="dp-interlude"><h2>${stage==="ready" ? D.phones :
-        D.next+" · "+(game.index+2)+"/"+game.groups.length}</h2>
-        <div class="dp-pup" aria-hidden="true"></div></div>`;
+      stopFetch=PartyShow.interlude(host,game.index,game.groups.length,game.duration,()=>
+        game.timed ? game.remaining(performance.now()) : null);
+      if (stage==="draw") progress();
     }
     controls();
     showPhone();

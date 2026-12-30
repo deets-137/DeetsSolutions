@@ -7,23 +7,215 @@ window.PartyShow=(()=>{
   const color=t=>t===null ? "var(--title)" : "var(--gseat-"+t+")";
   const percent=row=>(row.points/10)+"%";
   const list=(items,fn)=>items.map(fn).join("");
-  function gallery(parent,studio,artists,counts,paint,choose) {
+  function phonePanel(phone,title,message) {
+    const clock=phone.querySelector("#phone-clock");
+    phone.innerHTML=`<div class="dp-box dp-phone-panel">
+      <div class="dp-phone-heading">${title ? "<h3></h3>" : ""}<p role="status"></p></div>
+    </div>`;
+    const panel=phone.firstElementChild,heading=panel.firstElementChild;
+    if (title) heading.querySelector("h3").textContent=title;
+    heading.querySelector("p").textContent=message;
+    heading.append(clock);
+    return panel;
+  }
+  function phoneBallot(phone,subject,message,studio,artists,counts,paint,choose,names) {
+    const panel=phonePanel(phone,subject,message);
+    const grid=phone.ownerDocument.createElement("div");
+    grid.className="dp-ballot";
+    panel.append(grid);
+    gallery(grid,studio,artists,counts,paint,{choose,names});
+  }
+  function gallery(parent,studio,artists,counts,paint,{choose,liveCounts,names}) {
     const reveal=!!counts, interactive=!!choose;
     const highest=counts ? Math.max(...counts) : 0;
     parent.innerHTML=list(artists,(_,i)=>{
       const best=reveal && highest>0 && counts[i]===highest;
       const tag=interactive ? "button" : "div";
-      const label=interactive ? `aria-label="${D.letter.replace("{choice}",letters[i])}"` : "";
+      const votes=liveCounts ?? counts;
+      const name=D.letter.replace("{choice}",letters[i]);
+      const label=interactive ? `aria-label="${name}"` : liveCounts ? "" :
+        `role="img" aria-label="${name}${reveal ? ", "+S.votes+" "+counts[i] : ""}${best ? ", "+D.best : ""}"`;
       return `<${tag} class="dp-print${best ? " dp-best" : ""}" ${label}>
-        ${studio.canvasTag}<span class="dp-row"><strong>${letters[i]}</strong>
-        ${best ? `<small>${D.best}</small>` : ""}
-        ${reveal ? `<b>${S.votes} · ${counts[i]}</b>` : ""}</span></${tag}>`;
+        <span class="dp-picture">${studio.canvasTag}<strong>${letters[i]}</strong>
+          ${votes ? `<b class="dp-count"><span>${votes[i]}</span></b>` : ""}
+        </span>
+        ${liveCounts || reveal ? '<strong class="dp-artist" dir="auto"></strong>' : ""}
+      </${tag}>`;
     });
     artists.forEach((artist,i)=>{
       const tile=parent.children[i];
+      if (reveal && names?.[i]) {
+        tile.querySelector(".dp-artist").textContent=names[i];
+        if (!liveCounts) tile.setAttribute("aria-label",tile.getAttribute("aria-label")+", "+names[i]);
+      }
       paint(tile.querySelector("canvas"),artist);
       if (interactive) tile.onclick=()=>choose(i);
     });
+  }
+  function interlude(host,index,total,duration,clock) {
+    const stage=host.dataset.stage;
+    const entrance=stage==="draw" ? host.querySelector("#fetch-scene")?.entrance : undefined;
+    const heading=stage==="rest" ? D.next+" · "+(index+2)+"/"+total : D.phones;
+    host.innerHTML=`<div class="dp-interlude"><div><h2>${heading}</h2>
+      <p id="submissions"></p></div><canvas id="fetch-scene" aria-hidden="true"></canvas></div>`;
+    return window.partyFetch(host.querySelector("canvas"),performance.now(),duration/1000,{stage,clock,entrance});
+  }
+  // Only the TV sees running totals. A reveal alone marks the leaders.
+  function ballot(host,studio,artists,paint,index,total,prompt,counts,{reveal,names,awards,remaining=Infinity}) {
+    host.innerHTML='<h2></h2><div id="gallery"></div>';
+    host.firstChild.textContent=(index+1)+"/"+total+" | "+prompt;
+    const board=host.lastChild;
+    gallery(board,studio,artists,reveal ? counts : null,paint,{liveCounts:counts,names});
+    if (!reveal) return;
+    const win=host.ownerDocument.defaultView;
+    const motion=remaining>6000 && !win.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (motion) celebrate(board);
+    if (!awards) return;
+    if (!motion) return stackScores(board,awards,0);
+    const glide=PartyLobby.milliseconds(win.getComputedStyle(host),"--dur-glide");
+    win.setTimeout(()=>{
+      if (board.isConnected) stackScores(board,awards,Math.min(glide,550));
+    },1600);
+  }
+  function stackScores(board,{slots,totals},duration) {
+    const win=board.ownerDocument.defaultView;
+    const tiles=Array.from(board.children);
+    const before=tiles.map(tile=>tile.querySelector(".dp-picture").getBoundingClientRect());
+    const rows=slots.map((slot,i)=>({...slot,i})).sort((a,b)=>b.points-a.points || a.i-b.i);
+    board.classList.add("dp-scores");
+    board.innerHTML=`<div class="dp-results-list">${list(rows,({team,points})=>
+      `<div class="dp-result" style="--team:${color(team)}">
+        <div class="dp-credit"><strong class="dp-label"><bdi></bdi></strong>
+          <b>+${points}</b></div>
+      </div>`)}</div>`+(totals.length ? `<section class="dp-totals"><h3>${S.teamTotals}</h3>
+        ${list(totals,({team,points})=>`<div style="--team:${color(team)}">
+          <strong class="dp-label">${teamName(team)}</strong><b data-team="${team}">${points}</b></div>`)}
+      </section>` : "");
+    const lines=board.querySelectorAll(".dp-result");
+    rows.forEach(({i,team},j)=>{
+      const caption=tiles[i].querySelector(".dp-artist");
+      lines[j].querySelector("bdi").textContent=caption.textContent || teamName(team);
+      caption.remove();
+      lines[j].prepend(tiles[i]);
+    });
+    if (!duration) return;
+    const easing="cubic-bezier(.2,.75,.25,1)";
+    const amounts=new Map();
+    for (const {team,points} of totals) {
+      const target=board.querySelector('[data-team="'+team+'"]');
+      const prior=points-slots.reduce((n,s)=>n+(s.team===team ? s.points : 0),0);
+      amounts.set(team,prior);
+      target.textContent=prior;
+    }
+    board.querySelector(".dp-totals")?.animate({opacity:[0,1]},{duration,delay:duration,fill:"backwards"});
+    let delay=duration*2;
+    rows.forEach(({i,team,points},j)=>{
+      const picture=tiles[i].querySelector(".dp-picture");
+      const a=before[i],b=picture.getBoundingClientRect();
+      if (b.width && b.height) picture.animate([
+        {transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width},${a.height/b.height})`},
+        {transform:"none"}
+      ],{duration:duration*1.4,delay:j*duration*.13,easing,fill:"backwards"});
+      const credit=lines[j].querySelector(".dp-credit");
+      credit.animate({opacity:[0,1],transform:["translateX(-1em)","none"]},
+        {duration,delay:duration*(1+j*.2),fill:"backwards",easing});
+      if (!points || team===null) return;
+      const start=amounts.get(team);
+      amounts.set(team,start+points);
+      const target=board.querySelector('[data-team="'+team+'"]');
+      win.setTimeout(()=>{
+        if (!board.isConnected) return;
+        transfer(credit.querySelector("b"),target,start,points,duration);
+      },delay);
+      delay+=duration*1.6;
+    });
+  }
+  function transfer(source,target,start,points,duration) {
+    const win=target.ownerDocument.defaultView;
+    const from=source.getBoundingClientRect(),to=target.getBoundingClientRect();
+    const dx=to.left-from.left+(to.width-from.width)/2,dy=to.top-from.top+(to.height-from.height)/2;
+    const token=source.cloneNode(true);
+    token.setAttribute("aria-hidden","true");
+    token.className="dp-flying";
+    source.after(token);
+    token.animate([{transform:"none"},{transform:`translate(${dx*.55}px,${dy*.55-24}px)`},
+      {transform:`translate(${dx}px,${dy}px) scale(.7)`,opacity:0}],
+      {duration,easing:"ease-in-out"}).onfinish=()=>token.remove();
+    target.animate({transform:["scale(1)","scale(1.18)","scale(1)"]},{delay:duration*.8,duration});
+    const since=win.performance.now()+duration*.75;
+    function update(now) {
+      if (!target.isConnected) return;
+      const t=Math.max(0,Math.min(1,(now-since)/duration));
+      target.textContent=start+Math.round(points*(1-(1-t)**3));
+      if (t<1) win.requestAnimationFrame(update);
+    }
+    win.requestAnimationFrame(update);
+  }
+  function tally(host,counts) {
+    if (host.dataset.stage!=="vote") return;
+    const win=host.ownerDocument.defaultView;
+    const animate=win.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+    const duration=PartyLobby.milliseconds(win.getComputedStyle(host),"--dur-glide");
+    host.querySelectorAll(".dp-count").forEach((box,i)=>{
+      const old=box.lastElementChild;
+      if (+old.textContent===counts[i]) return;
+      const next=old.cloneNode(false);
+      next.textContent=counts[i];
+      old.getAnimations().forEach(a=>a.cancel());
+      box.replaceChildren(next);
+      if (!animate || !duration) return;
+      box.prepend(old);
+      const opts={duration,easing:"cubic-bezier(.16,.75,.35,1)"};
+      old.animate({transform:["translateY(0)","translateY(-110%)"]},opts).onfinish=()=>old.remove();
+      next.animate({transform:["translateY(105%)","translateY(-6%)","translateY(0)"]},opts);
+    });
+  }
+  function celebrate(board) {
+    const doc=board.ownerDocument, win=doc.defaultView;
+    const winners=board.querySelectorAll(".dp-best .dp-picture");
+    if (!winners.length || win.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Coordinates belong to the host frame, even in the scaled playground.
+    const layer=doc.createElement("canvas");
+    layer.className="dp-burst";
+    layer.setAttribute("aria-hidden","true");
+    layer.width=win.innerWidth;
+    layer.height=win.innerHeight;
+    doc.body.append(layer);
+    const ctx=layer.getContext("2d"),style=win.getComputedStyle(board),rand=Math.random;
+    const inks=[0,1,2,3].map(i=>style.getPropertyValue("--gseat-"+i).trim());
+    const pieces=[];
+    for (const tile of winners) {
+      const r=tile.getBoundingClientRect();
+      for (let i=0;i<116/Math.sqrt(winners.length);i++) {
+        const side=i%2 ? 1 : -1;
+        pieces.push({x:r.left+r.width*(.5+side*.34),y:r.top+r.height*(.42+rand()*.28),
+          vx:side*(rand()*1.25-.25),vy:.6+rand()*1.2,delay:rand()*.18,
+          ink:inks[i%4],spin:rand()*15-7,phase:rand()*2*Math.PI,size:7+rand()*7,
+          scale:Math.min(450,r.width)});
+      }
+    }
+    const start=win.performance.now();
+    function draw(now) {
+      const age=(now-start)/1000;
+      if (!board.isConnected || age>2.6) return layer.remove();
+      ctx.clearRect(0,0,layer.width,layer.height);
+      for (const p of pieces) {
+        const t=age-p.delay;
+        if(t<0) continue;
+        const x=p.x+p.scale*p.vx*(1-Math.exp(-1.55*t))/1.55+14*t*Math.sin(t*6+p.phase);
+        const y=p.y+p.scale*(1.12*t*t-p.vy*t);
+        ctx.save();
+        ctx.translate(x,y);
+        ctx.rotate(p.phase+p.spin*t);
+        ctx.globalAlpha=Math.min(1,(2.6-age)*2);
+        ctx.fillStyle=p.ink;
+        ctx.scale(1,Math.cos(t*12+p.phase));
+        ctx.fillRect(-p.size/2,-p.size*.32,p.size,p.size*.64);
+        ctx.restore();
+      }
+      win.requestAnimationFrame(draw);
+    }
+    win.requestAnimationFrame(draw);
   }
   function finale(host,studio,players,results,paint) {
     const $=id=>host.ownerDocument.getElementById(id);
@@ -66,5 +258,5 @@ window.PartyShow=(()=>{
       ${team ? `<div class="dp-row">${teamName(p.team)} · ${S.teamPlace}<b>#${team.place}</b></div>` : ""}`;
     paint(phone.querySelector("canvas"),selected);
   }
-  return {gallery,finale,recap};
+  return {phonePanel,phoneBallot,ballot,tally,interlude,finale,recap};
 })();
