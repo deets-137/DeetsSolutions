@@ -56,15 +56,22 @@
   function landing() {
     main.innerHTML=`<h1>${S.name}</h1>
       <div class="dp-entry-points">
-        <form id="find" class="dp-box">
-          <h2>${R.enter}</h2>
-          <label for="code">${R.code}</label>
-          <input id="code" required maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false">
-          <button class="primary" id="continue">${R.open}</button>
-        </form>
-        <section class="dp-box"><h2>${R.host}</h2><button id="create">${R.create}</button></section>
-      </div>
-      <div><a href="/party-dev/">${R.playground}</a></div>`;
+        <div class="dp-box">
+          <form id="find">
+            <h2>${R.enter}</h2>
+            <label for="code">${R.enterCode}</label>
+            <div class="dp-code-row">
+              <input id="code" required maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false">
+              <button class="primary" id="continue">${R.open}</button>
+            </div>
+          </form>
+          <section>
+            <h2>${R.host}</h2>
+            <p>${R.shareCode}</p>
+            <button id="create">${R.create}</button>
+          </section>
+        </div>
+      </div>`;
     $("find").onsubmit=event=>{
       event.preventDefault();
       const input=$("code").value.trim().toUpperCase();

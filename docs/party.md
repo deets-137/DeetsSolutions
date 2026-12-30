@@ -14,6 +14,10 @@ room on the host and join with its four-letter code or QR. The host can
 lock the roster, reopen it and close the room. See [rooms](ideas/party-room.md).
 With at least six players, Start game locks the roster and begins drawing.
 
+The entry panel pairs the room code and Continue button beside the host
+action, stacking Join above Host in narrow layouts. Open `/party-dev/`
+directly for the playground. The live entry page omits its link.
+
 The multiplayer game and [the drawing playground](../party-dev/index.html)
 share rules, the lobby, drawing tools, gallery and results. The playground
 simulates other phones in memory. Refresh resets it. For real socket testing,
