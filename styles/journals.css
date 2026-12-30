@@ -1,0 +1,51 @@
+/* SOTD and Movies share the base card layouts in main.css. */
+.sotd__grid[data-view="full"] .song__head { overflow-wrap: anywhere; }
+
+/* In an expanded movie, override the collapsed row's two :not() filters
+   so rewatch and watchlist badges come back alongside ratings and likes. */
+.sotd__grid--movies[data-view="line"] .movie.song--open .song__chip {
+  display: inline-block;
+}
+
+@media (max-width: 56rem) {
+  /* A pill can be anywhere on either row. Anchor its menu to the whole
+     sticky panel (the toolbar on phones, the title bar on tablets). */
+  .sotd__bar,
+  .sotd-toolbar { flex-wrap: wrap; }
+  .sotd-toolbar .tb-ctrl { position: static; }
+  .sotd-toolbar .tb-pop {
+    inset-inline: 0;
+    min-width: 0;
+    max-width: none;
+    --pop-origin: top center;
+  }
+
+  /* Keep the cover, heading and one short detail (duration or rating).
+     The other columns return when the reader opens the row. */
+  .sotd__grid[data-view="line"] .song:not(.song--open) {
+    gap: var(--space-2);
+  }
+  .sotd__grid[data-view="line"] .song:not(.song--open) :is(
+    .song__foot, .song__genre:not(.movie__stars), .movie__liked
+  ) { display: none; }
+  .sotd__grid[data-view="line"] .song:not(.song--open) .movie__stars {
+    width: auto;
+  }
+
+  /* The expanded cover and the details each get their own row. */
+  .sotd__grid[data-view="line"] .song--open {
+    flex-direction: column;
+    align-items: center;
+  }
+  .sotd__grid[data-view="line"] .song--open .song__body {
+    width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .sotd__grid[data-view="line"] .song--open .song__foot { flex-wrap: wrap; }
+  .sotd__grid[data-view="line"] .song--open .song__foot > * { white-space: normal; }
+}
+
+@media (min-width: 41rem) and (max-width: 56rem) {
+  /* Here the whole panel pins. Keep it clear of the compact nav. */
+  .sotd__bar { top: calc(var(--compact-bar-h) + var(--space-4)); }
+}

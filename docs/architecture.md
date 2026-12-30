@@ -1,7 +1,7 @@
 ---
 status: foundation
 sources: [js/controls.js, js/section-nav.js, js/account.js, js/walkers.js, styles/chrome.css, styles/themes.css, styles/skin.css, scripts/dev.js, _headers]
-updated: 2026-12-26
+updated: 2026-12-29
 ---
 # Architecture
 
@@ -45,6 +45,7 @@ styles/skin.css      Tier 3  non-color tokens (--font-title, --radius-card,
 styles/chrome.css    Tier 4  shared rules + the tier 0-3 @imports; every
                              page links this FIRST
 styles/main.css      Tier 4  one section per non-game tab (no imports)
+styles/journals.css  Tier 4  SOTD and Movies card and toolbar adjustments
 styles/table.css     Tier 4  the game table shell (`gt-` prefix)
 <game>/<game>.css    Tier 4  one game's own art + layout
 ```
@@ -313,6 +314,11 @@ Controls (all client-side over the loaded array, persisted in
   unlocks everyone), then Uploader / Genre / Month facets: OR within a facet,
   an AND/OR toggle across facets. Long facets get a sift box.
 - **Search** — live substring over title / artist / album / genre / uploader.
+
+SOTD and Movies load `styles/journals.css` after `main.css`. At 56rem and
+below, the toolbar menus span the panel even when the buttons wrap. Line
+view keeps the cover, title, artist or year, and duration or rating. Tap a
+row to show the remaining details below the cover.
 
 ### Movies (`movies/`)
 

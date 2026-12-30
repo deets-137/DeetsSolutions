@@ -1,7 +1,7 @@
 ---
 status: foundation
-sources: [styles/chrome.css, styles/main.css, styles/table.css]
-updated: 2026-12-26
+sources: [styles/chrome.css, styles/main.css, styles/journals.css, styles/table.css]
+updated: 2026-12-29
 ---
 # The stylesheets — the split, and what's left
 
@@ -19,6 +19,7 @@ Loaded in this order:
 ```
 styles/chrome.css        every page, FIRST — carries the token @imports
 styles/main.css          non-game pages only (no @imports of its own)
+styles/journals.css      SOTD and Movies only, after main.css
 styles/table.css         game pages only — the gt- table shell
 <game>/<game>.css        game pages only, last
 ```
@@ -27,6 +28,7 @@ styles/table.css         game pages only — the gt- table shell
 | ---- | ----- | ---- |
 | `styles/chrome.css`   | ~2,140 | Token imports + everything every page needs |
 | `styles/main.css`     | ~5,770 | One section per non-game tab |
+| `styles/journals.css` | ~50 | Journal card and compact toolbar adjustments |
 | `styles/table.css`    | ~410  | The shared game table shell |
 | `cities/cities.css`   | ~770  | The DeetsCities block |
 | `mahjong/mahjong.css` | ~1,040 | The DeetsMahjong block |

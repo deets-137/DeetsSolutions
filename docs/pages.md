@@ -1,7 +1,7 @@
 ---
 status: sop
 sources: [scripts/page-inventory.js]
-updated: 2026-12-28
+updated: 2026-12-30
 ---
 # Page inventory
 
@@ -25,7 +25,7 @@ token sheets `fonts.css`, `palette.css`, `themes.css`, `skin.css` (`chrome.css` 
 | [/deetsmusic/admin/](../deetsmusic/admin/index.html) | — (not in the nav) | chrome.css, <#main> parsed, main.css, inline script | strings.js, mock.js, usage-settings.js, flags.js, admin.js; no walkers.js | music-api.deets.solutions, support.deets.solutions | site-main #main, 89 stamped strings |
 | [/deetsmusic/demo/](../deetsmusic/demo/index.html) | Demo | chrome.css, <#main> parsed, main.css, inline script | strings.js, demo.js; no account.js, toast.js, walkers.js | — | site-main #main, 15 stamped strings |
 | [/mahjong/](../mahjong/index.html) | DeetsMahjong | chrome.css, <#main> parsed, table.css, mahjong.css, inline script | strings.js, colors.js, engine.js, transport.js, table-mock.js, transport-mock.js, table.js, flights.js, stage.js, seating.js, mahjong.js | mahjong-api.deets.solutions | site-main #main |
-| [/movies/](../movies/index.html) | Movies | chrome.css, <#main> parsed, main.css, inline script | covers.js, movies.js | movies.json | site-main #main |
+| [/movies/](../movies/index.html) | Movies | chrome.css, <#main> parsed, main.css, journals.css, inline script | covers.js, movies.js | movies.json | site-main #main |
 | [/party-dev/](../party-dev/index.html) | — (not in the nav) | chrome.css, <#main> parsed, table.css, party.css, inline script | colors.js, strings.js, engine.js, math.js, tamil.js, trivia.js, fetch.js, memory.js, art.js, finale.js, party.js; no walkers.js | — | site-main party #main |
 | [/party/](../party/index.html) | DeetsParty | chrome.css, <#main> parsed, inline script | no walkers.js | — | site-main #main |
 | [/poker/](../poker/index.html) | — (not in the nav) | chrome.css, <#main> parsed, table.css, poker.css, inline script | strings.js, colors.js, engine.js, transport.js, table-mock.js, transport-mock.js, table.js, flights.js, poker.js | poker-api.deets.solutions | site-main #main |
@@ -34,7 +34,7 @@ token sheets `fonts.css`, `palette.css`, `themes.css`, `skin.css` (`chrome.css` 
 | [/privacy/deetsfilm/](../privacy/deetsfilm/index.html) | — (not in the nav) | chrome.css, <#main> parsed, inline script | no walkers.js | — | site-main #main |
 | [/profile/](../profile/index.html) | — (not in the nav) | chrome.css, <#main> parsed, main.css, inline script | colors.js, profile.js | id.deets.solutions | site-main #main |
 | [/resume/](../resume/index.html) | Resume | chrome.css, <#main> parsed, main.css, section-nav.js (blocking=render), inline script | section-nav.js; no walkers.js | — | site-main resume #main, section nav |
-| [/sotd/](../sotd/index.html) | SOTD | chrome.css, <#main> parsed, main.css, inline script | covers.js, sotd.js | songs.json | site-main #main |
+| [/sotd/](../sotd/index.html) | SOTD | chrome.css, <#main> parsed, main.css, journals.css, inline script | covers.js, sotd.js | songs.json | site-main #main |
 
 ## Stylesheet stamps
 
@@ -52,7 +52,7 @@ after a deploy ([architecture.md](architecture.md), "Token stamps").
 | /deetsmusic/admin/ | chrome.css@2026-12-26, main.css@2026-12-26 | shared |
 | /deetsmusic/demo/ | chrome.css@2026-12-26, main.css@2026-12-26 | shared |
 | /mahjong/ | chrome.css@2026-12-26, table.css@2026-10-28, mahjong.css@2026-11-04c | shared |
-| /movies/ | chrome.css@2026-12-26, main.css@2026-12-26 | shared |
+| /movies/ | chrome.css@2026-12-26, main.css@2026-12-26, journals.css@2026-12-29 | shared |
 | /party-dev/ | chrome.css@2026-12-26, table.css@2026-10-28, party.css@2026-12-26u | shared |
 | /party/ | chrome.css@2026-12-26 | shared |
 | /poker/ | chrome.css@2026-12-26, table.css@2026-10-28, poker.css@2026-08-05 | shared |
@@ -61,7 +61,7 @@ after a deploy ([architecture.md](architecture.md), "Token stamps").
 | /privacy/deetsfilm/ | chrome.css@2026-12-26 | shared |
 | /profile/ | chrome.css@2026-12-26, main.css@2026-12-26 | shared |
 | /resume/ | chrome.css@2026-12-26, main.css@2026-12-26 | shared |
-| /sotd/ | chrome.css@2026-12-26, main.css@2026-12-26 | DIFFERENT (tmwqQJ83vS) |
+| /sotd/ | chrome.css@2026-12-26, main.css@2026-12-26, journals.css@2026-12-29 | DIFFERENT (tmwqQJ83vS) |
 
 "Pre-paint script" is the inline theme script that must be byte-identical on every page,
 with its hash in `_headers`' CSP (CLAUDE.md, "Never").
