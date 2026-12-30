@@ -952,3 +952,4 @@ One line each: date, what, and the commit's subject line (find it with `git log 
 - 2026-12-30 — Balanced sets, updated timers and fetch, and added live tallies, artist reveals and animated team scores on TV and phones. "Update DeetsParty drawing rounds, live voting and artist reveals"
 - 2026-12-30 — Built the placeholder trivia board, quizmaster phone and playground transition. "Run team trivia after Drawing in DeetsParty"
 - 2026-12-30 — Rehearsed both games locally at 8, 37 and 80 players. "Reuse DeetsParty galleries and preserve drawings across reconnects"
+- 2026-12-30 — Configured owner bindings and deployed the trivia Worker from d554332. "Hand off the live DeetsParty controller for physical testing"

@@ -26,7 +26,7 @@ Rules of the house: [CLAUDE.md](../CLAUDE.md). Run, ship, gotchas: [tooling.md](
 
 Top first. One line each: what, the first step, the doc.
 
-- **DeetsParty trivia.** Before live use configure SESSION_SECRET and OWNER_UID on deetsparty, then test [owner phone control](ideas/party-jeopardy.md) after Drawing on real devices.
+- **DeetsParty trivia.** The Worker has both owner bindings. Test [owner phone control](ideas/party-jeopardy.md) after Drawing with a real signed-in phone and TV before game night.
 
 - **DeetsParty rooms.** Playtest drawing on physical devices. Check burst submissions and reconnects under real party conditions. [Room flow](ideas/party-room.md)
 
