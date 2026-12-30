@@ -84,3 +84,46 @@ the seat automatically. Check that another player can take the freed name.
   deadlines, drawing storage and rematch balances after the lobby works.
 
 Aditya chose four team stacks for the in-person lobby and retired the host removal option.
+
+## 2026-12-29: Anonymous room lobby
+
+Anyone can host a party without logging in. The first milestone is a lobby
+that works across a laptop and several phones. The architecture below is a proposal.
+
+Proposed display behavior: keep the TV roster and counts unchanged without
+a disconnect badge. When a phone returns, reconnect if needed and sync
+the current room state.
+
+## Proposed architecture
+
+- Serve the host and phones from `/party/`. Encode the public join link
+  locally in the QR code. Scanning and typing the code use the same flow.
+- Follow the sibling Worker pattern with `DeetsParty` at
+  `party-api.deets.solutions`. Route each active room to one Durable Object
+  that owns its roster, phase, deadlines and game state. Persist state
+  across restarts and schedule expiry from the last accepted action.
+- Process roster changes in the room, checking the lock and name availability
+  when applying each change. A join processed after Start cannot add a seat.
+- Follow the [retired draft demo](../archive/ball.md) for separate host
+  and player credentials. Save private per-room tokens in browser local
+  storage, never in the QR or URL. Validate them on reconnect and send
+  the current state. Reusing a code must never revive an old credential.
+- Reuse or extend [shared transport](../games.md) for WebSocket retries,
+  wake checks and state resync. Use a Party lobby and room controller
+  without the table games' host succession, seat timers or bot takeovers.
+- Keep the local mock and live protocol aligned. Share pure room rules
+  between them and test the lobby separately from the betting engine.
+  Later, run game timing and scoring on the server. Batch score updates
+  and test bursts of answers and reconnects before promising capacity.
+
+## Open decisions and suggested defaults
+
+- Player identity: one seat per browser profile per room. The newest tab
+  takes over. Another browser joins as a new player.
+- Discovery: join by code or QR only, with no public directory, spectators
+  or approval queue. Rate-limit creation and unsuccessful code attempts.
+- Name comparison: trim surrounding whitespace and ignore case.
+- Revisit uneven scoring, missed challenges, submission deadlines,
+  drawing storage and rematch balances after the lobby works.
+
+The room Worker now owns the lobby and reconnects. Aditya chose code or QR admission and newest-tab takeover.

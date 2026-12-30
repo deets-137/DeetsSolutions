@@ -1,5 +1,20 @@
 window.PARTY_STRINGS = {
   name: "DeetsParty",
+  rooms:{
+    create:"[ph] Create room", host:"[ph] Host on this screen", enter:"[ph] Join on your phone",
+    room:"[ph] Room", code:"[ph] Room code", open:"[ph] Continue", lock:"[ph] Lock roster",
+    unlock:"[ph] Reopen lobby", locked:"[ph] The roster is locked.", close:"[ph] Close room",
+    confirm:"[ph] Close this room for everyone? All players and names will be cleared.",
+    scan:"[ph] Scan to join", pending:"[ph] Connecting…", offline:"[ph] Reconnecting…",
+    playground:"[ph] Drawing playground", back:"[ph] Back to DeetsParty", retry:"[ph] Retry",
+    replaced:"[ph] This room is open in a newer tab.", closed:"[ph] This room has closed.",
+    unavailable:"[ph] Couldn't reach the room. Try again.", storage:"[ph] Allow site storage to reconnect to your room.",
+    "no-table":"[ph] Room not found. Check the code.", denied:"[ph] This browser has no access to that seat.",
+    "name-taken":"[ph] That name is taken. Pick another.", invalid:"[ph] Check your name and team.",
+    full:"[ph] This room is full.", slow:"[ph] Please wait a moment and try again.",
+    joined:"[ph] You’re in!", saved:"[ph] Changes saved.", waiting:"[ph] Waiting for the host",
+    codeError:"[ph] Enter four letters.", other:"[ph] Change room"
+  },
   teams: ["Deets", "Happy", "[ph] Inverse D", "[ph] Inverse H"],
   markets: ["First in Round", "Last in Round", "First in Race", "Last in Race"],
   games: ["Math", "Trivia", "Memory", "Art"],

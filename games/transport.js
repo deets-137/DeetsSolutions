@@ -43,7 +43,7 @@
   } catch (e) {}
 
   function create(cfg) {
-    var api = override || String(cfg.api || "").replace(/\/+$/, "");
+    var api = (cfg.allowOverride !== false && override) || String(cfg.api || "").replace(/\/+$/, "");
     var wsBase = api.replace(/^http/, "ws");
 
     function makeConn(code, opts, resolveFirst, rejectFirst) {
@@ -73,6 +73,7 @@
          gated on still awaiting the join's snapshot. kicked/closed are final
          the same way. */
       var FINAL = { "no-table": 1, "name-taken": 1, "full": 1 };
+      (cfg.joinErrors || []).forEach(function (code) { FINAL[code] = 1; });
       var awaitingJoin = false;
 
       /* Liveness. A socket can die without closing: a laptop sleeps, the
@@ -109,6 +110,7 @@
         ws.onopen = function () {
           if (sock !== ws) return;
           var join = { type: "join", name: opts.name, create: !!create, token: opts.token };
+          if (cfg.joinFields) Object.assign(join, cfg.joinFields(opts));
           if (!resolveFirst) join.why = dropWhy || "reopen";     // a rejoin says why
           ws.send(JSON.stringify(join));
         };
@@ -126,10 +128,10 @@
             if (!settle("reject", { code: msg.code })) deliver(msg);
             return;
           }
-          if (msg.type === "kicked" || msg.type === "closed") {
+          if (msg.type === "kicked" || msg.type === "closed" || msg.type === "replaced") {
             closed = true;                       // the table ended it — stay gone
             stopWaking();
-            deliver(msg);
+            if (!settle("reject", { code: msg.type })) deliver(msg);
             return;
           }
           if (msg.type === "snapshot") {

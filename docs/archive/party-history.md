@@ -200,3 +200,12 @@ the host removes a player and frees their name. The host count follows
 the roster (his call, 2026-12-29). Start game opens at six players.
 
 Aditya requested grouped players and removed the kick control for in-person play.
+
+## 2026-12-29: Anonymous room lobby
+
+Games → DeetsParty opens `/party/`, reserved for rooms. It links to
+[the playground](../party-dev/index.html). One in-memory game drives a TV
+and a switchable phone. Refresh resets the room. There is no room service yet.
+See [room flow](ideas/party-room.md) for the separate multiplayer proposal.
+
+The lobby has a Worker. Drawing is still simulated.

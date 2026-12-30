@@ -84,7 +84,7 @@ window.partyDrawing = function (main,S) {
   const monitors=[[D.air,1440,900],[D.desktop,1280,800],[D.desktop,1920,1080]];
   const monitor=$("monitor"), display=$("display");
   const screenBox=$("scaled"), fullscreen=$("fullscreen"), tvPreview=$("tv-preview");
-  let presenting=false, native=false;
+  let presenting=false;
   monitor.replaceChildren(...monitors.map(([label,w,h],i)=>new Option(label+" · "+w+" × "+h,i)));
   function fitHost() {
     if (presenting) {
@@ -136,36 +136,7 @@ window.partyDrawing = function (main,S) {
     fitHost();
     layoutHost();
   }
-  function syncFullscreen() {
-    const active=(document.fullscreenElement || document.webkitFullscreenElement)===screenBox;
-    if (active===native) return;
-    native=active;
-    if (native) fullscreen.textContent=D.exitFullscreen;
-    else present(false);
-  }
-  fullscreen.onclick=async()=>{
-    if (!presenting) {
-      present(true);
-      const request=screenBox.requestFullscreen || screenBox.webkitRequestFullscreen;
-      if (request) {
-        try { await request.call(screenBox,{navigationUI:"hide"}); }
-        catch { /* Keep the TV layout in the tab. */ }
-      }
-      return;
-    }
-    if (!native) return present(false);
-    try {
-      await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-    } catch {
-      if (native) desktop.contentWindow.DeetsToast?.push({kind:"warn",text:D.fullscreenError});
-    }
-  };
-  function leaveTV(event) {
-    if (event.key==="Escape" && presenting && !event.defaultPrevented) fullscreen.click();
-  }
-  document.addEventListener("keydown",leaveTV);
-  document.addEventListener("fullscreenchange",syncFullscreen);
-  document.addEventListener("webkitfullscreenchange",syncFullscreen);
+  const leaveTV=PartyLobby.bindFullscreen(screenBox,fullscreen,()=>presenting,present);
 
   const sizes=[[320,568],[375,667],[390,844],[412,915],[430,932]];
   const viewport=$("viewport");
@@ -234,60 +205,12 @@ window.partyDrawing = function (main,S) {
     if (!game && players.length<80) picker.prepend(new Option(D.newPhone,-1));
     picker.value=selected;
   }
-  const cards=new WeakMap();
-  function stackTeams() {
-    const roster=$("roster"), doc=roster.ownerDocument, win=doc.defaultView;
-    const motion=win.matchMedia("(prefers-reduced-motion: no-preference)").matches;
-    const before=new Map();
-    // Measure in the host viewport. A second move starts wherever the first
-    // glide has reached, even if the laptop preview itself is scaled.
-    const previousCards=roster.querySelectorAll(".dp-member");
-    if (motion) previousCards.forEach(card=>before.set(card,card.getBoundingClientRect()));
-    previousCards.forEach(card=>card.getAnimations().forEach(animation=>animation.cancel()));
-
-    const groups=[[],[],[],[],[]];
-    for (const player of players) {
-      let card=cards.get(player);
-      if (!card) {
-        card=doc.createElement("li");
-        card.className="dp-member";
-        cards.set(player,card);
-      }
-      if (card.textContent!==player.name) card.textContent=card.title=player.name;
-      groups[player.team ?? 4].push(card);
-    }
-    groups.forEach((members,i)=>{
-      const group=roster.children[i];
-      group.hidden=i===4 && !members.length;
-      group.querySelector("b").textContent=members.length;
-      group.querySelector("ul").replaceChildren(...members);
-    });
-    const rows=Math.max(...groups.slice(0,4).map(g=>g.length))+Math.ceil(groups[4].length/4);
-    roster.style.setProperty("--rows",Math.max(1,rows));
-    roster.classList.toggle("dp-dense",rows>12);
-    if (!motion) return;
-    const style=win.getComputedStyle(roster);
-    const duration=parseFloat(style.getPropertyValue("--dur-glide"))*1000;
-    const easing=style.getPropertyValue("--ease-glide").trim();
-    const after=groups.flat().map(card=>[card,card.getBoundingClientRect()]);
-    for (const [card,rect] of after) {
-      const old=before.get(card);
-      if (!old) {
-        card.animate([{opacity:0,transform:"scale(.95)"},{opacity:1,transform:"none"}],{duration,easing});
-        continue;
-      }
-      const dx=old.left-rect.left, dy=old.top-rect.top;
-      if (dx || dy) card.animate([
-        {transform:`translate(${dx}px,${dy}px)`},{transform:"none"}
-      ],{duration,easing});
-    }
-  }
   function showRoster() {
     const n=players.length, remaining=80-n;
     $("phase").textContent=D.lobby+" | "+n+" "+(n===1 ? S.player : D.players);
     $("minimum").hidden=n>=6;
     next.disabled=n<6;
-    stackTeams();
+    PartyLobby.stackTeams($("roster"),players);
     $("size").max=remaining;
     if ($("size").valueAsNumber>remaining && remaining) $("size").value=remaining;
     $("size").disabled=$("add").disabled=!remaining;
@@ -338,26 +261,14 @@ window.partyDrawing = function (main,S) {
     stopFetch=null;
     game=studio=drawings=results=null;
     host.dataset.stage="lobby";
-    host.innerHTML=`<div id="roster" tabindex="0" role="region" aria-labelledby="phase">
-        ${list([...E.teams,null],t=>`
-          <section class="${t===null ? "dp-solo" : "dp-column"}" style="--team:${t===null ? "var(--subtext)" : color(t)}">
-            <h3>${t===null ? D.solo : teamName(t)}<b></b></h3>
-            <ul></ul>
-          </section>`)}
-      </div>`;
+    PartyLobby.buildRoster(host);
     $("sim-controls").hidden=false;
     showRoster();
     controls();
     showPhone();
   }
   function editPlayer(p) {
-    phone.innerHTML=`<form class="dp-box" id="join">
-      <label for="name">${D.name}</label><input id="name" maxlength="24" required autocomplete="off">
-      <label for="team">${D.optional}</label><select id="team">${list([null,...E.teams],t=>
-        `<option value="${t ?? ""}">${teamName(t)}</option>`)}</select>
-      <small role="alert" id="name-error"></small>
-      <button type="submit" class="primary" id="join-button">${p ? D.joined : D.join}</button>
-    </form>`;
+    PartyLobby.buildForm(phone,p);
     const input=mobile("name"), team=mobile("team"), button=mobile("join-button");
     input.value=p?.name ?? "";
     team.value=p?.team ?? "";

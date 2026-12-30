@@ -1,11 +1,14 @@
 ---
 status: foundation
 sources: [games/table.js, games/table-do.js, games/table-mock.js, games/transport.js, games/colors.js, games/stage.js, games/seating.js, styles/table.css]
-updated: 2026-12-13
+updated: 2026-12-29
 ---
 # Deets games — the shared foundation
 
-Every game tab on this site is the same table wearing a different game.
+[DeetsParty](ideas/party-room.md) shares the transport but owns its anonymous
+lobby and seat lifecycle. It adds optional join fields and terminal errors
+through `joinFields` and `joinErrors`, disables the generic API override and
+stops reconnecting on replacement. The table games below use the defaults.
 DeetsCities is a hex-settlement board; DeetsMahjong is four seats around a
 felt; DeetsPoker is a no-limit hold'em cash table (an unlisted page, off the
 Games menu). Underneath they are identical: a table code in the bar, a peek gate,

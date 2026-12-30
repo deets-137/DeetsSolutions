@@ -645,6 +645,49 @@
 }
 
 /* Standalone drawing playground */
+.dp-entry-points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr));
+  gap: var(--space-4);
+  max-width: 54rem;
+}
+.dp-entry-points .dp-box { align-content: start; }
+.dp-entry-points :is(button,input) { min-height: var(--pick-h); font-size: 1rem; }
+.dp-entry-points #code, #room-code {
+  font-family: var(--font-title);
+  font-size: calc(var(--fs-title) * 1.6);
+  font-weight: var(--fw-title);
+  text-align: center;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--title);
+}
+.dp-live #join, .dp-live #phone { max-width: 26rem; width: 100%; margin-inline: auto; }
+.dp-live.dp-host #stage {
+  grid-template-columns: minmax(10rem,20%) minmax(0,1fr);
+  align-content: stretch;
+  gap: var(--space-4);
+}
+.dp-live #join-card {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+}
+#room-code { display: block; }
+.dp-live #join-site { overflow-wrap: anywhere; }
+.dp-live #qr { width: min(100%,22rem); height: auto; image-rendering: pixelated; }
+.dp-live #members { min-width: 0; min-height: 0; }
+.dp-tv .dp-live #roster { height: 100%; }
+@media (max-width: 56rem) {
+  .dp-live.dp-host #stage { grid-template-columns: minmax(0,1fr); }
+  .dp-live #join-card { grid-template-columns: minmax(0,9rem) minmax(0,1fr); align-items: center; }
+  .dp-live.dp-host #roster { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .dp-live #roster .dp-solo ul { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .dp-tv .dp-live #stage[data-stage="lobby"] { grid-template-rows: auto minmax(0,1fr); }
+}
 .dp-drawing .dp-layout {
   display: flex;
   flex-wrap: wrap;
@@ -765,7 +808,17 @@ body:has(.dp-player) .site-dock > .settings { margin: 0; align-self: center; }
 @media (max-width: 82rem) {
   .dp-drawing #roster { --roster-height: max(18rem,calc(100svh - 21rem)); }
 }
-.dp-solo { grid-column: 1 / -1; }
+.dp-solo {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-2);
+}
+#roster .dp-solo h3 { display: none; }
+#roster .dp-solo .dp-member {
+  background: none;
+  border: none;
+  border-radius: 0;
+}
 #roster h3 {
   display: flex;
   align-items: center;
@@ -786,7 +839,9 @@ body:has(.dp-player) .site-dock > .settings { margin: 0; align-self: center; }
   display: grid;
   grid-template-columns: minmax(0,1fr);
   gap: var(--space-2) var(--space-3);
-  margin-top: var(--space-2);
+  margin: 0;
+  padding: 0;
+  align-content: start;
   list-style: none;
 }
 #roster .dp-solo ul { grid-template-columns: repeat(4,minmax(0,1fr)); }

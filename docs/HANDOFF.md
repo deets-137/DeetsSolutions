@@ -26,7 +26,7 @@ Rules of the house: [CLAUDE.md](../CLAUDE.md). Run, ship, gotchas: [tooling.md](
 
 Top first. One line each: what, the first step, the doc.
 
-- **DeetsParty rooms.** Agree on player identity across tabs and room privacy, then wire the Worker and anonymous lobby for a laptop and several phones. [Room flow](ideas/party-room.md)
+- **DeetsParty rooms.** Review automatic team assignment, then wire multiplayer drawing to the lobby. [Room flow](ideas/party-room.md)
 
 - **DeetsParty drawing.** More UI edits after room wiring. Use Dev · TV view in the [playground](http://localhost:8787/party-dev/) for side-by-side tests. [party.md](party.md)
 

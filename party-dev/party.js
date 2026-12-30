@@ -3,8 +3,7 @@
   "use strict";
   const E = window.PartyEngine;
   // Draft copy stays marked in the source while the playground previews clean labels.
-  const S = JSON.parse(JSON.stringify(window.PARTY_STRINGS), (_, value) =>
-    typeof value === "string" ? value.replace(/^\[ph\]\s*/, "") : value);
+  const S = window.PartyLobby.S;
   const main = document.querySelector(".party");
   E.teams.forEach(t => main.style.setProperty("--gseat-"+t, window.DeetsColors.PRESETS[t]));
   if (!new URLSearchParams(location.search).has("race")) return window.partyDrawing(main,S);

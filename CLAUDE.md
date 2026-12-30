@@ -208,7 +208,8 @@ hand-drawn sprite: keep the path, never redraw it. It outlived DeetsRadio
 
 ## Backends
 
-Sibling Cloudflare Worker repos, each deployed with `npx wrangler deploy`.
+Sibling Cloudflare Worker repos use `npx wrangler deploy` except DeetsParty,
+which uses `cf` and its own `npm run deploy`. Each deploy needs Aditya's request.
 (DeetsLeague and DeetsRadio were taken down on 2026-12-14 with their pages:
 workers, D1s and League's KV deleted; the D1 exports are in
 `~/Documents/GitHub/DeetsWorkerExports/`; both repos are public archives.)
@@ -217,6 +218,7 @@ workers, D1s and League's KV deleted; the D1 exports are in
 | --- | --- | --- |
 | DeetsCities | `cities-api.deets.solutions` | |
 | DeetsMahjong | `mahjong-api.deets.solutions` | |
+| DeetsParty | `party-api.deets.solutions` | Anonymous lobby, [rooms](docs/ideas/party-room.md) and [playground](docs/party.md) |
 | DeetsAccounts | `id.deets.solutions` | private repo; sole owner of the D1 |
 | DeetsPoker | `poker-api.deets.solutions` | private repo; secrets set 2026-08-03 (rotated across all five workers) |
 | DeetsSupport | `support.deets.solutions` + `music-api.deets.solutions` | **worker live 2026-09-11, page shipped 2026-09-14** — [support.md](docs/support.md). Owner routes (`/admin/*`) need `SESSION_SECRET` (shared with DeetsAccounts) + `OWNER_UID`, both set. Two custom-domain routes on one worker: the boards' JSON API on `support.`, and DeetsMusic's host on `music-api.` (`/token`, `/signin`, `/update/` installers from R2). The page lives at `deets.solutions/deetsmusic/`, never on `support.` |

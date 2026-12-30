@@ -33,3 +33,9 @@ Replaced when DeetsParty joined Games.
   script (18 pages, `404.html` included), or everyone who picked that option
 
 Replaced when the playground moved to /party-dev/.
+
+## 2026-12-29: DeetsParty Worker
+
+Sibling Cloudflare Worker repos, each deployed with `npx wrangler deploy`.
+
+The new DeetsParty Worker uses cf.

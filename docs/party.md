@@ -1,16 +1,20 @@
 ---
 status: built
-sources: [party-dev/index.html, party/index.html, party/engine.js, party/math.js, party/memory.js, party/art.js, party/finale.js, party/fetch.js, party/trivia.js, party/tamil.js, scripts/pull-trivia.py, scripts/trivia-tamil.json, party-dev/party.js, party-dev/drawing.js, party/party.css, party/strings.js, party/checks.cjs]
+sources: [party-dev/index.html, party/index.html, party/lobby.js, party/rooms.js, party/qr.js, party/engine.js, party/math.js, party/memory.js, party/art.js, party/finale.js, party/fetch.js, party/trivia.js, party/tamil.js, scripts/pull-trivia.py, scripts/trivia-tamil.json, party-dev/party.js, party-dev/drawing.js, party/party.css, party/strings.js, party/checks.cjs]
 updated: 2026-12-29
 ---
 # DeetsParty
 
 ## Drawing playground
 
-Games → DeetsParty opens `/party/`, reserved for rooms. It links to
-[the playground](../party-dev/index.html). One in-memory game drives a TV
-and a switchable phone. Refresh resets the room. There is no room service yet.
-See [room flow](ideas/party-room.md) for the separate multiplayer proposal.
+Games → DeetsParty opens [the room lobby](../party/index.html). Create a
+room on the host and join with its four-letter code or QR. The host can
+lock the roster, reopen it and close the room. See [rooms](ideas/party-room.md).
+
+[The drawing playground](../party-dev/index.html) remains a separate
+in-memory game. Its host and switchable phone share the live lobby's card
+renderer, form and TV controls. Refresh resets the playground. The live
+room stops at roster lock while multiplayer drawing is still pending.
 
 ### Playtest
 

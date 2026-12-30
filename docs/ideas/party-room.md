@@ -1,12 +1,13 @@
 ---
-status: idea
-sources: [party/index.html, party-dev/index.html, party-dev/party.js, party/engine.js]
+status: live
+sources: [party/index.html, party/rooms.js, party/qr.js, party/lobby.js, games/transport.js]
 updated: 2026-12-29
 ---
 # DeetsParty rooms
 
-Anyone can host a party without logging in. The first milestone is a lobby
-that works across a laptop and several phones. The architecture below is a proposal.
+Anyone can host at `/party/` without logging in. The lobby uses the private
+[DeetsParty Worker](https://github.com/deets-137/DeetsParty) at
+`party-api.deets.solutions`. Drawing remains in [the playground](../party-dev/index.html).
 
 ## Agreed flow · 2026-12-26
 
@@ -45,9 +46,8 @@ rename keeps the existing name and team.
 
 Seats never time out (his call, 2026-12-26). While the room exists, keep
 each absent player's seat, team and name reserved.
-Proposed display behavior: keep the TV roster and counts unchanged without
-a disconnect badge. When a phone returns, reconnect if needed and sync
-the current room state.
+Keep the roster and counts unchanged on disconnect. The returning phone
+resumes its seat and gets the current snapshot.
 
 The [playground](../../party-dev/index.html) models these team choices
 for individual drawing. The original race mock still uses four equal teams.
@@ -86,27 +86,42 @@ Restore the normal layout on exit, including when the host presses Escape.
 An eight-minute Art vote is acceptable (his call, 2026-12-26). Keep the
 current ballot timer for the first playtests and tune it based on pacing.
 
-## Proposed architecture
+## Room protocol
 
-- Serve the host and phones from `/party/`. Encode the public join link
-  locally in the QR code. Scanning and typing the code use the same flow.
-- Follow the sibling Worker pattern with `DeetsParty` at
-  `party-api.deets.solutions`. Route each active room to one Durable Object
-  that owns its roster, phase, deadlines and game state. Persist state
-  across restarts and schedule expiry from the last accepted action.
-- Process roster changes in the room, checking the lock and name availability
-  when applying each change. A join processed after Start cannot add a seat.
-- Follow the [retired draft demo](../archive/ball.md) for separate host
-  and player credentials. Save private per-room tokens in browser local
-  storage, never in the QR or URL. Validate them on reconnect and send
-  the current state. Reusing a code must never revive an old credential.
-- Reuse or extend [shared transport](../games.md) for WebSocket retries,
-  wake checks and state resync. Use a Party lobby and room controller
-  without the table games' host succession, seat timers or bot takeovers.
-- Keep the local mock and live protocol aligned. Share pure room rules
-  between them and test the lobby separately from the betting engine.
-  Later, run game timing and scoring on the server. Batch score updates
-  and test bursts of answers and reconnects before promising capacity.
+Code or QR alone admits a player. There is no approval queue, public
+directory or spectator role. One player per browser profile per room.
+The newest tab takes over (his call, 2026-12-29). Trim names and compare
+case-insensitively. The current test ceiling is 80 players.
+
+- POST /rooms claims a random code on a named Durable Object and returns
+  the host credential and a fresh room epoch. POST /rooms/CODE looks up
+  only the epoch. The Worker rate-limits requests. The QR is generated locally.
+- The host and player have separate per-room tokens in local storage.
+  The epoch changes when a code is reused. A new tab advances the connection
+  generation. Reconnects reuse it. The server rejects superseded tabs even
+  after a network interruption, and closes the older socket with 4408.
+- [Shared transport](../games/transport.js) connects to /table/CODE/ws and
+  handles ping, reconnect, version gaps and wake checks. Snapshots include
+  the viewer's ID. Public state contains names, team choices, IDs, roster
+  lock and version. Only the sender receives its acknowledgement.
+- The room stores membership and the deadline in SQLite. A single alarm
+  rechecks inactivity. Lock roster is the host's test for the future game
+  start. Reopen lobby retains all seats and the same code.
+- To test locally, run `npm run play` in DeetsParty and `npm run dev` in
+  DeetsSolutions. Open `/party/?partyPort=PORT` on the site server using
+  the printed loopback Worker port. Test other players in separate profiles.
+
+## Planned automatic teams
+
+For an automatic join, let the Worker pick a team inside the same room
+operation that checks the lock and unique name and persists the new player.
+Count the current roster after each accepted join. Choose a smallest team,
+rotating among ties. Do not await a network call between the count and write.
+A duplicate or reconnect keeps its existing assignment. Explicit team
+choices and No team remain available. Never rebalance existing players.
+Test simultaneous batches of 40, 41 and 80, join retries and a lock during
+a burst. From an empty lobby, automatic team counts should differ by at
+most one. The current picker still uses explicit choices.
 
 ## First test with real devices
 
@@ -134,15 +149,10 @@ clock to check expiry after three hours with only heartbeats. Repeat with
 a team change just before expiry and verify a fresh three-hour window.
 Open the host URL in another browser and verify it has no host controls.
 
-## Open decisions and suggested defaults
+## Next
 
-- Player identity: one seat per browser profile per room. The newest tab
-  takes over. Another browser joins as a new player.
-- Discovery: join by code or QR only, with no public directory, spectators
-  or approval queue. Rate-limit creation and unsuccessful code attempts.
-- Name comparison: trim surrounding whitespace and ignore case.
-- Revisit uneven scoring, missed challenges, submission deadlines,
-  drawing storage and rematch balances after the lobby works.
+Agree on when to default to automatic assignment. Wire drawing submission,
+room clocks, private prompts, anonymous ballots and score delivery next.
 
 See [DeetsParty](../party.md) for the current mock and the earlier ideas
 about delivering timed challenges once rooms work.
