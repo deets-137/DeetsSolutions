@@ -262,3 +262,15 @@ Automatic joins replace the initial picker. The local room service now runs the 
 Parked for after Drawing · [Jeopardy board, phone controls and question bank](ideas/party-jeopardy.md).
 
 The placeholder board is playable in the playground.
+
+## 2026-12-30: Small room testing
+
+With at least six players, Start game locks the roster and begins drawing.
+
+Everyone draws once on the same clock. For n players, make ceil(n/4) sets of
+four, then remove one slot from each of the first 4 × ceil(n/4) − n sets.
+Six is the smallest roster that supports sets of three or four with voters.
+
+  Each player outside that set can vote once. Even a full ballot gets its full time.
+
+Drawing now supports any nonempty room for testing.

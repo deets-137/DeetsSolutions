@@ -222,8 +222,8 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
   function showRoster() {
     const n=players.length, remaining=80-n;
     $("phase").textContent=D.lobby+" | "+n+" "+(n===1 ? S.player : D.players);
-    $("minimum").hidden=n>=6;
-    next.disabled=n<6;
+    $("minimum").hidden=n>0;
+    next.disabled=!n;
     PartyLobby.stackTeams($("roster"),players);
     $("size").max=remaining;
     if ($("size").valueAsNumber>remaining && remaining) $("size").value=remaining;
@@ -322,7 +322,7 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
     };
   }
   function start() {
-    if (players.length<6) return;
+    if (!players.length) return;
     if (selected<0) selected=0;
     $("sim-controls").hidden=true;
     game=drawingGame(players,Object.keys(S.prompts),performance.now(),{timed,previous});
@@ -345,7 +345,8 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
       const left=game.remaining(now);
       while (pendingVotes.length && pendingVotes[0].at>=left) {
         const {id}=pendingVotes.shift();
-        if (!manual.has(id)) cast(game.index,id,Math.floor(Math.random()*game.current.artists.length));
+        const options=game.choices(id);
+        if (!manual.has(id) && options.length) cast(game.index,id,options[Math.floor(Math.random()*options.length)]);
       }
     }
     if (game.shouldAdvance(now)) advance();
@@ -452,13 +453,13 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
       }
     } else if (game.stage==="vote" || game.stage==="reveal") {
       const artist=g.artists.indexOf(id), choice=g.votes.get(id), reveal=game.stage==="reveal";
-      const canVote=!reveal && artist<0 && choice===undefined;
+      const canVote=!reveal && game.choices(id).length>0;
       if (canVote) manual.add(id);
-      const message=artist>=0 ? S.noVote+" · "+letters[artist] :
+      const message=artist>=0 && choice===undefined && !canVote ? S.noVote+" · "+letters[artist] :
         choice!==undefined ? D.picked.replace("{choice}",letters[choice]) : reveal ? D.reveal : S.favorite;
       const ballot=game.index;
       PartyShow.phoneBallot(phone,prompt(g),message,studio,g.artists,reveal ? g.counts : null,paint,
-        canVote ? i=>{ if (selected===id) cast(ballot,id,i); } : null,artistNames());
+        canVote ? i=>{ if (selected===id) cast(ballot,id,i); } : null,artistNames(),artist);
     } else {
       PartyShow.phonePanel(phone,game.stage==="ready" ? D.ready : "",D.wait);
     }
@@ -479,7 +480,7 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
       if (stage==="vote") {
         manual=new Set();
         const duration=game.remaining(performance.now());
-        pendingVotes=players.filter(p=>p.mock && !g.artists.includes(p.id))
+        pendingVotes=players.filter(p=>p.mock && game.choices(p.id).length)
           .map(({id})=>({id,at:duration*(.1+.8*Math.random())})).sort((a,b)=>b.at-a.at);
       }
       PartyShow.ballot(host,studio,g.artists,paint,game.index,game.groups.length,prompt(g),g.counts,

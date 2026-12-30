@@ -189,3 +189,11 @@ Keep host controls on the laptop for now (his call, 2026-12-26). The host
 creates the room and starts the game. Aim for a passive display during play.
 
 The owner phone controls trivia after the laptop opts in.
+
+## 2026-12-30: Small room testing
+
+room and drawings at `party-api.deets.solutions`. Start with six or more players.
+
+Start requires at least six players and locks the roster. The Worker owns
+
+Drawing now supports any nonempty room for testing.

@@ -13,7 +13,7 @@ window.PARTY_STRINGS = {
     quick:"[ph] Test trivia with mocks",back:"[ph] Back",return:"[ph] Return to Drawing results"
   },
   rooms:{
-    minimum:"[ph] At least six players are needed.", stale:"[ph] This stage has already ended.",
+    minimum:"[ph] Join on a phone to start.", stale:"[ph] This stage has already ended.",
     invalidPlay:"[ph] That action isn’t available now.", tooMany:"[ph] Drawing limit reached. Undo a stroke before continuing.",
     create:"[ph] Create room", host:"[ph] Host on this screen", enter:"[ph] Join on your phone",
     room:"[ph] Room", code:"[ph] Room code", open:"[ph] Continue", lock:"[ph] Lock roster",
@@ -120,7 +120,7 @@ window.PARTY_STRINGS = {
     retry:"[ph] Reload phone", retryHost:"[ph] Reload host", host:"[ph] Host",
     air:"[ph] MacBook Air", desktop:"[ph] Desktop", fit:"[ph] Fit", actual:"[ph] 100%",
     newPhone:"[ph] New phone", join:"[ph] Join", save:"[ph] Save changes", joined:"[ph] Joined",
-    full:"[ph] This game is full.", minimum:"[ph] 6 players needed to start",
+    full:"[ph] This game is full.", minimum:"[ph] Waiting for a player to join",
     tvPreview:"[ph] Dev · TV view", solo:"[ph] No team",
     simulate:"[ph] Dev · Simulate joins", add:"[ph] Add", clearMocks:"[ph] Clear simulated players",
     submit:"[ph] Submit", submitted:"[ph] Drawing submitted", waiting:"[ph] Waiting for voting to start.",

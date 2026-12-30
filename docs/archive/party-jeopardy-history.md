@@ -138,3 +138,10 @@ Keep scores and text clear, and use static poses with reduced motion.
    unauthorized controls with the Worker and player phones disconnected.
 
 The playable placeholder round supersedes this plan.
+
+## 2026-12-30: Small room testing
+
+- **Full night.** Join on the phone and add simulated players to reach six or
+  more, or use mocks alone. Select the future quizmaster's phone before Start
+
+Drawing now supports any nonempty room for testing.

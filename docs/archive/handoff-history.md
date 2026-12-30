@@ -954,3 +954,4 @@ One line each: date, what, and the commit's subject line (find it with `git log 
 - 2026-12-30 — Rehearsed both games locally at 8, 37 and 80 players. "Reuse DeetsParty galleries and preserve drawings across reconnects"
 - 2026-12-30 — Configured owner bindings and deployed the trivia Worker from d554332. "Hand off the live DeetsParty controller for physical testing"
 - 2026-12-30 — Grouped Join and Host and removed the playground link. "Simplify the live DeetsParty entry panel"
+- 2026-12-30 — Enabled three-person playtesting with peer votes. "Allow small DeetsParty rooms to start Drawing"

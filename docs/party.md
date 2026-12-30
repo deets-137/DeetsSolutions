@@ -12,7 +12,7 @@ After Drawing, try the [trivia board and quizmaster phone](ideas/party-jeopardy.
 Games → DeetsParty opens [the room lobby](../party/index.html). Create a
 room on the host and join with its four-letter code or QR. The host can
 lock the roster, reopen it and close the room. See [rooms](ideas/party-room.md).
-With at least six players, Start game locks the roster and begins drawing.
+Start game locks the roster and begins drawing once anyone has joined.
 
 The entry panel pairs the room code and Continue button beside the host
 action, stacking Join above Host in narrow layouts. Open `/party-dev/`
@@ -85,9 +85,9 @@ Start game locks the roster. On start and rematch, spread each team's artists
 as evenly as possible across sets. A team appears at most once per set unless
 it has more players than there are sets. Spread solo players evenly too.
 Shuffle the artists within each set and preserve assignments on reconnect.
-Everyone draws once on the same clock. For n players, make ceil(n/4) sets of
-four, then remove one slot from each of the first 4 × ceil(n/4) − n sets.
-Six is the smallest roster that supports sets of three or four with voters.
+Everyone draws once on the same clock. Divide the players as evenly as
+possible into ceil(n/4) sets. Small rooms can start for testing (his call,
+2026-12-30). One to four players share a prompt. Five split into two and three.
 Each set shares one prompt. A game uses up to 20 of the 42 prompts.
 
 - Get ready for 5 seconds, then draw for 2 minutes. Deets and Happy play fetch on TV.
@@ -104,7 +104,9 @@ Each set shares one prompt. A game uses up to 20 of the 42 prompts.
   phase label with a heading like `1/4 | A cat in a party hat` above the gallery.
   Each anonymous drawing has its letter at top left and its running vote count
   at bottom right. Both invert the ink beneath them and use the skin's title font.
-  Each player outside that set can vote once. Even a full ballot gets its full time.
+  Each player outside that set can vote once. With a single set, each artist
+  may instead vote for another drawing. A solo test has no votes. Even a
+  full ballot gets its full time.
 - Allow 45 seconds per set for the reveal and points tally. Show the counts
   on phones and highlight all tied leaders.
   When voting closes, show each artist's name in bold below their picture

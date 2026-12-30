@@ -7,7 +7,7 @@ updated: 2026-12-30
 
 Anyone can host at `/party/` without logging in. The private
 [DeetsParty Worker](https://github.com/deets-137/DeetsParty) owns the
-room and drawings at `party-api.deets.solutions`. Start with six or more players.
+room and drawings at `party-api.deets.solutions`. Any nonempty roster can start.
 [The playground](../party-dev/index.html) remains a single-browser simulation.
 
 See [trivia after Drawing](party-jeopardy.md#mobile-admin-and-room-access)
@@ -123,7 +123,9 @@ changes the counts used for the next join without moving anybody else.
 
 ## Drawing protocol
 
-Start requires at least six players and locks the roster. The Worker owns
+Start locks a nonempty roster. For a single set the Worker accepts one vote
+per artist for a different picture. With multiple sets only players outside
+the current set may vote. The Worker owns
 prompt assignment, timing, votes, scores and rematches. The timer can be
 paused or disabled. Early submissions lock drawings. Drafts arrive at most
 about once every 300 ms. At the deadline the latest received draft counts,

@@ -167,8 +167,8 @@
     if (role==="host") {
       $("timer").hidden=$("lock").hidden=$("close-room").hidden=false;
       $("pause").hidden=$("leave").hidden=true;
-      $("minimum").hidden=state.players.length>=6;
-      $("start").disabled=blocked || state.players.length<6;
+      $("minimum").hidden=state.players.length>0;
+      $("start").disabled=blocked || !state.players.length;
       $("start").textContent=D.start;
       $("start").onclick=()=>send({type:"start",timed});
       $("timer").disabled=blocked;

@@ -39,7 +39,7 @@ function drawingSets(players,count,rand) {
 export function drawingGame(players, prompts, start, {previous=[], timed=true, rand=Math.random,state=null}={}) {
   const count=Math.ceil(players.length/4);
   const deck=state ? [] : shuffled(prompts.filter(key=>!previous.includes(key)),rand);
-  if (players.length<6 || (!state && deck.length<count)) throw Error("drawing setup");
+  if (!players.length || (!state && deck.length<count)) throw Error("drawing setup");
   const sets=state ? null : drawingSets(players,count,rand), assignments=[], groups=[];
   for (let i=0;i<count;i++) {
     const saved=state?.groups[i];
@@ -77,10 +77,16 @@ export function drawingGame(players, prompts, start, {previous=[], timed=true, r
     timed=enabled;
     paused=enabled && hold;
   }
+  // One shared prompt leaves no outside voters. Let artists pick a peer.
+  function choices(id) {
+    const g=current();
+    if (!Number.isInteger(id) || !assignments[id] || g.votes.has(id) ||
+        (count>1 && g.artists.includes(id))) return [];
+    return g.artists.flatMap((artist,i)=>artist===id ? [] : [i]);
+  }
   function record(id,choice) {
     const g=current();
-    if (!Number.isInteger(id) || !assignments[id] || g.artists.includes(id) || g.votes.has(id) ||
-        !Number.isInteger(choice) || choice<0 || choice>=g.artists.length) return false;
+    if (!choices(id).includes(choice)) return false;
     g.votes.set(id,choice);
     g.counts[choice]++;
     return true;
@@ -95,7 +101,9 @@ export function drawingGame(players, prompts, start, {previous=[], timed=true, r
     if (stage==="done") return;
     if (stage==="vote" && manual) {
       for (const {id} of players) {
-        if (!manual.has(id)) record(id,Math.floor(rand()*current().artists.length));
+        if (manual.has(id)) continue;
+        const options=choices(id);
+        if (options.length) record(id,options[Math.floor(rand()*options.length)]);
       }
     }
     if (stage==="rest") index++;
@@ -136,7 +144,7 @@ export function drawingGame(players, prompts, start, {previous=[], timed=true, r
     }
     return {slots:current().artists.map(id=>scores.get(id)),totals};
   }
-  return {snapshot,groups,assignments,remaining,expired,setTimer,canDraw,submit,shouldAdvance,vote,advance,standings,awards,
+  return {snapshot,groups,assignments,remaining,expired,setTimer,canDraw,submit,shouldAdvance,choices,vote,advance,standings,awards,
     hasSubmitted:id=>submitted.has(id),get submittedCount(){return submitted.size;},
     get stage(){return stage;},get index(){return index;},get current(){return current();},
     get duration(){return durations[stage];},get paused(){return paused;},get timed(){return timed;}};

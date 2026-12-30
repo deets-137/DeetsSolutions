@@ -253,6 +253,28 @@ module.exports = ({createGame, applyAction, rounds, bonus, racePoints, mathRound
   assert.equal(previewArt.scores.reduce((a,b)=>a+b),15*56);
   // Standalone drawing: every supported roster, including three-person sets.
   const prompts=Array.from({length:42},(_,i)=>i);
+  assert.throws(()=>drawingGame([],prompts,0),/drawing setup/);
+  for (let n=1;n<=5;n++) {
+    const seats=Array.from({length:n},(_,id)=>({id,team:id%4}));
+    const game=drawingGame(seats,prompts,0,{timed:false});
+    game.advance(1);
+    for(const p of seats) assert(game.submit(p.id,2));
+    game.advance(3);
+    while(game.stage!=="done") {
+      if(game.stage==="vote") {
+        for(const {id} of seats) {
+          const own=game.current.artists.indexOf(id);
+          assert(!game.vote(game.index,id,own,4));
+          const options=game.choices(id);
+          assert.equal(options.length,n<=4 ? n-1 : own<0 ? game.current.artists.length : 0);
+          if (options.length) assert(game.vote(game.index,id,options[0],4));
+        }
+      }
+      game.advance(4);
+    }
+    assert.equal(game.standings().individual.length,n);
+    assert.equal(game.groups.reduce((sum,g)=>sum+g.votes.size,0),n===1 ? 0 : n);
+  }
   for (let n=6;n<=80;n++) {
     const seats=Array.from({length:n},(_,id)=>({id,team:null}));
     const game=drawingGame(seats,prompts,0);

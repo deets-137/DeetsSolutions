@@ -18,22 +18,23 @@ window.PartyShow=(()=>{
     heading.append(clock);
     return panel;
   }
-  function phoneBallot(phone,subject,message,studio,artists,counts,paint,choose,names) {
+  function phoneBallot(phone,subject,message,studio,artists,counts,paint,choose,names,own=-1) {
     const panel=phonePanel(phone,subject,message);
     const grid=phone.ownerDocument.createElement("div");
     grid.className="dp-ballot";
     panel.append(grid);
-    gallery(grid,studio,artists,counts,paint,{choose,names});
+    gallery(grid,studio,artists,counts,paint,{choose,names,own});
   }
-  function gallery(parent,studio,artists,counts,paint,{choose,liveCounts,names}) {
+  function gallery(parent,studio,artists,counts,paint,{choose,liveCounts,names,own=-1}) {
     const reveal=!!counts, interactive=!!choose;
     const highest=counts ? Math.max(...counts) : 0;
     parent.innerHTML=list(artists,(_,i)=>{
       const best=reveal && highest>0 && counts[i]===highest;
-      const tag=interactive ? "button" : "div";
+      const tag=interactive && i!==own ? "button" : "div";
       const votes=liveCounts ?? counts;
       const name=D.letter.replace("{choice}",letters[i]);
-      const label=interactive ? `aria-label="${name}"` : liveCounts ? "" :
+      const label=interactive && i===own ? `role="img" aria-label="${name} · ${S.noVote}"` :
+        interactive ? `aria-label="${name}"` : liveCounts ? "" :
         `role="img" aria-label="${name}${reveal ? ", "+S.votes+" "+counts[i] : ""}${best ? ", "+D.best : ""}"`;
       return `<${tag} class="dp-print${best ? " dp-best" : ""}" ${label}>
         <span class="dp-picture">${studio.canvasTag}<strong>${letters[i]}</strong>
@@ -49,7 +50,8 @@ window.PartyShow=(()=>{
         if (!liveCounts) tile.setAttribute("aria-label",tile.getAttribute("aria-label")+", "+names[i]);
       }
       paint(tile.querySelector("canvas"),artist);
-      if (interactive) tile.onclick=()=>choose(i);
+      if (interactive && i===own) tile.style.opacity=".55";
+      else if (interactive) tile.onclick=()=>choose(i);
     });
   }
   function interlude(host,index,total,duration,clock) {

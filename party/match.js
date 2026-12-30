@@ -118,11 +118,11 @@ window.partyMatch=function({main,isHost,send,draft,judge}) {
         studio.replay(phone.querySelector("canvas").getContext("2d"),drawings[me]);
       } else studio.sketch(me,active,submit,dirty);
     } else if (g.entries) {
-      const canVote=g.stage==="vote" && g.slot<0 && g.choice===undefined;
-      const message=g.slot>=0 ? S.noVote+" · "+D.labels[g.slot] :
+      const canVote=g.stage==="vote" && (g.slot<0 || (g.total===1 && g.entries.length>1)) && g.choice===undefined;
+      const message=g.slot>=0 && g.choice===undefined && !canVote ? S.noVote+" · "+D.labels[g.slot] :
         g.choice!==undefined ? D.picked.replace("{choice}",D.labels[g.choice]) : canVote ? S.favorite : D.reveal;
       PartyShow.phoneBallot(phone,subject,message,studio,g.entries,g.counts,paint,
-        canVote ? choice=>{ if (active()) action("vote",{choice}); } : null,artistNames());
+        canVote ? choice=>{ if (active()) action("vote",{choice}); } : null,artistNames(),g.slot);
     } else PartyShow.phonePanel(phone,g.stage==="ready" ? D.ready : "",D.wait);
   }
   function offerRemote(error="") {

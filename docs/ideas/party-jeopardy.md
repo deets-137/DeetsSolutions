@@ -9,8 +9,8 @@ updated: 2026-12-30
 
 Open [/party-dev/](../../party-dev/index.html). No account needed.
 
-- **Full night.** Join on the phone and add simulated players to reach six or
-  more, or use mocks alone. Select the future quizmaster's phone before Start
+- **Full night.** Join on the phone and add two simulated players for a
+  three-person test, or use mocks alone. Select the quizmaster phone before Start
   game. Draw, vote and finish all sets. Drawing's early advance controls can
   speed this up. Choose Continue to trivia on the leaderboard. The phone
   switches back to the original player, labelled Quizmaster. Switch to
