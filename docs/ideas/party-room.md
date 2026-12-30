@@ -1,7 +1,7 @@
 ---
 status: idea
 sources: [party/index.html, party-dev/index.html, party-dev/party.js, party/engine.js]
-updated: 2026-12-26
+updated: 2026-12-29
 ---
 # DeetsParty rooms
 
@@ -15,9 +15,10 @@ that works across a laptop and several phones. The architecture below is a propo
    display takes no player seat.
 2. Everyone, including the organizer, joins on a phone by scanning the QR
    code or entering the room code at `/party/`. Joining needs no account.
-3. Each player enters a display name and picks any team. The TV lists names
-   under each team and shows the four counts. Players can edit their own
-   names and switch teams while the lobby is open. The TV updates live.
+3. Each player enters a display name and can optionally pick a team. The
+   TV shows four team columns and counts, with unaffiliated players below
+   (his call, 2026-12-29). Players can edit their own names and switch
+   teams while the lobby is open. The TV updates live.
 4. Team selection is unrestricted. Even if everyone picks the same team,
    the lobby accepts those choices. No forced shuffle or balance check.
 5. Start locks the roster, names and team assignments until the room
@@ -33,9 +34,7 @@ Only the browser profile that created the room can host it (his call,
 no host succession, transfer or recovery PIN. If the organizer loses the
 browser data, they need to create a new room.
 
-Give the host a subtle × beside each name in the lobby (his call,
-2026-12-26). Give it an accessible label identifying the player.
-Removal frees the seat without banning the player from joining again.
+The in-person lobby has no host kick control (his call, 2026-12-29).
 
 Display names must be unique within each room (his call, 2026-12-26).
 On join or rename, the room checks and claims the name in one operation,
@@ -45,16 +44,13 @@ leave the name field editable. A rejected join adds no seat. A rejected
 rename keeps the existing name and team.
 
 Seats never time out (his call, 2026-12-26). While the room exists, keep
-each absent player's seat, team and name reserved until the host removes
-them. Removal frees the name and invalidates access to that seat.
+each absent player's seat, team and name reserved.
 Proposed display behavior: keep the TV roster and counts unchanged without
 a disconnect badge. When a phone returns, reconnect if needed and sync
 the current room state.
 
-The [playground](../../party-dev/index.html) still models four equal teams.
-Keep its assumptions out of the room roster. Revisit scoring for uneven
-teams after the core room works. Empty teams at game start are a gameplay
-question for that later discussion.
+The [playground](../../party-dev/index.html) models these team choices
+for individual drawing. The original race mock still uses four equal teams.
 
 ## Room lifecycle (his call, 2026-12-26)
 
@@ -120,8 +116,8 @@ and move another twice. Check the names and counts after each change.
 Lock a phone, then test a network interruption and a refresh separately.
 Verify that another phone cannot take the reserved name. Check that it can return to
 the same seat without adding a duplicate. Refresh the laptop and check that
-the room survives. Remove a player from the laptop and verify the old phone cannot reclaim
-the seat automatically. Check that another player can take the freed name.
+the room survives. Verify that switching teams moves the existing card
+and updates both counts without changing the number of players.
 Keep betting and the four challenges out of this test.
 
 Try a taken name on join and on rename. Check the toast on the requesting
@@ -145,8 +141,8 @@ Open the host URL in another browser and verify it has no host controls.
 - Discovery: join by code or QR only, with no public directory, spectators
   or approval queue. Rate-limit creation and unsuccessful code attempts.
 - Name comparison: trim surrounding whitespace and ignore case.
-- Revisit mid-game removal, uneven scoring, missed challenges, submission
-  deadlines, drawing storage and rematch balances after the lobby works.
+- Revisit uneven scoring, missed challenges, submission deadlines,
+  drawing storage and rematch balances after the lobby works.
 
 See [DeetsParty](../party.md) for the current mock and the earlier ideas
 about delivering timed challenges once rooms work.

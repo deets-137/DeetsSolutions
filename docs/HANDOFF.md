@@ -26,11 +26,9 @@ Rules of the house: [CLAUDE.md](../CLAUDE.md). Run, ship, gotchas: [tooling.md](
 
 Top first. One line each: what, the first step, the doc.
 
-- **DeetsParty rooms.** Confirm player identity across tabs and room privacy with Aditya, then build the anonymous lobby. [Room flow](ideas/party-room.md)
+- **DeetsParty rooms.** Agree on player identity across tabs and room privacy, then wire the Worker and anonymous lobby for a laptop and several phones. [Room flow](ideas/party-room.md)
 
-- **DeetsParty polish.** Review the player and host screens with Aditya. Start with Dev · Simulate full game in the [playground](http://localhost:8787/party-dev/). [party.md](party.md)
-
-- **DeetsParty.** Revamp and harden the game rules. Start with scoring, ties, bet limits and payouts, then extend the engine checks. [party.md](party.md)
+- **DeetsParty drawing.** More UI edits after room wiring. Use Dev · TV view in the [playground](http://localhost:8787/party-dev/) for side-by-side tests. [party.md](party.md)
 
 - **Music Publishing, Owners and counts.** Set up the first browser, pin its public key in the app and Worker, then migrate D1 before the Worker rollout. See [support](support.md#signed-announcements).
 
@@ -120,6 +118,8 @@ and Cities' disconnect and rejoin.
 still sets the inert `--title-underline: none` (clear it at the next PDF rebuild).
 
 ## Parked
+
+- **DeetsParty race.** Review scoring, ties, bet limits and payouts before bringing back the four-game mode. [party.md](party.md)
 
 - **DeetsBall demo** — retired. The host and phone code and draft Worker are [archived](archive/ball.md).
 

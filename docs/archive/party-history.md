@@ -160,3 +160,43 @@ with the current totals.
 ## 2026-12-26: Final standings and personal recaps
 
   The finish celebrates the leading team and the individual with the most chips.
+
+## 2026-12-29: Standalone drawing default
+
+## Decisions from 2026-12-26
+
+Games → DeetsParty opens `/party/`, reserved for rooms (his call, 2026-12-26).
+It links to the [local playground](http://localhost:8787/party-dev/).
+Only the playground loads `party-dev/party.js`. Game modules stay in `party/`.
+The host display and one switchable phone share a single in-memory game. Refresh resets it.
+There is no room service yet. See [the retired draft demo](archive/ball.md) for the
+host and phone precedent. Revisit [the shared game shell](games.md) before wiring rooms.
+
+It deals 15 prompts without replacement before reshuffling for larger teams.
+
+Aditya chose an individual drawing playground before multiplayer rooms. The original race is available with the race query flag.
+
+## 2026-12-29: Joined players and host preview
+
+Set the total to 6–80 players, initially 40. Choose a phone from the picker
+or click a roster name. Each player can edit their unique display name and
+optionally choose Team 1–4. Dev · Assign teams distributes the roster evenly
+for testing. Clear teams returns everyone to individual play.
+
+The player preview loads the real `/party/` header, navigation and settings
+in a same-origin frame. Only the preview replaces the room placeholder with
+player controls. The host, phone picker and viewport controls stay outside.
+The default viewport is 390 × 844 CSS pixels. Choose another size or rotate
+without reloading the game. A narrow container scrolls instead of scaling
+the phone down. Site links open in another tab so the game stays available.
+Check browser bars, safe areas, the keyboard and touch on physical phones.
+
+Aditya asked for the count to follow joins, a desktop host frame and a smaller player header.
+
+## 2026-12-29: TV preview and team stacks
+
+the phone picker to save edits or join again as another player. The × on
+the host removes a player and frees their name. The host count follows
+the roster (his call, 2026-12-29). Start game opens at six players.
+
+Aditya requested grouped players and removed the kick control for in-person play.

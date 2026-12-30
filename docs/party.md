@@ -1,18 +1,106 @@
 ---
 status: built
-sources: [party-dev/index.html, party/index.html, party/engine.js, party/math.js, party/memory.js, party/art.js, party/finale.js, party/fetch.js, party/trivia.js, party/tamil.js, scripts/pull-trivia.py, scripts/trivia-tamil.json, party-dev/party.js, party/party.css, party/strings.js, party/checks.cjs]
-updated: 2026-12-26
+sources: [party-dev/index.html, party/index.html, party/engine.js, party/math.js, party/memory.js, party/art.js, party/finale.js, party/fetch.js, party/trivia.js, party/tamil.js, scripts/pull-trivia.py, scripts/trivia-tamil.json, party-dev/party.js, party-dev/drawing.js, party/party.css, party/strings.js, party/checks.cjs]
+updated: 2026-12-29
 ---
 # DeetsParty
 
-## Decisions from 2026-12-26
+## Drawing playground
 
-Games → DeetsParty opens `/party/`, reserved for rooms (his call, 2026-12-26).
-It links to the [local playground](http://localhost:8787/party-dev/).
-Only the playground loads `party-dev/party.js`. Game modules stay in `party/`.
-The host display and one switchable phone share a single in-memory game. Refresh resets it.
-There is no room service yet. See [the retired draft demo](archive/ball.md) for the
-host and phone precedent. Revisit [the shared game shell](games.md) before wiring rooms.
+Games → DeetsParty opens `/party/`, reserved for rooms. It links to
+[the playground](../party-dev/index.html). One in-memory game drives a TV
+and a switchable phone. Refresh resets the room. There is no room service yet.
+See [room flow](ideas/party-room.md) for the separate multiplayer proposal.
+
+### Playtest
+
+The playground opens on individual drawing (his call, 2026-12-29).
+The lobby starts empty. Choose New phone, enter a unique display name,
+optionally choose Team 1–4 and tap Join. Each join adds one player. Use
+the phone picker to save edits or join again as another player. The host
+count follows the roster (his call, 2026-12-29). Start game opens at six
+players. The host has no kick control for this in-person game.
+
+The lobby stacks cards in four columns with team counts and matching
+borders. Players without a team share a row underneath. Moving teams
+glides the existing cards to their new positions. Reduced motion skips
+the glide. Dense rosters tighten spacing, then scroll if necessary.
+
+Show the total in the lobby heading and keep set numbers for voting and
+reveals. Team headings pair a dot with the name and count. For DeetsParty,
+use a full outline or a separate marker for team colors. Avoid single-edge
+color accents on cards (his call, 2026-12-29).
+
+Dev · Simulate joins below the host adds the requested number of local
+players, up to 80 total for testing. Assign teams, Clear teams and Clear
+simulated players only affect those simulated joins.
+
+Both previews use the real `/party/` page in separate same-origin frames.
+The host defaults to a 1440 × 900 laptop viewport scaled to fit, with a
+100% view and two desktop sizes. The phone starts at 390 × 844 CSS pixels.
+Its header keeps Deets and Vibe above the join panel (his call, 2026-12-29).
+Change sizes or rotate the phone without reloading. The playground keeps
+its controls outside both frames. Check touch, safe areas and browser
+controls on physical phones once rooms are available.
+
+Dev · TV view beside the desktop size shows the TV layout inside that
+preview, keeping the phone and dev controls usable alongside it. Fullscreen
+and Escape preserve the toggle. Host controls hold their label widths
+through play and keep text and fill colors paired on hover.
+
+Fullscreen on the host opens the TV layout immediately (his call, 2026-12-29).
+DeetsParty | Drawing, the phase, timer and controls replace the site header,
+navigation and account dock. The host fills the screen when the browser
+allows native fullscreen. Otherwise it fills the tab and follows window
+resizes, including manual maximization. Exit or Escape returns to the
+selected preview size without resetting the game. The phone and mock
+controls are outside the TV view.
+
+Start game locks the roster and shuffles players independently of teams.
+Everyone draws once on the same clock. For n players, make ceil(n/4) sets of
+four, then remove one slot from each of the first 4 × ceil(n/4) − n sets.
+Six is the smallest roster that supports sets of three or four with voters.
+Each set shares one prompt. A game uses up to 20 of the 42 prompts.
+
+- Get ready for 5 seconds, then draw for 60. Deets and Happy play fetch on TV.
+  Submit locks that phone’s drawing early and leaves a preview on screen.
+  The TV counts explicit submissions. When everyone submits, a running timer
+  advances to voting. Paused or manual play still waits for the host.
+  The deadline or Start vote uses the latest sketches, including unfinished ones.
+- Vote for 20 seconds per set. The TV shows the prompt and anonymous drawings.
+  Each player outside that set can vote once. Even a full ballot gets its full time.
+- Reveal counts and highlight all tied leaders for 10 seconds. Keep names
+  and team labels off the TV until the leaderboard. Take a 5-second break
+  before the next vote. The last reveal goes straight to the finale.
+- Pause timer freezes the current clock while drawing and voting stay open.
+  Resume timer continues from the saved time. Turn timer off makes every
+  transition manual until turned back on, including on a rematch. The host
+  can advance early in either mode. Advancing while paused starts the next
+  stage with its full timer. End game returns to the lobby.
+
+Switch phones during play to test other artists or voters. The selected
+starting phone keeps its own sketch, even if blank. Untouched other phones
+get sample sketches. At vote close, the mock fills in random votes for
+unattended phones. Visiting an eligible phone reserves its vote for a person.
+
+### Results
+
+Score each artist by straight vote share (his call, 2026-12-29). Divide votes
+received by votes cast in that set and multiply by 1,000, rounded to the nearest
+point. Zero votes cast gives everyone zero. Exclude abstentions. Three-person
+sets have the same formula as four-person sets. Optional team standings average
+members’ points, rounded to whole points. Equal points share a rank with
+roster order for display. Show five drawings, all player ranks and individual
+phone recaps.
+
+Play again retains the roster, shuffles the groups and excludes all prompts
+from the preceding game. Return to lobby allows edits. Close room resets
+the local playground. Run `node party/engine.js` for checks.
+
+## Original race playground
+
+Open `/party-dev/?race` for the previous
+four-challenge mock. Its rules and test controls below apply only to that mode.
 
 - Four equal teams. Enter a positive whole number of players per team.
   Deets and Happy walk to the right. Their inverted versions stand in for two future sprites.
@@ -139,7 +227,7 @@ The scene timing is local to `party/fetch.js`.
 After a five-second introduction, everyone draws during the same 60 seconds.
 The host shows the timer and Deets and Happy playing fetch. The mock shuffles
 each team's roster and matches one player per team on each shared prompt.
-It deals 15 prompts without replacement before reshuffling for larger teams.
+It draws from the same prompt bank as the standalone game, reshuffling when empty.
 
 The phone keeps each artist's strokes in a fixed 800×600 coordinate system.
 Pointer capture and touch handling apply to the drawing surface. The tools
@@ -195,7 +283,7 @@ The organizer joins on a phone like every other player (his call, 2026-12-26).
   Test simultaneous submissions, reconnect bursts and lost acknowledgements against
   the actual service before claiming a room capacity.
 
-## Test settings
+## Race test settings
 
 Dev · Simulate full game starts a new race with the selected team size and
 payout mode. It plays all seats, including the displayed phone. Betting,

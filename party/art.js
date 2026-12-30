@@ -1,27 +1,9 @@
-// One local phone can switch between artists. Store strokes in canvas coordinates
-// so rotating the phone or changing seats never resamples a drawing.
-window.partyArt = function ({demo,players,human,S,onReady,finish}) {
-  const $=id=>document.getElementById(id);
-  const E=window.PartyEngine, host=$("art"), panel=$("phone"), picker=$("player");
-  const round=E.artRound(players,performance.now(),Object.keys(S.prompts),Math.random,demo);
-  const manual=new Set(), drawings=players.map(()=>[]);
+// Shared phone canvas and local sketches for both playground modes.
+window.partyStudio = function (S,drawings,panel=document.getElementById("phone")) {
+  const $=id=>panel.ownerDocument.getElementById(id);
   const colors=["black",...window.DeetsColors.PRESETS.slice(0,3),"gold","white"];
   const names=[S.colors[4],S.colors[3],S.colors[1],S.colors[0],S.colors[2],S.eraser];
-  const original=picker.onchange;
-  const landscape=matchMedia("(orientation: landscape)");
-  function focusPad() {
-    if (stage==="draw" && $("sketch") && matchMedia("(max-width: 60rem)").matches) {
-      panel.scrollIntoView({block:"center",behavior:"instant"});
-    }
-  }
-  landscape.addEventListener("change",focusPad);
-  let id=human, stage, timer, stopFetch, clock;
   const canvasTag='<canvas width="800" height="600"></canvas>';
-  const teamLabel=t=>`<span class="dp-label" style="--team:var(--gseat-${t})">${S.teams[t]}</span>`;
-  host.hidden=false;
-  picker.value=id;
-  host.innerHTML='<strong id="art-clock" role="timer"></strong><div id="art-stage"></div>';
-  const scene=$("art-stage");
   function blank(ctx) {
     ctx.fillStyle="white";
     ctx.fillRect(0,0,800,600);
@@ -42,18 +24,28 @@ window.partyArt = function ({demo,players,human,S,onReady,finish}) {
       else stroke.points.forEach((p,i)=>segment(ctx,stroke.color,stroke.points[i-1] || p,p));
     }
   }
-  function sketch() {
+  function sketch(id,enabled,onSubmit) {
+    panel.insertAdjacentHTML("beforeend",`<div class="dp-studio"><canvas id="sketch" width="800" height="600" aria-label="${S.sketch}"></canvas>
+        <div class="dp-pens"><div class="dp-ink">${colors.map((c,i)=>`
+          <button aria-label="${names[i]}" title="${names[i]}" style="--ink:${c}">
+          ${i===5 ? "⌫" : "<span></span>"}</button>`).join("")}</div>
+          <div class="dp-edits"><button id="art-undo">${S.undo}</button>
+            <button id="art-clear">${S.clear}</button>
+            ${onSubmit ? `<button class="primary" id="art-submit">${S.drawing.submit}</button>` : ""}</div></div></div>`);
     const strokes=drawings[id], canvas=$("sketch"), ctx=canvas.getContext("2d");
     const swatches=panel.querySelectorAll(".dp-ink button");
-    const artist=id;
+    const submit=$("art-submit");
     let ink=0, pointer=null, stroke;
-    function enabled() { return artist===id && round.canDraw(artist,performance.now()); }
     function tools() {
       $("art-undo").disabled=!strokes.length;
       $("art-clear").disabled=!strokes.length || !!strokes.at(-1).clear;
+      if (submit) submit.disabled=pointer!==null || $("art-clear").disabled;
       swatches.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===ink)));
     }
     swatches.forEach((b,i)=>b.onclick=()=>{ ink=i; tools(); });
+    if (submit) submit.onclick=()=>{
+      if (pointer===null && enabled()) onSubmit();
+    };
     $("art-undo").onclick=()=>{
       if (pointer!==null || !enabled()) return;
       strokes.pop();
@@ -93,9 +85,13 @@ window.partyArt = function ({demo,players,human,S,onReady,finish}) {
       if (pointer!==e.pointerId) return;
       append(e);
       pointer=null;
+      tools();
     };
     canvas.onpointercancel=canvas.onlostpointercapture=e=>{
-      if (pointer===e.pointerId) pointer=null;
+      if (pointer===e.pointerId) {
+        pointer=null;
+        tools();
+      }
     };
     canvas.oncontextmenu=e=>e.preventDefault();
     replay(ctx,strokes);
@@ -103,7 +99,7 @@ window.partyArt = function ({demo,players,human,S,onReady,finish}) {
   }
 
   // Local stand-ins for unplayed seats. A hand-drawn entry always takes precedence.
-  function sample(ctx,t,prompt=round.current.prompt) {
+  function sample(ctx,t,prompt) {
     blank(ctx);
     ctx.save();
     ctx.translate(400,350);
@@ -145,7 +141,9 @@ window.partyArt = function ({demo,players,human,S,onReady,finish}) {
     }
     line([[-50,69],[-25,86],[18,88],[50,65]]);
     if (kind==="snowman") line([[0,4],[111,26],[0,31],[0,4]],colors[4]);
-    if (accessory==="bow") line([[-80,135],[80,200],[80,135],[-80,200],[-80,135]],accent);
+    if (accessory==="smile") {
+      line([[-76,52],[-55,83],[-18,99],[20,99],[56,83],[76,52]],accent);
+    } else if (accessory==="bow") line([[-80,135],[80,200],[80,135],[-80,200],[-80,135]],accent);
     else if (accessory==="party") {
       line([[-70,-138],[0,-272],[70,-138],[-70,-138]],accent);
       oval(0,-272,15,15,accent);
@@ -161,6 +159,32 @@ window.partyArt = function ({demo,players,human,S,onReady,finish}) {
     ctx.restore();
   }
 
+  return {sketch,replay,sample,canvasTag};
+};
+
+// One local phone can switch between artists. Store strokes in canvas coordinates
+// so rotating the phone or changing seats never resamples a drawing.
+window.partyArt = function ({demo,players,human,S,onReady,finish}) {
+  const $=id=>document.getElementById(id);
+  const E=window.PartyEngine, host=$("art"), panel=$("phone"), picker=$("player");
+  const round=E.artRound(players,performance.now(),Object.keys(S.prompts),Math.random,demo);
+  const manual=new Set(), drawings=players.map(()=>[]);
+  const {sketch,replay,sample,canvasTag}=window.partyStudio(S,drawings);
+  const original=picker.onchange;
+  const landscape=matchMedia("(orientation: landscape)");
+  function focusPad() {
+    if (stage==="draw" && $("sketch") && matchMedia("(max-width: 60rem)").matches) {
+      panel.scrollIntoView({block:"center",behavior:"instant"});
+    }
+  }
+  landscape.addEventListener("change",focusPad);
+  let id=human, stage, timer, stopFetch, clock;
+  const teamLabel=t=>`<span class="dp-label" style="--team:var(--gseat-${t})">${S.teams[t]}</span>`;
+  host.hidden=false;
+  picker.value=id;
+  host.innerHTML='<strong id="art-clock" role="timer"></strong><div id="art-stage"></div>';
+  const scene=$("art-stage");
+
   function gallery() {
     scene.innerHTML=E.teams.map(t=>`<div class="dp-entry">${canvasTag}
       <div class="dp-row">${teamLabel(t)}<b></b></div></div>`).join("");
@@ -168,7 +192,7 @@ window.partyArt = function ({demo,players,human,S,onReady,finish}) {
       const ctx=canvas.getContext("2d");
       const artist=round.current.artists[t];
       if (drawings[artist].length || (!demo && artist===human)) replay(ctx,drawings[artist]);
-      else sample(ctx,t);
+      else sample(ctx,t,round.current.prompt);
     });
   }
   function phone() {
@@ -179,14 +203,8 @@ window.partyArt = function ({demo,players,human,S,onReady,finish}) {
       panel.innerHTML=header;
     } else if (stage==="draw") {
       const prompt=S.prompts[round.groups[round.assignments[id]].prompt];
-      panel.innerHTML=header+`<strong>${S.drawPrompt.replace("{prompt}",prompt[0].toLowerCase()+prompt.slice(1))}</strong>
-        <div class="dp-studio"><canvas id="sketch" width="800" height="600" aria-label="${S.sketch}"></canvas>
-        <div class="dp-pens"><div class="dp-ink">${colors.map((c,i)=>`
-          <button aria-label="${names[i]}" title="${names[i]}" style="--ink:${c}">
-          ${i===5 ? "⌫" : "<span></span>"}</button>`).join("")}</div>
-          <div class="dp-edits"><button id="art-undo">${S.undo}</button>
-            <button id="art-clear">${S.clear}</button></div></div></div>`;
-      sketch();
+      panel.innerHTML=header+`<strong>${S.drawPrompt.replace("{prompt}",prompt[0].toLowerCase()+prompt.slice(1))}</strong>`;
+      sketch(id,()=>voter===id && round.canDraw(voter,performance.now()));
       if (demo) sample($("sketch").getContext("2d"),players[id].team,round.groups[round.assignments[id]].prompt);
     } else {
       const choice=group.votes.get(id);

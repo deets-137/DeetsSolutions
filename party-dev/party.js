@@ -1,4 +1,4 @@
-// Only /party-dev/ loads this harness. A single in-memory race feeds both panels.
+// Only /party-dev/ loads this harness. Keep the original race available for regression checks.
 (() => {
   "use strict";
   const E = window.PartyEngine;
@@ -7,6 +7,7 @@
     typeof value === "string" ? value.replace(/^\[ph\]\s*/, "") : value);
   const main = document.querySelector(".party");
   E.teams.forEach(t => main.style.setProperty("--gseat-"+t, window.DeetsColors.PRESETS[t]));
+  if (!new URLSearchParams(location.search).has("race")) return window.partyDrawing(main,S);
   const $ = id => document.getElementById(id);
   const list = (items, render) => items.map(render).join("");
   const options = (items, value) => list(items, (label,i) =>

@@ -1,4 +1,4 @@
-module.exports = ({createGame, applyAction, rounds, bonus, racePoints, mathRound, triviaRound, memoryRound, artRound}) => {
+module.exports = ({createGame, applyAction, rounds, bonus, racePoints, mathRound, triviaRound, memoryRound, artRound, drawingGame}) => {
   const assert = require("node:assert/strict");
   assert.equal(rounds,4);
   assert.deepEqual([1,2,3,4].map(bonus),[1,2/3,1/3,0]);
@@ -251,5 +251,96 @@ module.exports = ({createGame, applyAction, rounds, bonus, racePoints, mathRound
   previewArt.update(155000,new Set());
   assert.equal(previewArt.phase(155000),"done");
   assert.equal(previewArt.scores.reduce((a,b)=>a+b),15*56);
+  // Standalone drawing: every supported roster, including three-person sets.
+  const prompts=Array.from({length:42},(_,i)=>i);
+  for (let n=6;n<=80;n++) {
+    const seats=Array.from({length:n},(_,id)=>({id,team:null}));
+    const game=drawingGame(seats,prompts,0);
+    const previous=game.groups.map(g=>g.prompt);
+    assert.equal(new Set(previous).size,Math.ceil(n/4));
+    assert.deepEqual(game.groups.flatMap(g=>g.artists).sort((a,b)=>a-b),seats.map(p=>p.id));
+    assert.ok(game.groups.every(g=>[3,4].includes(g.artists.length)));
+    assert.equal(game.groups.filter(g=>g.artists.length===3).length,4*Math.ceil(n/4)-n);
+    const again=drawingGame(seats,prompts,0,{previous});
+    assert.ok(again.groups.every(g=>!previous.includes(g.prompt)));
+    assert.deepEqual(again.standings().averages,[]);
+    assert.ok(again.standings().individual.every(p=>p.points===0 && p.place===1));
+  }
+  const people=Array.from({length:7},(_,id)=>({id,team:[0,0,1,1,1,null,null][id]}));
+  const drawing=drawingGame(people,prompts,0,{rand:()=>0.99});
+  assert.equal(drawing.submit(0,0),false);
+  assert.equal(drawing.remaining(0),5000);
+  drawing.advance(5000);
+  assert.equal(drawing.submit(-1,5000),false);
+  assert.equal(drawing.submit(1,65000),false);
+  assert.ok(drawing.canDraw(0,5000));
+  assert.ok(drawing.submit(0,5000));
+  assert.equal(drawing.submit(0,5001),false);
+  assert.equal(drawing.canDraw(0,5001),false);
+  assert.ok(drawing.hasSubmitted(0));
+  assert.equal(drawing.submittedCount,1);
+  assert.ok(drawing.canDraw(1,5001));
+  assert.equal(drawing.shouldAdvance(5001),false);
+  assert.equal(drawing.remaining(5000),60000);
+  drawing.setTimer(15000,true,true);
+  assert.equal(drawing.remaining(95000),50000);
+  drawing.setTimer(95000,true);
+  assert.equal(drawing.expired(144999),false);
+  assert.equal(drawing.expired(145000),true);
+  drawing.advance(145000);
+  assert.equal(drawing.submit(1,145000),false);
+  assert.equal(drawing.remaining(145000),20000);
+  assert.equal(drawing.vote(0,0,1,145000),false); // artist
+  assert.equal(drawing.vote(0,3,3,145000),false); // only three entries
+  assert.equal(drawing.vote(0,3,0,165000),false); // at deadline
+  assert.ok(drawing.vote(0,3,0,146000));
+  assert.equal(drawing.vote(0,3,1,146000),false);
+  drawing.setTimer(150000,false);
+  assert.equal(drawing.expired(250000),false);
+  assert.ok(drawing.vote(0,4,0,250000));
+  assert.ok(drawing.vote(0,5,2,250000));
+  drawing.setTimer(250000,true);
+  assert.equal(drawing.remaining(250000),15000);
+  drawing.advance(265000);
+  assert.equal(drawing.stage,"reveal");
+  assert.equal(drawing.remaining(265000),10000);
+  assert.equal(drawing.vote(0,6,0,265000),false);
+  drawing.advance(275000);
+  assert.equal(drawing.stage,"rest");
+  assert.equal(drawing.remaining(275000),5000);
+  drawing.advance(280000);
+  assert.equal(drawing.stage,"vote");
+  assert.equal(drawing.vote(0,2,0,280000),false); // stale ballot
+  assert.ok(drawing.vote(1,0,0,280000));
+  assert.ok(drawing.vote(1,1,1,280000));
+  drawing.advance(300000);
+  assert.equal(drawing.stage,"reveal");
+  drawing.advance(310000);
+  assert.equal(drawing.stage,"done");
+  const scores=drawing.standings();
+  assert.deepEqual(scores.individual.map(p=>p.points),[667,500,500,333,0,0,0]);
+  assert.deepEqual(scores.individual.map(p=>p.place),[1,2,2,4,5,5,5]);
+  assert.deepEqual(scores.averages.map(p=>p.points),[444,334]);
+  const auto=drawingGame(roster,prompts,0,{timed:false});
+  auto.advance(0);
+  assert.equal(auto.stage,"draw");
+  assert.equal(auto.submittedCount,0);
+  for (const p of roster) assert.ok(auto.submit(p.id,0));
+  assert.equal(auto.shouldAdvance(0),false);
+  auto.setTimer(0,true,true);
+  assert.equal(auto.shouldAdvance(0),false);
+  auto.setTimer(0,true);
+  assert.equal(auto.shouldAdvance(0),true);
+  auto.advance(0);
+  assert.equal(auto.shouldAdvance(0),false);
+  for (const group of auto.groups) {
+    assert.equal(auto.stage,"vote");
+    assert.equal(auto.current,group);
+    auto.advance(0,new Set());
+    assert.equal(group.votes.size,56);
+    auto.advance(0);
+    if (auto.stage==="rest") auto.advance(0);
+  }
+  assert.equal(auto.stage,"done");
   console.log("DeetsParty checks passed");
 };
