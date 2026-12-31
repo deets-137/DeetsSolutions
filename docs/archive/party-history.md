@@ -5,6 +5,25 @@ updated: 2026-12-26
 ---
 # DeetsParty history
 
+## 2026-12-31 — City at Midnight
+
+Its header keeps Deets and Vibe above the join panel (his call, 2026-12-29).
+
+Open [Midnight](http://localhost:8787/party-dev/?midnight) to preview Ocean
+and Moonlight in both frames. The preview hides Vibe inside the frames
+and leaves saved preferences alone. The center buildings come from
+`../DeetsMusicWindows/src-tauri/nsis/art/skyline.png`. The phone has a still
+skyline. On the host, snow falls throughout play and fireworks pause for
+ballots, reveals and trivia. Reduced motion or background motion off keeps
+the scene still. This preview replaces the fullscreen Ocean behavior below.
+
+For the local playground fullscreen hover test, the outer page and phone
+pause ambient motion behind the TV. The host keeps Ocean visible and still.
+Compare with `/party-dev/?movingOcean=1` to run the host waves alone. Escape
+restores the previous motion settings. Dev · TV view inside the preview and
+the room page still follow Vibe. The cause of intermittent flashing on
+Aditya’s display is unconfirmed.
+
 ## 2026-12-30: Drawing timers
 
 - Get ready for 5 seconds, then draw for 60. Deets and Happy play fetch on TV.

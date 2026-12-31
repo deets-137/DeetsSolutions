@@ -1,11 +1,23 @@
 ---
 status: live
-sources: [party-dev/index.html, party/index.html, party/lobby.js, party/rooms.js, party/rules.mjs, party/match.js, party/show.js, party/qr.js, party/engine.js, party/math.js, party/memory.js, party/art.js, party/finale.js, party/fetch.js, party/trivia.js, party/tamil.js, scripts/pull-trivia.py, scripts/trivia-tamil.json, party-dev/party.js, party-dev/drawing.js, party/party.css, party/strings.js, party/checks.cjs]
-updated: 2026-12-30
+sources: [party-dev/index.html, party/index.html, party/lobby.js, party/rooms.js, party/rules.mjs, party/match.js, party/show.js, party/qr.js, party/engine.js, party/math.js, party/memory.js, party/art.js, party/finale.js, party/fetch.js, party/trivia.js, party/tamil.js, scripts/pull-trivia.py, scripts/trivia-tamil.json, party-dev/party.js, party-dev/drawing.js, party/midnight.js, party/midnight.css, party/skyline.png, party/party.css, party/strings.js, party/checks.cjs]
+updated: 2026-12-31
 ---
 # DeetsParty
 
 After Drawing, try the [trivia board and quizmaster phone](ideas/party-jeopardy.md).
+
+## City at Midnight
+
+The entry page, host and phone use Ocean and Moonlight. The playground
+loads the same page in both frames. Its outer controls follow the site look.
+Vibe is hidden inside DeetsParty. Saved theme and skin choices stay intact.
+
+The center buildings come from `../DeetsMusicWindows/src-tauri/nsis/art/skyline.png`.
+The phone and entry page show a still skyline. On the host, snow falls
+throughout play and fireworks run in the lobby, ready, drawing, breaks and
+drawing finale. Reduced motion or background motion off keeps the wallpaper
+still. Fetch runs independently on the existing game clock.
 
 ## Drawing playground
 
@@ -51,7 +63,6 @@ simulated players only affect those simulated joins.
 Both previews use the real `/party/` page in separate same-origin frames.
 The host defaults to a 1440 × 900 laptop viewport scaled to fit, with a
 100% view and two desktop sizes. The phone starts at 390 × 844 CSS pixels.
-Its header keeps Deets and Vibe above the join panel (his call, 2026-12-29).
 On phones the voting and results panel puts the clock beside the prompt,
 with voting status and pictures below. Each picture has an inverted letter
 at top left. Only the reveal adds the inverted vote count at bottom right.
@@ -73,13 +84,6 @@ allows native fullscreen. Otherwise it fills the tab and follows window
 resizes, including manual maximization. Exit or Escape returns to the
 selected preview size without resetting the game. The phone and mock
 controls are outside the TV view.
-
-For the local playground fullscreen hover test, the outer page and phone
-pause ambient motion behind the TV. The host keeps Ocean visible and still.
-Compare with `/party-dev/?movingOcean=1` to run the host waves alone. Escape
-restores the previous motion settings. Dev · TV view inside the preview and
-the room page still follow Vibe. The cause of intermittent flashing on
-Aditya’s display is unconfirmed.
 
 Start game locks the roster. On start and rematch, spread each team's artists
 as evenly as possible across sets. A team appears at most once per set unless

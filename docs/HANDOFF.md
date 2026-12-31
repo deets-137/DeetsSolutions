@@ -1,7 +1,7 @@
 ---
 status: sop
 sources: []
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 # Deets.Solutions — Handoff
 

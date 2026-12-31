@@ -760,14 +760,12 @@
 #scaled { overflow: clip; margin-inline: auto; }
 #scaled.dp-expanded { position: fixed; inset: 0; z-index: 1; background: var(--canvas); }
 #scaled.dp-expanded #host-preview { width: 100%; height: 100%; }
-/* Fullscreen playground only. Keep Ocean's artwork in place while the
-   host controls repaint. Release the hidden previews' animation layers. */
-html.dp-behind-tv :is(.ocean__bob,.ocean__train,.storm__strike,.storm__hold),
-html.dp-still-sea :is(.ocean__bob,.ocean__train) {
+/* Pause the surrounding playground while the TV fills the screen. */
+html.dp-behind-tv :is(.ocean__bob,.ocean__train,.storm__strike,.storm__hold) {
   animation-play-state: paused;
   will-change: auto;
 }
-html:is(.dp-behind-tv,.dp-still-sea) :is(.ocean__train,.ocean__neon,.ocean__glow) {
+html.dp-behind-tv :is(.ocean__train,.ocean__neon,.ocean__glow) {
   transition: none;
   will-change: auto;
 }

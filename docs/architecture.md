@@ -1,7 +1,7 @@
 ---
 status: foundation
 sources: [js/controls.js, js/section-nav.js, js/account.js, js/walkers.js, styles/chrome.css, styles/themes.css, styles/skin.css, scripts/dev.js, _headers]
-updated: 2026-12-29
+updated: 2026-12-31
 ---
 # Architecture
 
@@ -73,6 +73,11 @@ three depth bands painted by `js/ocean.js` + `js/ocean-worker.js`, which
 of the Day cover color —
 [ui.md](ui.md) "Motion"). The storm's geometry lives in `controls.js`; in
 both cases the ink is a theme role and the motion is skin tokens.
+
+DeetsParty sets `data-custom-background` on the root to skip both ambient
+layers and the Ocean worker. After the shared pre-paint script,
+`party/midnight.js` pins Ocean and Moonlight for this page only. See
+[City at Midnight](party.md#city-at-midnight).
 
 Each page resolves both axes inline in `<head>`, before CSS paints, so
 there's no flash of the wrong look. A saved choice wins; otherwise both axes

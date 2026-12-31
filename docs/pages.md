@@ -1,7 +1,7 @@
 ---
 status: sop
 sources: [scripts/page-inventory.js]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 # Page inventory
 
@@ -27,7 +27,7 @@ token sheets `fonts.css`, `palette.css`, `themes.css`, `skin.css` (`chrome.css` 
 | [/mahjong/](../mahjong/index.html) | DeetsMahjong | chrome.css, <#main> parsed, table.css, mahjong.css, inline script | strings.js, colors.js, engine.js, transport.js, table-mock.js, transport-mock.js, table.js, flights.js, stage.js, seating.js, mahjong.js | mahjong-api.deets.solutions | site-main #main |
 | [/movies/](../movies/index.html) | Movies | chrome.css, <#main> parsed, main.css, journals.css, inline script | covers.js, movies.js | movies.json | site-main #main |
 | [/party-dev/](../party-dev/index.html) | — (not in the nav) | chrome.css, <#main> parsed, table.css, party.css, inline script | colors.js, strings.js, lobby.js, show.js, quiz-ui.js, engine.js, math.js, tamil.js, trivia.js, fetch.js, memory.js, art.js, finale.js, drawing.js, party.js; no walkers.js | — | site-main party #main |
-| [/party/](../party/index.html) | DeetsParty | chrome.css, <#main> parsed, party.css, inline script | colors.js, transport.js, strings.js, lobby.js, fetch.js, art.js, show.js, quiz-ui.js, match.js, qr.js, rooms.js; no walkers.js | party-api.deets.solutions | site-main #main |
+| [/party/](../party/index.html) | DeetsParty | chrome.css, <#main> parsed, party.css, midnight.css, midnight.js, inline script | midnight.js, colors.js, transport.js, strings.js, lobby.js, fetch.js, art.js, show.js, quiz-ui.js, match.js, qr.js, rooms.js; no walkers.js | party-api.deets.solutions | site-main #main |
 | [/poker/](../poker/index.html) | — (not in the nav) | chrome.css, <#main> parsed, table.css, poker.css, inline script | strings.js, colors.js, engine.js, transport.js, table-mock.js, transport-mock.js, table.js, flights.js, poker.js | poker-api.deets.solutions | site-main #main |
 | [/portfolio/](../portfolio/index.html) | Portfolio | chrome.css, <#main> parsed, main.css, section-nav.js (blocking=render), inline script | section-nav.js, download-gate.js | — | site-main cool #main, section nav |
 | [/privacy/](../privacy/index.html) | — (not in the nav) | chrome.css, <#main> parsed, inline script | no walkers.js | — | site-main #main |
@@ -53,15 +53,15 @@ after a deploy ([architecture.md](architecture.md), "Token stamps").
 | /deetsmusic/demo/ | chrome.css@2026-12-26, main.css@2026-12-26 | shared |
 | /mahjong/ | chrome.css@2026-12-26, table.css@2026-10-28, mahjong.css@2026-11-04c | shared |
 | /movies/ | chrome.css@2026-12-26, main.css@2026-12-26, journals.css@2026-12-29c | shared |
-| /party-dev/ | chrome.css@2026-12-26, table.css@2026-10-28, party.css@2026-12-30s | shared |
-| /party/ | chrome.css@2026-12-26, party.css@2026-12-30s | shared |
+| /party-dev/ | chrome.css@2026-12-26, table.css@2026-10-28, party.css@2026-12-31 | shared |
+| /party/ | chrome.css@2026-12-26, party.css@2026-12-31, midnight.css@2026-12-31 | shared |
 | /poker/ | chrome.css@2026-12-26, table.css@2026-10-28, poker.css@2026-08-05 | shared |
 | /portfolio/ | chrome.css@2026-12-26, main.css@2026-12-26 | shared |
 | /privacy/ | chrome.css@2026-12-26 | shared |
 | /privacy/deetsfilm/ | chrome.css@2026-12-26 | shared |
 | /profile/ | chrome.css@2026-12-26, main.css@2026-12-26 | shared |
 | /resume/ | chrome.css@2026-12-26, main.css@2026-12-26 | shared |
-| /sotd/ | chrome.css@2026-12-26, main.css@2026-12-26, journals.css@2026-12-29c | DIFFERENT (tmwqQJ83vS) |
+| /sotd/ | chrome.css@2026-12-26, main.css@2026-12-26, journals.css@2026-12-29c | shared |
 
 "Pre-paint script" is the inline theme script that must be byte-identical on every page,
 with its hash in `_headers`' CSP (CLAUDE.md, "Never").

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="lilac" data-skin="cyber">
+<html lang="en" data-theme="lilac" data-skin="cyber" data-custom-background>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -24,7 +24,8 @@
         } catch (e) {}
       })();
     </script>
-        <!-- The page-transition opt-in, inline so it arrives with the HTML: a rule in a stylesheet can still be loading when the browser checks for it (chrome.css, "The wide layout"). -->
+    <script src="./midnight.js?v=2026-12-31"></script>
+    <!-- The page-transition opt-in, inline so it arrives with the HTML: a rule in a stylesheet can still be loading when the browser checks for it (chrome.css, "The wide layout"). -->
     <style>@view-transition { navigation: auto; } @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }</style>
     <link rel="stylesheet" href="../styles/chrome.css?v=2026-12-26" />
     <link rel="expect" href="#main" blocking="render" /><!-- first frame after <main> parses: the page transition attaches to it (chrome.css, "The wide layout") -->
@@ -33,10 +34,11 @@
     <link rel="preload" href="../styles/palette.css?v=2026-11-24" as="style" />
     <link rel="preload" href="../styles/themes.css?v=2026-12-26" as="style" />
     <link rel="preload" href="../styles/skin.css?v=2026-12-14" as="style" />
-    <script src="../js/controls.js?v=2026-12-14b" defer></script>
+    <script src="../js/controls.js?v=2026-12-31" defer></script>
     <script src="../js/account.js?v=2026-11-23" defer></script>
     <script src="../js/toast.js" defer></script>
-    <link rel="stylesheet" href="./party.css?v=2026-12-30s" />
+    <link rel="stylesheet" href="./party.css?v=2026-12-31" />
+    <link rel="stylesheet" href="./midnight.css?v=2026-12-31" />
     <script src="../games/colors.js" defer></script>
     <script src="../games/transport.js?v=2026-12-30a" defer></script>
     <script src="./strings.js?v=2026-12-30t" defer></script>
@@ -94,7 +96,7 @@
           </div>
         </div>
       </nav>
-      <div class="site-dock"><span class="settings" data-settings></span></div>
+      <div class="site-dock"><span class="settings" hidden></span></div>
     </header>
 
     <main id="main" class="site-main">

@@ -996,8 +996,11 @@
   };
 
   function init() {
-    inject(buildOcean()); inject(buildStorm()); inject(layer("boot-cover"));
-    watchVisibility(); watchOcean(); buildMenu(); buildNavMenu();
+    if (!document.documentElement.hasAttribute("data-custom-background")) {
+      inject(buildOcean()); inject(buildStorm()); watchOcean();
+    }
+    inject(layer("boot-cover"));
+    watchVisibility(); buildMenu(); buildNavMenu();
   }
 
   if (document.readyState === "loading") {

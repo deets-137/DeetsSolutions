@@ -1,0 +1,25 @@
+/* Shared by live rooms and both playground frames. */
+:root { --midnight-glass: color-mix(in srgb,var(--canvas) 85%,transparent); }
+.dp-night {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.dp-host #host, .dp-tv .dp-host #stage, .dp-player #phone {
+  background: var(--midnight-glass);
+  border-radius: var(--radius-card);
+}
+.dp-host #host:has(.dp-interlude), .dp-tv #stage:has(.dp-interlude) {
+  background: color-mix(in srgb,var(--canvas) 25%,transparent);
+  backdrop-filter: none;
+}
+.dp-host .dp-interlude {
+  background: linear-gradient(var(--midnight-glass),transparent 45%,var(--midnight-glass));
+}
+.dp-host .dp-interlude > div, .dp-host h1, .dp-host #host > .dp-row, .dp-player #phone {
+  text-shadow: 0 1px var(--space-1) var(--canvas);
+}
+.dp-player #phone { box-shadow: 0 0 0 var(--space-2) var(--midnight-glass); }

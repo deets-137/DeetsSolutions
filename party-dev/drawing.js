@@ -90,8 +90,6 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
   const monitors=[[D.air,1440,900],[D.desktop,1280,800],[D.desktop,1920,1080]];
   const monitor=$("monitor"), display=$("display");
   const screenBox=$("scaled"), fullscreen=$("fullscreen"), tvPreview=$("tv-preview");
-  // Compare host motion on the same computer without touching shared Vibe settings.
-  const movingOcean=new URLSearchParams(location.search).get("movingOcean")==="1";
   let presenting=false;
   monitor.replaceChildren(...monitors.map(([label,w,h],i)=>new Option(label+" · "+w+" × "+h,i)));
   function fitHost() {
@@ -143,7 +141,6 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
     // Neither needs to animate a second scene while the host fills the screen.
     document.documentElement.classList.toggle("dp-behind-tv",full);
     phone.ownerDocument.documentElement.classList.toggle("dp-behind-tv",full);
-    panel.ownerDocument.documentElement.classList.toggle("dp-still-sea",full && !movingOcean);
     screenBox.classList.toggle("dp-expanded",full);
     fullscreen.textContent=full ? D.exitTV : D.fullscreen;
     fitHost();
