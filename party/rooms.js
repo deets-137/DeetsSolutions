@@ -1,4 +1,5 @@
-import {partyMatch} from "./match.js?v=2027-01-01b";
+import {restoreGallery} from "./rules.mjs?v=2027-01-01c";
+import {partyMatch} from "./match.js?v=2027-01-01c";
 // The playground frames use the same header and supply their own mock session.
 (()=>{
   "use strict";
@@ -9,9 +10,10 @@ import {partyMatch} from "./match.js?v=2027-01-01b";
   const port=url.searchParams.get("partyPort");
   const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /^\d{4,5}$/.test(port);
   const api=local ? "http://127.0.0.1:"+port : "https://party-api.deets.solutions";
+  let galleryV1=true;
   const transport=DeetsTransport.create({
     api,allowOverride:false,joinErrors:["invalid","denied","locked","slow"],
-    joinFields:({tab,role,generation,team,epoch})=>({tab,role,generation,team,epoch,reuseEntries:true})
+    joinFields:({tab,role,generation,team,epoch})=>({tab,role,generation,team,epoch,reuseEntries:true,galleryV1})
   });
   const home=new URL("/party/",location.origin);
   if (local) home.searchParams.set("partyPort",port);
@@ -340,16 +342,14 @@ import {partyMatch} from "./match.js?v=2027-01-01b";
       return;
     }
     if (!["snapshot","state"].includes(msg.type)) return;
-    if (msg.game?.reuseEntries) {
-      const previous=state?.game;
-      if (!previous?.entries || previous.id!==msg.game.id || previous.index!==msg.game.index) {
-        // Ask for a full snapshot instead of displaying a mismatched gallery.
-        connection.close();
-        pending=false;
-        connect();
-        return;
-      }
-      msg.game.entries=previous.entries;
+    try { restoreGallery(msg.game,state?.game); }
+    catch (error) {
+      console.warn("Requesting full Party gallery",error);
+      galleryV1=false;
+      connection.close();
+      pending=false;
+      connect();
+      return;
     }
     if (msg.type==="snapshot" || msg.ack || (!msg.game && exiting===R.ending)) clearExit();
     if (msg.game?.id!==state?.game?.id || msg.game?.stage!==state?.game?.stage)

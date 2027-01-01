@@ -192,3 +192,82 @@ export function drawingGame(players, prompts, start, {previous=[], timed=true, r
     get stage(){return stage;},get index(){return index;},get current(){return current();},
     get duration(){return durations[stage];},get paused(){return paused;},get timed(){return timed;}};
 }
+
+// Gallery v1. Each stroke starts at (0,0). Small signed movements use one
+// byte per coordinate, larger jumps use two. Never resample submitted ink.
+export function packGallery(entries) {
+  const bytes=[];
+  function put(n) {
+    if (n>=128) bytes.push(128|(n&127),n>>7);
+    else bytes.push(n);
+  }
+  put(entries.length);
+  for (const drawing of entries) {
+    put(drawing.length);
+    for (const line of drawing) {
+      put(line[0]);
+      put((line.length-1)/2);
+      for (let i=1;i<line.length;i++) {
+        const d=line[i]-(i>2 ? line[i-2] : 0);
+        put((d<<1)^(d>>31));
+      }
+    }
+  }
+  let binary="";
+  for (let i=0;i<bytes.length;i+=8192) binary+=String.fromCharCode(...bytes.slice(i,i+8192));
+  return btoa(binary);
+}
+
+export function unpackGallery(data) {
+  const bytes=atob(data);
+  let pos=0;
+  function check(ok) { if (!ok) throw Error("Invalid gallery"); }
+  function get() {
+    const first=bytes.charCodeAt(pos++);
+    if (first<128) return first;
+    const high=bytes.charCodeAt(pos++);
+    check(high>0 && high<128);
+    return (first&127)+(high<<7);
+  }
+  const count=get();
+  check(count>=1 && count<=4);
+  const entries=Array.from({length:count},()=>{
+    const lines=get();
+    check(lines<=512);
+    let points=0;
+    return Array.from({length:lines},()=>{
+      const color=get(), size=get(), line=[color];
+      points+=size;
+      check(color<=5 && size>0 && points<=6000);
+      for (let i=1;i<=size*2;i++) {
+        const n=get(), coord=(i>2 ? line[i-2] : 0)+((n>>>1)^-(n&1));
+        check(coord>=0 && coord<=(i%2 ? 800 : 600));
+        line.push(coord);
+      }
+      return line;
+    });
+  });
+  check(pos===bytes.length);
+  return entries;
+}
+
+// Rest still names the previous ballot. Keep the next set off screen
+// until the server opens voting. A missing reference needs a new snapshot.
+export function restoreGallery(game,previous) {
+  if (!game || (!game.reuseEntries && game.gallery===undefined)) return;
+  const rest=game.stage==="rest";
+  let entries;
+  if (game.reuseEntries) {
+    const index=game.index+Number(rest);
+    if (previous?.id===game.id) {
+      if (previous.index===index) entries=previous.entries;
+      if (previous.index+1===index) entries=previous.preload;
+    }
+    if (!entries) throw Error("Missing gallery");
+  } else {
+    entries=unpackGallery(game.gallery);
+    delete game.gallery;
+  }
+  if (rest) game.preload=entries;
+  else game.entries=entries;
+}

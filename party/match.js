@@ -1,5 +1,5 @@
 // Live drawing view. Only the room advances time, accepts input and tallies votes.
-import {draftPatch} from "./rules.mjs?v=2027-01-01b";
+import {draftPatch} from "./rules.mjs?v=2027-01-01c";
 export function partyMatch({main,isHost,send,draft,judge}) {
   const {S}=window.PartyLobby,D=S.drawing,R=S.rooms,$=id=>document.getElementById(id);
   let g,players,me,screen,interval,stopFetch,draftTimer,until=0,blocked=false;

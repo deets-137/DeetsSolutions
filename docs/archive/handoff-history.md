@@ -961,3 +961,4 @@ One line each: date, what, and the commit's subject line (find it with `git log 
 - 2027-01-01 — Added owner Drawing controls, a two-player game picker, exit recovery and shared team scores. "Host DeetsParty from a phone and carry team scores between games"
 - 2027-01-01 — Matched lobby control sizes, added inline confirmation and completed both game orders. "Continue from Jeopardy to Drawing and keep cumulative standings"
 - 2027-01-01 — Reduced sketch upload traffic and tested 80 simultaneous artists. "Send incremental DeetsParty drawing drafts"
+- 2027-01-01 — Verified lossless gallery preloading and draft recovery for 80 players. "Decode and preload DeetsParty voting galleries"

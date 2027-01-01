@@ -165,6 +165,14 @@ index. A fresh snapshot always includes the gallery. Older clients still
 receive full galleries. A returning artist resends local draft edits and
 keeps the submitted preview independent of any older snapshot.
 
+With both `galleryV1` and `reuseEntries`, the first vote and each subsequent
+intermission carry anonymous artwork as base64 delta-encoded strokes. The
+room verifies a lossless round trip before sharing one encoded set across
+sockets. During rest the server index still names the previous set. Keep
+the decoded preload separate until voting opens for index + 1 in the same
+match. A missing reference or decoding error reconnects without `galleryV1`.
+The original sketches remain in storage until normal game cleanup.
+
 The site owns `party/rules.mjs` and `party/quiz.mjs`. In DeetsParty run `npm run vendor`
 to copy both and regenerate the prompt keys after edits. Verify with `npm run check:vendor`
 and `npm test`. Run `node party/engine.js` in DeetsSolutions.

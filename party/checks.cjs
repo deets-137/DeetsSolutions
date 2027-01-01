@@ -398,6 +398,34 @@ module.exports = ({createGame, applyAction, rounds, bonus, racePoints, mathRound
   }
   assert.equal(auto.stage,"done");
   const shared=require("./rules.mjs");
+  // Cross both varint boundaries in each direction, including canvas edges,
+  // single taps, blank submissions and the maximum point and stroke counts.
+  const edge=[5,...Array.from({length:6000},(_,i)=>i%2 ? [800,600] : [0,0]).flat()];
+  const taps=Array.from({length:512},(_,i)=>[i%6,i,511-i]);
+  const gallery=[[],[edge],taps,[[0,63,64,0,0,64,65,0,0]]];
+  const data=shared.packGallery(gallery);
+  assert.deepEqual(shared.unpackGallery(data),gallery);
+  assert.throws(()=>shared.unpackGallery(data.slice(0,-4)));
+  assert.throws(()=>shared.unpackGallery(shared.packGallery([[[1,801,0]]])));
+  const rest={stage:"rest",id:"a",index:0,gallery:data};
+  shared.restoreGallery(rest);
+  assert.equal(rest.entries,undefined);
+  const ballot={stage:"vote",id:"a",index:1,reuseEntries:true};
+  assert.throws(()=>shared.restoreGallery({...ballot,id:"b"},rest));
+  assert.throws(()=>shared.restoreGallery({...ballot,index:2},rest));
+  assert.throws(()=>shared.restoreGallery(ballot));
+  shared.restoreGallery(ballot,rest);
+  assert.deepEqual(ballot.entries,gallery);
+  const reveal={stage:"reveal",id:"a",index:1,reuseEntries:true};
+  shared.restoreGallery(reveal,ballot);
+  assert.equal(reveal.entries,ballot.entries);
+  // Exercise edits to large drafts against the same authenticated base.
+  let editedDraft=[];
+  for (const next of [[edge],[],taps,taps.slice(0,500),[[5,0,0]],[edge]]) {
+    editedDraft=shared.applyDraft(editedDraft,shared.draftPatch(editedDraft,next));
+    assert.deepEqual(editedDraft,next);
+    assert.deepEqual(shared.unpackGallery(shared.packGallery([editedDraft])),[next]);
+  }
   const firstStroke=[0,10,20,30,40], longer=[...firstStroke,50,60], newStroke=[2,8,9];
   assert.equal(shared.draftPatch([firstStroke],[[...firstStroke]]),null);
   assert.deepEqual(shared.draftPatch([firstStroke],[longer,newStroke]),
