@@ -1096,7 +1096,7 @@ html.dp-tv { scrollbar-gutter: auto; }
 .dp-tv #host :is(h2,#clock) { font-size: clamp(var(--fs-title),1.8vw,3rem); }
 .dp-tv #host :is(#phase,#clock) { font-size: 1.2em; line-height: 1.15; }
 .dp-tv .dp-controls { border: none; padding: 0; }
-.dp-tv .dp-controls button { padding-inline: var(--space-2); }
+.dp-tv .dp-controls :is(button,select) { padding-inline: var(--space-2); }
 .dp-tv #stage {
   grid-column: 1 / -1;
   align-self: stretch;
@@ -1324,11 +1324,42 @@ html:not(.dp-tv) .pq-center:has(> [role=timer]) > strong { font-size: 1.55em; }
 .pq-answer { display: grid; text-align: start; }
 .pq-answer b { color: var(--title); font-size: 1.2em; }
 
-.party .dp-confirm {
-  background: transparent;
-  border: none;
-  padding: var(--space-3);
-  color: var(--text);
-  max-width: 100%;
+/* Native selects otherwise sit shorter than the adjacent host buttons. */
+.dp-host .dp-controls :is(button,select) {
+  box-sizing: border-box;
+  min-block-size: var(--pick-h);
+  line-height: 1.4;
 }
-.party .dp-confirm::backdrop { background: color-mix(in srgb,var(--canvas) 70%,transparent); }
+@media (min-width: 56rem) {
+  .dp-host .dp-controls .dp-actions:has(.dp-game:not([hidden])) {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+  .dp-host .dp-controls .dp-actions:has(.dp-game:not([hidden])):has(#minimum:not([hidden])) {
+    grid-template-columns: auto;
+  }
+  .dp-host .dp-controls .dp-game { width: 100%; }
+}
+
+/* Both labels contribute to sizing so confirmation never moves the target. */
+.party .dp-exit {
+  display: inline-grid;
+  place-items: center;
+}
+.party .dp-exit[hidden] { display: none; }
+.dp-exit span { grid-area: 1 / 1; }
+.dp-exit span:last-child, .dp-exit.is-armed span:first-child { opacity: 0; }
+.dp-exit.is-armed span:last-child { opacity: 1; }
+.party button.dp-exit.is-armed {
+  color: var(--stop);
+  border-color: currentColor;
+  background: color-mix(in srgb,var(--stop) 10%,var(--surface));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .party .dp-exit span { transition: opacity var(--dur-med) var(--ease-ui); }
+  .party .dp-controls .dp-exit, .party .dp-exit {
+    transition: color var(--dur-med) var(--ease-ui), border-color var(--dur-med) var(--ease-ui),
+      background-color var(--dur-med) var(--ease-ui);
+  }
+}

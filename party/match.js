@@ -1,9 +1,9 @@
 // Live drawing view. Only the room advances time, accepts input and tallies votes.
-"use strict";
-window.partyMatch=function({main,isHost,send,draft,judge}) {
+import {draftPatch} from "./rules.mjs?v=2027-01-01b";
+export function partyMatch({main,isHost,send,draft,judge}) {
   const {S}=window.PartyLobby,D=S.drawing,R=S.rooms,$=id=>document.getElementById(id);
   let g,players,me,screen,interval,stopFetch,draftTimer,until=0,blocked=false;
-  let unsaved=false;
+  let unsaved=false,revision,saved=[],inFlight=null;
   let stopped=false,judging=false,privateRevision=-1;
   const Q=S.quiz;
   const drawings=[];
@@ -40,11 +40,25 @@ window.partyMatch=function({main,isHost,send,draft,judge}) {
   function saveDraft() {
     draftTimer=null;
     if (g?.stage!=="draw" || blocked || g.submitted) return;
+    if (inFlight) return;
     const ink=pack();
-    if (ink) {
-      draft({type:"draft",match:g.id,stage:g.stage,index:g.index,ink});
-      unsaved=false;
-    }
+    if (!ink) return;
+    unsaved=false;
+    const packet={match:g.id,stage:g.stage,index:g.index};
+    if (revision===undefined) return draft({...packet,type:"draft",ink});
+    const patch=draftPatch(saved,ink);
+    if (!patch) return;
+    inFlight=ink;
+    draft({...packet,type:"patch",base:revision,...patch});
+  }
+  function draftAck(msg) {
+    if (!inFlight || msg.match!==g.id || g.stage!=="draw" || g.submitted) return;
+    // Only one patch can be outstanding. A rejected base needs a replacement,
+    // even when the user has just cleared the last stroke.
+    saved=msg.ok ? inFlight : null;
+    inFlight=null;
+    revision=msg.revision;
+    if (!msg.ok || unsaved) dirty();
   }
   function dirty() {
     unsaved=true;
@@ -73,7 +87,7 @@ window.partyMatch=function({main,isHost,send,draft,judge}) {
   }
   function buttons() {
     const done=g.stage==="done";
-    $("start").hidden=false;
+    $("start").hidden=!!g.results?.final;
     main.querySelector("h1").textContent=document.documentElement.classList.contains("dp-tv") ? D.tvTitle : S.name;
     $("minimum").hidden=true;
     $("phase").textContent=g.entries || g.stage==="rest" ? "" : D[g.stage];
@@ -92,9 +106,10 @@ window.partyMatch=function({main,isHost,send,draft,judge}) {
     host.dataset.stage=g.stage;
     if (g.stage==="done") {
       PartyShow.finale(host,studio,players,g.results,(c,id)=>paint(c,g.best.find(p=>p.id===id).ink));
+      $("start-quiz").hidden=!!g.results.final;
       $("start-quiz").onclick=()=>action("quiz");
       $("back").onclick=()=>action("end");
-      $("finish-close").onclick=()=>PartyLobby.confirmExit(main,true,()=>send({type:"close"}));
+      PartyLobby.confirmExit($("finish-close"),()=>send({type:"close"}));
     } else if (g.entries) {
       PartyShow.ballot(host,studio,g.entries,paint,g.index,g.total,S.prompts[g.prompt] ?? S.legacyPrompts[g.prompt],
         g.counts ?? g.voteCounts ?? g.entries.map(()=>0),
@@ -142,7 +157,7 @@ window.partyMatch=function({main,isHost,send,draft,judge}) {
     judging=phone.inert=true;
     try {
       const q=await judge(g.id,move);
-      if (stopped || g.stage!=="quiz") return;
+      if (!q || stopped || g.stage!=="quiz") return;
       privateRevision=q.revision;
       stopFetch?.();
       stopFetch=PartyQuiz.phone(phone,q,request);
@@ -166,8 +181,9 @@ window.partyMatch=function({main,isHost,send,draft,judge}) {
       $("minimum").hidden=$("timer").hidden=$("pause").hidden=$("start").hidden=true;
       $("lock").hidden=$("close-room").hidden=true;
       $("leave").hidden=false;
-      $("start").hidden=g.direct || g.quiz.phase!=="setup";
-      $("start").textContent=Q.return;
+      const onward=g.quiz.phase==="results" && g.quiz.final===false;
+      $("start").hidden=!onward && (g.direct || g.quiz.phase!=="setup");
+      $("start").textContent=onward ? Q.drawing : Q.return;
       stopFetch=PartyQuiz.tv(host,g.quiz);
     } else if (g.controller && !judging && privateRevision<g.quiz.revision) {
       request({action:"sync"});
@@ -178,6 +194,7 @@ window.partyMatch=function({main,isHost,send,draft,judge}) {
   }
   function update(state,id,receipt=false) {
     const fresh=g?.id!==state.game.id;
+    const enteringDraw=fresh || g?.stage!=="draw";
     g=state.game;
     players=state.players;
     me=id;
@@ -188,12 +205,18 @@ window.partyMatch=function({main,isHost,send,draft,judge}) {
     if (!receipt) until=performance.now()+g.remaining;
     const key=[g.id,g.stage,g.index,g.submitted,g.choice].join("/");
     if (fresh) drawings[me]=[];
+    if (!isHost && g.stage==="draw" && !receipt && (enteringDraw || state.type==="snapshot")) {
+      inFlight=null;
+      revision=g.draftRevision;
+      saved=g.ink ?? [];
+    }
+    if (g.stage!=="draw" || g.submitted) { inFlight=null; saved=[]; }
     // A submit receipt reuses the last snapshot object. Its ink can be much
     // older than the strokes the player submitted after reconnecting.
-    if (!receipt && !isHost && g.stage==="draw" && g.ink && (fresh || g.submitted)) {
+    if (!receipt && !isHost && g.stage==="draw" && g.ink && (enteringDraw || g.submitted)) {
       drawings[me]=unpack(g.ink);
     }
-    if (!receipt && !fresh && !isHost && g.stage==="draw" && !g.submitted && state.type==="snapshot") {
+    if (!receipt && !enteringDraw && !isHost && g.stage==="draw" && !g.submitted && state.type==="snapshot") {
       // If the last draft went into a dead connection, send the current canvas again.
       dirty();
     }
@@ -234,11 +257,12 @@ window.partyMatch=function({main,isHost,send,draft,judge}) {
     }
   }
   if (isHost) {
-    $("start").onclick=()=>g.stage==="quiz" ? action("cancelQuiz") :
+    $("start").onclick=()=>g.stage==="quiz" ?
+      (g.quiz.phase==="results" ? action("drawing",{revision:g.quiz.revision}) : action("cancelQuiz")) :
       g.stage==="done" ? action("again",{timed:g.timed}) : action("advance");
     $("timer").onclick=()=>action("timer",{timed:!g.timed,paused:false});
     $("pause").onclick=()=>action("timer",{timed:true,paused:!g.paused});
-    $("leave").onclick=()=>PartyLobby.confirmExit(main,false,()=>action("end"));
+    PartyLobby.confirmExit($("leave"),()=>action("end"));
   }
-  return {update,controls,progress,stop};
+  return {update,controls,progress,draftAck,stop};
 };

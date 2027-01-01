@@ -26,7 +26,7 @@ Rules of the house: [CLAUDE.md](../CLAUDE.md). Run, ship, gotchas: [tooling.md](
 
 Top first. One line each: what, the first step, the doc.
 
-- **DeetsParty.** After the Worker and site release, test [phone hosting](ideas/party-jeopardy.md), both starts, scores and fullscreen exits on a real TV and phone.
+- **DeetsParty.** After the Worker and site release, test [phone hosting](ideas/party-jeopardy.md), both game orders, cumulative standings and two-tap exits on a real TV and phone.
 
 - **DeetsParty rooms.** Playtest drawing on physical devices. Check burst submissions and reconnects under real party conditions. [Room flow](ideas/party-room.md)
 

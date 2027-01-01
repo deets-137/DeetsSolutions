@@ -136,7 +136,7 @@ window.PartyLobby = (()=>{
       }
     };
     function leaveTV(event) {
-      if (event.key==="Escape" && !event.target.ownerDocument?.querySelector("dialog[open]") && view() && !event.defaultPrevented) fullscreen.click();
+      if (event.key==="Escape" && view() && !event.defaultPrevented) fullscreen.click();
     }
     document.addEventListener("keydown",leaveTV);
     document.addEventListener("fullscreenchange",syncFullscreen);
@@ -153,24 +153,40 @@ window.PartyLobby = (()=>{
     const text=subject.startsWith("LeBron ") ? subject : subject[0].toLowerCase()+subject.slice(1);
     return S.drawPrompt.replace("{prompt}",text);
   }
-  function confirmExit(parent,closing,accept,cancel) {
-    const doc=parent.ownerDocument;
-    if (parent.querySelector(".dp-confirm")) return;
-    const dialog=doc.createElement("dialog");
-    dialog.className="dp-confirm";
-    dialog.setAttribute("aria-labelledby","dp-question");
-    dialog.innerHTML=`<form method="dialog" class="dp-box">
-      <p id="dp-question">${closing ? S.rooms.confirm : D.leave}</p>
-      <div class="dp-actions"><button autofocus>${S.rooms.cancel}</button>
-      <button class="primary" value="yes">${closing ? D.close : D.end}</button></div></form>`;
-    parent.append(dialog);
-    dialog.onclose=()=>{
-      const confirmed=dialog.isConnected && dialog.returnValue==="yes";
-      dialog.remove();
-      if (confirmed) accept();
-      else if (dialog.returnValue!=="yes") cancel?.();
+  // Match the table toolbar's second-click window. Each preview has its own
+  // document. A room broadcast must not cancel an otherwise unchanged button.
+  const armed=new WeakMap();
+  function disarm(doc) { armed.get(doc)?.cancel(); }
+  function confirmExit(button,accept) {
+    const label=button.firstElementChild?.textContent ?? button.textContent;
+    button.classList.add("dp-exit");
+    button.innerHTML=`<span>${label}</span><span aria-hidden="true">${S.rooms.confirmStep}</span>`;
+    button.onclick=()=>{
+      const doc=button.ownerDocument;
+      const confirmed=armed.get(doc)?.button===button;
+      disarm(doc);
+      if (confirmed) return accept();
+      const timer=setTimeout(cancel,2600);
+      function outside(event) { if (!button.contains(event.target)) cancel(); }
+      function escape(event) {
+        if (event.key==="Escape") { event.preventDefault(); cancel(); }
+      }
+      function cancel() {
+        clearTimeout(timer);
+        armed.delete(doc);
+        button.classList.remove("is-armed");
+        button.removeAttribute("aria-label");
+        doc.removeEventListener("pointerdown",outside,true);
+        doc.removeEventListener("focusin",outside,true);
+        doc.removeEventListener("keydown",escape,true);
+      }
+      armed.set(doc,{button,cancel});
+      button.classList.add("is-armed");
+      button.setAttribute("aria-label",S.rooms.confirmStep+" "+label);
+      doc.addEventListener("pointerdown",outside,true);
+      doc.addEventListener("focusin",outside,true);
+      doc.addEventListener("keydown",escape,true);
     };
-    dialog.showModal();
   }
   const games=[["start",S.drawingLabel],["startQuiz",S.quizLabel]];
   const minimum=2;
@@ -181,7 +197,7 @@ window.PartyLobby = (()=>{
       reveal:index===total-1 ? D.finish : D.break,done:D.again})[stage];
   }
   // Keep controls outside #phone so clock changes never replace the canvas.
-  function remote(phone,game,count,timed,run) {
+  function remote(phone,game,count,timed,run,final=false) {
     const doc=phone.ownerDocument;
     let panel=doc.getElementById("dp-remote");
     if (!panel) {
@@ -209,9 +225,10 @@ window.PartyLobby = (()=>{
       if (count<minimum) row.append(D.minimum);
       button(D.start,()=>run(choice.value,{timed}),true).disabled=count<minimum;
     } else {
-      button(nextLabel(stage,game.index,game.total),()=>run(done ? "again" : "advance",{timed}),true);
-      if (done) button(S.quiz.start,()=>run("quiz"));
-      button(done ? D.back : D.end,()=>{ if (done) run("end"); else confirmExit(panel.parentElement,false,()=>run("end")); });
+      if (!final) button(nextLabel(stage,game.index,game.total),()=>run(done ? "again" : "advance",{timed}),true);
+      if (done && !final) button(S.quiz.start,()=>run("quiz"));
+      const exit=button(done ? D.back : D.end,()=>run("end"));
+      if (!done) confirmExit(exit,()=>run("end"));
     }
     if (!done) {
       button(timed ? D.off : D.on,()=>run("timer",{timed:!timed,paused:false}));
@@ -219,5 +236,5 @@ window.PartyLobby = (()=>{
     }
     return panel;
   }
-  return {S,confirmExit,minimum,picker,nextLabel,remote,instruction,buildRoster,buildForm,stackTeams,bindFullscreen,milliseconds};
+  return {S,confirmExit,disarm,minimum,picker,nextLabel,remote,instruction,buildRoster,buildForm,stackTeams,bindFullscreen,milliseconds};
 })();

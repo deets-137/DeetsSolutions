@@ -63,7 +63,9 @@ for individual drawing. The original race mock still uses four equal teams.
   Closing the laptop leaves the room available for the host to return.
 - End Game returns everyone to the same lobby with the same code, names,
   teams and scores. Players can play again without scanning the QR code.
-  The TV confirms End Game and Close Room in the page. A failed exit offers
+  End Game and Close Room change to Confirm? in place. Press the same
+  button again within 2.6 seconds. Escape, moving focus or tapping away
+  cancels the action. A failed exit offers
   Retry and Back to DeetsParty. A closed room clears the room URL.
 - Close Room permanently ends the room and releases its code. Three hours
   of complete room inactivity has the same effect. This limit applies to
@@ -137,6 +139,15 @@ paused or disabled. Early submissions lock drawings. Drafts arrive at most
 about once every 300 ms. At the deadline the latest received draft counts,
 so an offline or last-moment stroke can be missing. Submit sends the full
 drawing. Each packet has at most 512 strokes and 6,000 sampled points.
+
+Each phone sends at most one unacknowledged `patch`. Its `base` is the artist's
+last saved revision for that match. Keep the first `keep` strokes, append
+`extend` coordinates to the last of those strokes, then replace the rest with
+`ink`. Skipping unchanged drafts also covers pointer events that round to
+the same coordinates. The Worker validates the complete drawing and privately
+returns `draftAck` with the revision. A rejected patch triggers a replacement
+with `keep: 0`. Reconnect uses the saved ink and revision as the new base.
+Older clients still send complete `draft` packets. Submit always sends full ink.
 
 Only an artist sees their prompt while drawing. A reconnect restores that
 artist's saved sketch. Each vote carries the game, stage and ballot index.

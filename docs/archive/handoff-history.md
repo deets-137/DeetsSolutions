@@ -959,3 +959,5 @@ One line each: date, what, and the commit's subject line (find it with `git log 
 - 2026-12-31 — Verified partial and bonus awards through the quizmaster phone and local Worker. "Allow custom trivia awards from the quizmaster phone"
 - 2026-12-31 — Imported 20 drawing prompts and 25 trivia tiles for rooms and the public playground. "Load the NYE drawing and trivia decks in DeetsParty"
 - 2027-01-01 — Added owner Drawing controls, a two-player game picker, exit recovery and shared team scores. "Host DeetsParty from a phone and carry team scores between games"
+- 2027-01-01 — Matched lobby control sizes, added inline confirmation and completed both game orders. "Continue from Jeopardy to Drawing and keep cumulative standings"
+- 2027-01-01 — Reduced sketch upload traffic and tested 80 simultaneous artists. "Send incremental DeetsParty drawing drafts"

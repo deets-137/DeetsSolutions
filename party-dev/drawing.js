@@ -2,6 +2,9 @@
 "use strict";
 window.partyDrawing = function (main,S,{drawingGame,drawingScores,nextTeam,quizStart,quizMove,quizView}) {
   let quiz,stopRemote,scores=[0,0,0,0];
+  let drawingDone=false,quizDone=false;
+  const complete=()=>drawingDone && quizDone;
+  function resetPair() { drawingDone=quizDone=false; }
   const Q=S.quiz;
   const D=S.drawing, E=window.PartyEngine;
   const $=id=>document.getElementById(id) || panel.querySelector("#"+id);
@@ -269,8 +272,8 @@ window.partyDrawing = function (main,S,{drawingGame,drawingScores,nextTeam,quizS
   $("clear-teams").onclick=()=>teams(false);
 
   function lobby() {
-    panel.querySelector(".dp-confirm")?.remove();
-    phone.parentElement.querySelector(".dp-confirm")?.remove();
+    PartyLobby.disarm(panel.ownerDocument);
+    PartyLobby.disarm(phone.ownerDocument);
     stopRemote?.();
     if (quiz) scores=quizView(quiz,performance.now()).scores;
     quiz=stopRemote=null;
@@ -325,6 +328,8 @@ window.partyDrawing = function (main,S,{drawingGame,drawingScores,nextTeam,quizS
   }
   function start() {
     if (players.length<PartyLobby.minimum) return;
+    if (complete()) resetPair();
+    next.disabled=false;
     if (selected<0) selected=0;
     $("sim-controls").hidden=true;
     game=drawingGame(players,Object.keys(S.prompts),performance.now(),{timed,previous});
@@ -376,6 +381,7 @@ window.partyDrawing = function (main,S,{drawingGame,drawingScores,nextTeam,quizS
     pause.textContent=game?.paused ? D.resume : D.pause;
     $("end").hidden=!playing;
     choice.hidden=!!game;
+    next.hidden=stage==="done" && complete();
     next.textContent=PartyLobby.nextLabel(stage,game?.index,game?.groups.length);
     remote();
     clock();
@@ -396,13 +402,14 @@ window.partyDrawing = function (main,S,{drawingGame,drawingScores,nextTeam,quizS
       else if (type==="advance") advance();
       else if (type==="quiz" || type==="startQuiz") beginQuiz();
       else start();
-    });
+    },complete());
   }
   next.onclick=()=>{
     if (!quiz) {
       if (!game && choice.value==="startQuiz") return beginQuiz();
       return !game || game.stage==="done" ? start() : advance();
     }
+    if (quiz.phase==="results") return continueDrawing();
     quiz=null;
     syncPicker();
     layoutHost();
@@ -417,14 +424,7 @@ window.partyDrawing = function (main,S,{drawingGame,drawingScores,nextTeam,quizS
     game.setTimer(performance.now(),true,!game.paused);
     controls();
   };
-  $("end").onclick=()=>{
-    const current=game;
-    const resume=!quiz && timed && !game.paused;
-    if (resume) game.setTimer(performance.now(),true,true);
-    PartyLobby.confirmExit(panel,false,lobby,()=>{
-      if (resume && current===game) game.setTimer(performance.now(),true);
-    });
-  };
+  PartyLobby.confirmExit($("end"),lobby);
 
   // Render sketches on demand. Keep artist names out of the DOM until reveal.
   function paint(canvas,id) {
@@ -451,7 +451,8 @@ window.partyDrawing = function (main,S,{drawingGame,drawingScores,nextTeam,quizS
         phone.textContent=Q.watch;
         return;
       }
-      stopRemote=PartyQuiz.phone(phone,quizView(quiz,performance.now(),true),msg=>{
+      stopRemote=PartyQuiz.phone(phone,boardView(true),msg=>{
+        if (msg.action==="drawing") return continueDrawing();
         if (quizMove(quiz,msg,performance.now())) renderQuiz();
       });
       return;
@@ -490,6 +491,7 @@ window.partyDrawing = function (main,S,{drawingGame,drawingScores,nextTeam,quizS
   }
 
   function render() {
+    PartyLobby.disarm(panel.ownerDocument);
     stopFetch?.(game.stage==="vote");
     stopFetch=null;
     const stage=game.stage;
@@ -497,7 +499,9 @@ window.partyDrawing = function (main,S,{drawingGame,drawingScores,nextTeam,quizS
     if (stage==="done") {
       clearInterval(interval);
       if (!results) {
+        drawingDone=true;
         results=game.standings();
+        results.final=complete();
         scores=drawingScores(scores,results);
         results.scores=scores;
       }
@@ -523,13 +527,15 @@ window.partyDrawing = function (main,S,{drawingGame,drawingScores,nextTeam,quizS
 
   function finale() {
     PartyShow.finale(host,studio,players,results,paint);
+    $("start-quiz").hidden=complete();
     $("start-quiz").onclick=beginQuiz;
     $("back").onclick=lobby;
-    $("finish-close").onclick=()=>PartyLobby.confirmExit(panel,true,()=>{
+    PartyLobby.confirmExit($("finish-close"),()=>{
       players.length=0;
       cursor=0;
       previous=[];
       scores=[0,0,0,0];
+      resetPair();
       selected=-1;
       $("size").value=40;
       timed=true;
@@ -546,7 +552,9 @@ window.partyDrawing = function (main,S,{drawingGame,drawingScores,nextTeam,quizS
     beginQuiz();
   };
   function beginQuiz() {
+    PartyLobby.disarm(panel.ownerDocument);
     if (players.length<PartyLobby.minimum) return;
+    if (complete()) resetPair();
     if (!game) human=selected<0 ? 0 : selected;
     choice.hidden=true;
     quiz=quizStart(players,human,timed,scores);
@@ -559,12 +567,26 @@ window.partyDrawing = function (main,S,{drawingGame,drawingScores,nextTeam,quizS
     layoutHost();
     renderQuiz();
   }
+  function continueDrawing() {
+    if (quiz?.phase!=="results" || drawingDone) return;
+    scores=boardView().scores;
+    quiz=null;
+    selected=human;
+    layoutHost();
+    start();
+  }
+  function boardView(privateView=false) {
+    return {...quizView(quiz,performance.now(),privateView),final:complete()};
+  }
   function renderQuiz() {
     timed=quiz.timed;
-    next.hidden=!game || quiz.phase!=="setup";
-    next.textContent=Q.return;
+    if (quiz.phase==="results") quizDone=true;
+    const onward=quiz.phase==="results" && !drawingDone;
+    next.disabled=false;
+    next.hidden=!onward && (!game || quiz.phase!=="setup");
+    next.textContent=onward ? Q.drawing : Q.return;
     stopFetch?.();
-    stopFetch=PartyQuiz.tv(host,quizView(quiz,performance.now()));
+    stopFetch=PartyQuiz.tv(host,boardView());
     showPhone();
   }
   function recap() {

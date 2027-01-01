@@ -148,7 +148,12 @@ members’ points, rounded to whole points. Equal points share a rank with
 roster order for display. Show five drawings, all player ranks and individual
 phone recaps.
 
-The room keeps team scores between games (his call, 2027-01-01).
+The room keeps team scores across games and pairs (his call, 2027-01-01).
+One completed Drawing and one completed Jeopardy, in either order, show
+combined final standings. Drawing counts at its leaderboard. Jeopardy counts
+when the host chooses Show results after the last tile. Ending early or
+replaying the same game does not complete a pair. The next lobby start after
+the combined standings clears the two completion flags and keeps the scores.
 Each finished Drawing adds each team's rounded average once. Individual scores
 and the reveal's running sums apply to that Drawing only. Ending Drawing before
 the finale skips its contribution. Each Jeopardy award counts until corrected.

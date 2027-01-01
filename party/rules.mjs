@@ -2,6 +2,34 @@
 const teams=[0,1,2,3];
 const total=values=>values.reduce((a,b)=>a+b,0);
 
+// A packed line is [color,x,y,...]. Keep unchanged lines and extend a
+// stroke in progress. Undo, clear and resampling can replace any suffix.
+export function draftPatch(saved,ink) {
+  if (!saved) return {keep:0,extend:[],ink};
+  let keep=0, extend=[];
+  while (keep<saved.length && keep<ink.length) {
+    const line=saved[keep], next=ink[keep];
+    if (line.length>next.length || !line.every((n,i)=>n===next[i])) break;
+    keep++;
+    if (line.length<next.length) {
+      extend=next.slice(line.length);
+      break;
+    }
+  }
+  if (!extend.length && keep===saved.length && keep===ink.length) return null;
+  return {keep,extend,ink:ink.slice(keep)};
+}
+
+// The receiver validates the entire reconstructed drawing before saving.
+export function applyDraft(saved,{keep,extend,ink}) {
+  if (!Number.isInteger(keep) || keep<0 || keep>saved.length ||
+      !Array.isArray(ink) || !Array.isArray(extend) || extend.length%2 ||
+      (!keep && extend.length)) return null;
+  const lines=saved.slice(0,keep);
+  if (extend.length) lines[keep-1]=lines[keep-1].concat(extend);
+  return lines.concat(ink);
+}
+
 // Each completed Drawing contributes its final team averages once.
 // A team's points stay with its color if the lobby roster changes.
 export function drawingScores(scores,results) {

@@ -320,3 +320,9 @@ One to four players share a prompt.
 Play again retains the roster and shuffles the groups.
 
 Replaced to support phone hosting, independent starts and cumulative team scores.
+
+## 2027-01-01: Two-game standings and inline confirmation
+
+The room keeps team scores between games (his call, 2027-01-01).
+
+Replaced for two-way game transitions and in-button confirmation.

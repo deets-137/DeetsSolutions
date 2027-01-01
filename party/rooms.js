@@ -1,3 +1,4 @@
+import {partyMatch} from "./match.js?v=2027-01-01b";
 // The playground frames use the same header and supply their own mock session.
 (()=>{
   "use strict";
@@ -44,6 +45,7 @@
     ended=true;
     clearInterval(checking);
     clearExit();
+    PartyLobby.disarm(document);
     fullscreenKeys?.dispose();
     connection?.close();
     try { match?.stop(); } catch (e) { console.warn("Party cleanup",e); }
@@ -146,7 +148,7 @@
       window.scrollTo(0,0);
     });
     $("lock").onclick=()=>send({type:"lock",locked:!state.locked});
-    $("close-room").onclick=()=>PartyLobby.confirmExit(main,true,()=>send({type:"close"}));
+    PartyLobby.confirmExit($("close-room"),()=>send({type:"close"}));
   }
   function playerView(player) {
     main.classList.add("dp-player");
@@ -216,7 +218,13 @@
     controls();
     connection.send(msg);
   }
-  const judge=(match,move)=>ownerRequest("quiz",{...move,match}).then(data=>data.quiz);
+  async function judge(match,move) {
+    if (move.action==="drawing") {
+      await ownerRequest("admin",{type:"drawing",stage:"quiz",match,revision:move.revision,v:state.v});
+      return null; // The new game's snapshot replaces the quiz controller.
+    }
+    return (await ownerRequest("quiz",{...move,match})).quiz;
+  }
   async function ownerRequest(path,move) {
     const res=await fetch(api+"/"+path+"/"+code,{
       method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},
@@ -295,12 +303,13 @@
         adminBusy=false;
         controls();
       }
-    });
+    },state.final);
     panel.dataset.lobby=g ? "" : lobbyKey;
     panel.inert=blocked || adminBusy;
   }
   function receive(msg) {
     if (ended) return;
+    if (msg.type==="draftAck") return match?.draftAck(msg);
     if (msg.type==="tally") {
       const g=state?.game;
       if (role==="host" && g?.stage==="vote" && g.id===msg.match && g.index===msg.index) {
@@ -344,7 +353,7 @@
     }
     if (msg.type==="snapshot" || msg.ack || (!msg.game && exiting===R.ending)) clearExit();
     if (msg.game?.id!==state?.game?.id || msg.game?.stage!==state?.game?.stage)
-      main.querySelector(".dp-confirm")?.remove();
+      PartyLobby.disarm(document);
     const first=!state;
     if (msg.type==="snapshot") {
       myId=msg.you;

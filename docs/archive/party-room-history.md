@@ -219,3 +219,9 @@ The site owns `party/rules.mjs`. In DeetsParty run `npm run vendor` to copy
 it and regenerate the prompt keys after edits.
 
 Replaced to support phone hosting, independent starts and cumulative team scores.
+
+## 2027-01-01: Two-game standings and inline confirmation
+
+  The TV confirms End Game and Close Room in the page. A failed exit offers
+
+Replaced for two-way game transitions and in-button confirmation.

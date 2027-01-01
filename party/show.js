@@ -239,7 +239,7 @@ window.PartyShow=(()=>{
         <div class="dp-confetti" aria-hidden="true">${list(Array.from({length:32}),(_,i)=>
           `<i style="--x:${i*31%100}%;--fall:${i%7};--team:${color(i%4)}"></i>`)}</div>
       </div>
-      ${ranks.length ? `<h3>${scores ? S.roomScores : D.teams}</h3><div class="dp-averages">${list(ranks,t=>`
+      ${ranks.length ? `<h3>${results.final ? S.finalScores : scores ? S.roomScores : D.teams}</h3><div class="dp-averages">${list(ranks,t=>`
         <div class="dp-place" style="--team:${color(t.team)}" data-place="${t.place}">
           <b>#${t.place}</b><span class="dp-label">${teamName(t.team)}</span><b>${t.points}</b></div>`)}</div>` : ""}
       <h3 id="all-players">${S.leaderboard} · ${players.length}</h3>
@@ -258,7 +258,7 @@ window.PartyShow=(()=>{
   function recap(phone,studio,players,results,selected,subject,paint) {
     const p=results.individual.find(row=>row.id===selected);
     const team=roomRanks(results).find(row=>row.team===p.team);
-    phone.innerHTML=`<h3>${S.recap}</h3>
+    phone.innerHTML=`<h3>${results.final ? S.finalScores : S.recap}</h3>
       <div class="dp-wallet"><div>${S.rank}<b>#${p.place} / ${players.length}</b></div>
         <div>${D.points}<b>${p.points}</b></div></div>
       <strong>${subject}</strong>${studio.canvasTag}

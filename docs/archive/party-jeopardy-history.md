@@ -186,3 +186,13 @@ and the others six. Trivia scores start at zero and have a separate leaderboard.
 The limit keeps the sum of 25 awards within safe integer range.
 
 Replaced to support phone hosting, independent starts and cumulative team scores.
+
+## 2027-01-01: Two-game standings and inline confirmation
+
+  teams. End game returns to the lobby. Only the full flow offers Drawing results.
+
+  speed this up. Choose Continue to trivia on the leaderboard. The phone
+
+  choose Show results. End game on the TV returns to the lobby.
+
+Replaced for two-way game transitions and in-button confirmation.

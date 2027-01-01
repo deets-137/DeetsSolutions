@@ -398,6 +398,19 @@ module.exports = ({createGame, applyAction, rounds, bonus, racePoints, mathRound
   }
   assert.equal(auto.stage,"done");
   const shared=require("./rules.mjs");
+  const firstStroke=[0,10,20,30,40], longer=[...firstStroke,50,60], newStroke=[2,8,9];
+  assert.equal(shared.draftPatch([firstStroke],[[...firstStroke]]),null);
+  assert.deepEqual(shared.draftPatch([firstStroke],[longer,newStroke]),
+    {keep:1,extend:[50,60],ink:[newStroke]});
+  let priorInk=[];
+  for(const ink of [[firstStroke],[longer,newStroke],[longer],[],[longer],[firstStroke],[newStroke]]) {
+    const patch=shared.draftPatch(priorInk,ink);
+    assert.deepEqual(shared.applyDraft(priorInk,patch),ink);
+    assert.deepEqual(shared.applyDraft(priorInk,shared.draftPatch(null,ink)),ink);
+    priorInk=ink;
+  }
+  assert.equal(shared.applyDraft([],{keep:1,extend:[],ink:[]}),null);
+  assert.equal(shared.applyDraft([firstStroke],{keep:1,extend:[2],ink:[]}),null);
   const players=[];
   let cursor=0;
   for(let i=0;i<80;i++) {
@@ -415,6 +428,7 @@ module.exports = ({createGame, applyAction, rounds, bonus, racePoints, mathRound
   const opening=shared.drawingScores(prior,scores);
   assert.deepEqual(prior,[50,100,200,300]);
   for (const {team,points} of scores.averages) assert.equal(opening[team],prior[team]+points);
+  checkConfirmation(assert);
   checkQuiz(assert);
   console.log("DeetsParty checks passed");
 };
@@ -492,4 +506,31 @@ function checkQuiz(assert) {
   assert.equal(view().scores.reduce((a,b)=>a+b),7900);
   assert(move("correct",{tile:1,team:null}));
   assert.equal(view().scores.reduce((a,b)=>a+b),7300);
+}
+
+function checkConfirmation(assert) {
+  const vm=require("node:vm"),read=name=>require("node:fs").readFileSync(__dirname+"/"+name+".js","utf8");
+  const handlers=new Map(), classes=new Set();
+  let expire, accepted=0;
+  const context={window:{},setTimeout(fn,ms){assert.equal(ms,2600);expire=fn;return 1;},clearTimeout(){expire=null;}};
+  vm.runInNewContext(read("strings")+"\n"+read("lobby"),context);
+  const doc={addEventListener:(k,f)=>handlers.set(k,f),removeEventListener:k=>handlers.delete(k)};
+  const button={textContent:"Close room",ownerDocument:doc,contains:n=>n===button,
+    classList:{add:c=>classes.add(c),remove:c=>classes.delete(c)},setAttribute(){},removeAttribute(){}};
+  context.window.PartyLobby.confirmExit(button,()=>accepted++);
+  button.onclick();
+  assert(classes.has("is-armed"));
+  expire();
+  assert(!classes.has("is-armed"));
+  button.onclick();
+  handlers.get("keydown")({key:"Escape",preventDefault(){}});
+  button.onclick();
+  handlers.get("pointerdown")({target:{}});
+  button.onclick();
+  assert.equal(accepted,0);
+  handlers.get("pointerdown")({target:button});
+  button.onclick();
+  assert.equal(accepted,1);
+  assert.equal(handlers.size,0);
+  assert.equal(expire,null);
 }

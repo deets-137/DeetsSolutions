@@ -11,12 +11,14 @@ Open [/party-dev/](../../party-dev/index.html). No account needed.
 
 - **Direct start.** Join at least two players, select a phone and choose
   Jeopardy from the TV or phone lobby. Start game opens setup with the same
-  teams. End game returns to the lobby. Only the full flow offers Drawing results.
+  teams. After the last question tap Show results. Continue to Drawing on
+  the TV or quizmaster phone starts Drawing with the same players, teams
+  and cumulative scores. End game returns to the lobby.
 
 - **Full night.** Join on the phone and add two simulated players for a
   three-person test, or use mocks alone. Select the quizmaster phone before Start
   game. Draw, vote and finish all sets. Drawing's early advance controls can
-  speed this up. Choose Continue to trivia on the leaderboard. The phone
+  speed this up. Choose Continue to Jeopardy on the leaderboard. The phone
   switches back to the original player, labelled Quizmaster. Switch to
   another seat to check the passive view.
 - **Shortcut.** Test trivia with mocks fills the lobby to at least eight
@@ -28,7 +30,8 @@ Open [/party-dev/](../../party-dev/index.html). No account needed.
 - **Try a steal.** Pick A, then 200. Only the phone should show the answer.
   Pass twice, award another team, correct the score and return to the board.
   Check that the next picker follows the original picker. After all 25 tiles
-  choose Show results. End game on the TV returns to the lobby.
+  choose Show results. If Drawing already finished, check the combined
+  standings. End game on the TV returns to the lobby.
 
 ## One room, two games
 

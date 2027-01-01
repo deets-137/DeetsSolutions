@@ -1,9 +1,11 @@
 window.PARTY_STRINGS = {
   name: "DeetsParty",
+  finalScores:"[ph] Final standings",
   roomScores:"[ph] Room scores",
   gameLabel:"[ph] Game", drawingLabel:"[ph] Drawing", quizLabel:"[ph] Jeopardy",
   quiz:{
-    title:"[ph] Trivia",start:"[ph] Continue to trivia",remote:"[ph] Host on this phone",
+    drawing:"[ph] Continue to Drawing",
+    title:"[ph] Jeopardy",start:"[ph] Continue to Jeopardy",remote:"[ph] Host on this phone",
     ready:"[ph] Phones away",waiting:"[ph] Waiting for the quizmaster",watch:"[ph] Play along on the TV.",
     owner:"[ph] Sign in with the owner account on your room phone, then try again.",
     teams:"[ph] Choose at least two teams",begin:"[ph] Open board",picks:"[ph] Picking",
@@ -16,7 +18,7 @@ window.PARTY_STRINGS = {
     quick:"[ph] Test trivia with mocks",back:"[ph] Back",return:"[ph] Return to Drawing results"
   },
   rooms:{
-    cancel:"[ph] Cancel", ending:"[ph] Returning to lobby…", closing:"[ph] Closing room…",
+    confirmStep:"[ph] Confirm?", ending:"[ph] Returning to lobby…", closing:"[ph] Closing room…",
     signIn:"[ph] Sign in as host",
     minimum:"[ph] Join with at least two players to start.", stale:"[ph] This stage has already ended.",
     invalidPlay:"[ph] That action isn’t available now.", tooMany:"[ph] Drawing limit reached. Undo a stroke before continuing.",

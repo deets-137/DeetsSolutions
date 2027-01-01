@@ -11,7 +11,8 @@ window.PartyQuiz=(()=>{
   const award=(q,h)=>team(h.team)+(h.team===null ? "" : " +"+(h.points ?? q.values[h.tile%5]));
   function scores(q) {
     const sorted=q.phase==="results";
-    const teams=sorted ? [...q.teams].sort((a,b)=>q.scores[b]-q.scores[a]) : q.teams;
+    const ranked=q.final ? [0,1,2,3].filter(t=>q.teams.includes(t) || q.scores[t]) : q.teams;
+    const teams=sorted ? [...ranked].sort((a,b)=>q.scores[b]-q.scores[a]) : q.teams;
     const active=q.phase==="ask" ? q.order[q.attempt] : q.phase==="board" ? q.picker : q.history.at(-1)?.team;
     return `<div class="pq-scores">${list(teams,t=>`<div style="--team:${color(t)}" class="${t===active && !sorted ? "pq-active":""}">
       <span>${sorted ? "#"+(1+teams.findIndex(i=>q.scores[i]===q.scores[t]))+" · " : ""}${team(t)}</span>
@@ -41,7 +42,7 @@ window.PartyQuiz=(()=>{
     if (q.phase==="setup") {
       body=`<strong>${Q.ready}</strong><p>${Q.waiting}</p>`;
     } else if (q.phase==="results") {
-      body=`<strong>${Q.results}</strong>${scores(q)}`;
+      body=`<strong>${q.final ? S.finalScores : Q.results}</strong>${scores(q)}`;
     } else {
       top=scores(q);
       if (q.phase==="board") {
@@ -133,7 +134,8 @@ window.PartyQuiz=(()=>{
         body=`<h3>${esc(q.answer)}</h3><strong>${award(q,q.history.at(-1))}</strong>`
           +btn(q.history.length===25 ? Q.finish : Q.board,()=>go("next"),true)
           +btn(Q.correct,()=>screen("correct",q.tile));
-      } else body=`<h3>${Q.results}</h3>`+history();
+      } else body=`<h3>${q.final ? S.finalScores : Q.results}</h3>`+
+        (q.final===false ? btn(Q.drawing,()=>go("drawing"),true) : "")+history();
       root.innerHTML=`<div class="pq-phone">${q.phase==="setup"?"":scores(q)}${body}</div>`;
       root.querySelectorAll("[data-choice]").forEach(b=>b.onclick=handlers[b.dataset.choice]);
       const select=root.querySelector("select");
