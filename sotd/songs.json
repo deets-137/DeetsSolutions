@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-31T20:56:10Z",
+  "generated_at": "2027-01-01T20:56:33Z",
   "channel": "song-of-the-day",
-  "count": 536,
+  "count": 537,
   "songs": [
     {
       "post_id": 1,
@@ -12330,6 +12330,29 @@
       "apple_music_url": "https://music.apple.com/us/album/when-i-get-to-you/6815389829?i=6815390098&uo=4",
       "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/74/66/b8/7466b87d-6632-691a-de4c-3b831fa01295/mzaf_287618636361047000.plus.aac.p.m4a",
       "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/dc/12/c5/dc12c5d2-a1df-81ff-d5d4-c461de7eac21/193436488419_MonsuneSureCoverDSPs.jpg/600x600bb.jpg"
+    },
+    {
+      "post_id": 62726,
+      "posted_at": "2027-01-01T10:18:30.009000+00:00",
+      "date": "2026-12-31",
+      "day": "Thu",
+      "month": "12_2026",
+      "track_name": "Young Dumb & Broke",
+      "artist_name": "Khalid",
+      "album": "American Teen",
+      "genre": "R&B/Soul",
+      "duration": "3:22",
+      "duration_sec": 202,
+      "release_date": "2017-02-02",
+      "release_year": 2017,
+      "age_yrs": 9,
+      "service": "apple_music",
+      "resolved": "yes",
+      "author": "Deets",
+      "url": "https://music.apple.com/us/album/young-dumb-broke/1200868601?i=1200868874",
+      "apple_music_url": "https://music.apple.com/us/album/young-dumb-broke/1200868601?i=1200868874&uo=4",
+      "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5f/94/d3/5f94d349-800e-c878-1945-a6d1377a2cc0/mzaf_5669537568659983313.plus.aac.p.m4a",
+      "artwork_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/f8/45/5a/f8455a71-8307-aa9a-9c95-3d22efe0804f/886446326146.jpg/600x600bb.jpg"
     }
   ]
 }
