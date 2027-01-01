@@ -219,10 +219,16 @@ window.PartyShow=(()=>{
     }
     win.requestAnimationFrame(draw);
   }
+  function roomRanks({averages,scores}) {
+    return scores ? scores.map((points,team)=>({team,points,
+      place:1+scores.filter(n=>n>points).length})).filter(r=>r.points || averages.some(a=>a.team===r.team))
+      .sort((a,b)=>a.place-b.place) : averages;
+  }
   function finale(host,studio,players,results,paint) {
     const $=id=>host.ownerDocument.getElementById(id);
     const names=new Map(players.map(p=>[p.id,p.name]));
-    const {individual,averages}=results;
+    const {individual,scores}=results;
+    const ranks=roomRanks(results);
     host.innerHTML=`
       <div class="dp-actions"><button id="finish-close">${D.close}</button><button id="back">${D.back}</button>
         <button class="primary" id="start-quiz">${S.quiz.start}</button></div>
@@ -233,7 +239,7 @@ window.PartyShow=(()=>{
         <div class="dp-confetti" aria-hidden="true">${list(Array.from({length:32}),(_,i)=>
           `<i style="--x:${i*31%100}%;--fall:${i%7};--team:${color(i%4)}"></i>`)}</div>
       </div>
-      ${averages.length ? `<h3>${D.teams}</h3><div class="dp-averages">${list(averages,t=>`
+      ${ranks.length ? `<h3>${scores ? S.roomScores : D.teams}</h3><div class="dp-averages">${list(ranks,t=>`
         <div class="dp-place" style="--team:${color(t.team)}" data-place="${t.place}">
           <b>#${t.place}</b><span class="dp-label">${teamName(t.team)}</span><b>${t.points}</b></div>`)}</div>` : ""}
       <h3 id="all-players">${S.leaderboard} · ${players.length}</h3>
@@ -251,11 +257,12 @@ window.PartyShow=(()=>{
   }
   function recap(phone,studio,players,results,selected,subject,paint) {
     const p=results.individual.find(row=>row.id===selected);
-    const team=results.averages.find(row=>row.team===p.team);
+    const team=roomRanks(results).find(row=>row.team===p.team);
     phone.innerHTML=`<h3>${S.recap}</h3>
       <div class="dp-wallet"><div>${S.rank}<b>#${p.place} / ${players.length}</b></div>
         <div>${D.points}<b>${p.points}</b></div></div>
       <strong>${subject}</strong>${studio.canvasTag}
+      ${team && results.scores ? `<div class="dp-row">${S.roomScores} · ${teamName(p.team)}<b>${results.scores[p.team]}</b></div>` : ""}
       <div class="dp-row">${S.artVotes}<b>${p.votes} / ${p.total}</b></div>
       <div class="dp-row">${D.share}<b>${percent(p)}</b></div>
       ${team ? `<div class="dp-row">${teamName(p.team)} · ${S.teamPlace}<b>#${team.place}</b></div>` : ""}`;

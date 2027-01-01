@@ -1,11 +1,11 @@
 ---
 status: live
 sources: [party-dev/index.html, party/index.html, party/lobby.js, party/rooms.js, party/rules.mjs, party/match.js, party/show.js, party/qr.js, party/engine.js, party/math.js, party/memory.js, party/art.js, party/finale.js, party/fetch.js, party/trivia.js, party/tamil.js, scripts/pull-trivia.py, scripts/trivia-tamil.json, party-dev/party.js, party-dev/drawing.js, party/midnight.js, party/midnight.css, party/skyline.png, party/party.css, party/strings.js, party/checks.cjs]
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 # DeetsParty
 
-After Drawing, try the [trivia board and quizmaster phone](ideas/party-jeopardy.md).
+Choose Drawing or [Jeopardy](ideas/party-jeopardy.md) in the same lobby.
 
 ## City at Midnight
 
@@ -24,7 +24,9 @@ still. Fetch runs independently on the existing game clock.
 Games → DeetsParty opens [the room lobby](../party/index.html). Create a
 room on the host and join with its four-letter code or QR. The host can
 lock the roster, reopen it and close the room. See [rooms](ideas/party-room.md).
-Start game locks the roster and begins drawing once anyone has joined.
+Start game locks the roster once two players have joined (his call, 2027-01-01).
+The TV takes no seat. A joined owner phone counts and can run Drawing while playing.
+The shared game picker in `party/lobby.js` maps each option to a Worker command.
 
 The entry panel pairs the room code and Continue button beside the host
 action, stacking Join above Host in narrow layouts. Open `/party-dev/`
@@ -42,8 +44,7 @@ The lobby starts empty. Choose New phone, enter a unique display name
 and tap Join. Each player receives a team automatically. After joining,
 switch teams or choose No team while the lobby is open (his call, 2026-12-29). Use
 the phone picker to save edits or join again as another player. The host
-count follows the roster (his call, 2026-12-29). Start game opens at six
-players. The host has no kick control for this in-person game.
+count follows the roster (his call, 2026-12-29). Both games need two players. Select a joined phone to try Host on this phone. The host has no kick control for this in-person game.
 
 The four team stacks show counts and full-color outlines. Players without
 a team appear as plain names below the divider. New cards fade in by join order.
@@ -91,7 +92,7 @@ it has more players than there are sets. Spread solo players evenly too.
 Shuffle the artists within each set and preserve assignments on reconnect.
 Everyone draws once on the same clock. Divide the players as evenly as
 possible into ceil(n/4) sets. Small rooms can start for testing (his call,
-2026-12-30). One to four players share a prompt. Five split into two and three.
+2026-12-30). Two to four players share a prompt. Five split into two and three.
 Each set shares one of 20 NYE prompts from Drawing Prompts B2:B21.
 The first six favorites shuffle ahead of the rest. Older room IDs still
 resolve through the legacy prompt list.
@@ -111,7 +112,7 @@ resolve through the legacy prompt list.
   Each anonymous drawing has its letter at top left and its running vote count
   at bottom right. Both invert the ink beneath them and use the skin's title font.
   Each player outside that set can vote once. With a single set, each artist
-  may instead vote for another drawing. A solo test has no votes. Even a
+  may instead vote for another drawing. Even a
   full ballot gets its full time.
 - Allow 45 seconds per set for the reveal and points tally. Show the counts
   on phones and highlight all tied leaders.
@@ -122,7 +123,7 @@ resolve through the legacy prompt list.
   The pictures then move into a list by descending points, ties in letter
   order. Each award appears beside the picture and adds to its team's running
   total. Solo players keep individual points only. These totals are sums.
-  Final team ranks still use averages. Reduced motion shows the settled list immediately and
+  Room scores use the final averages. Reduced motion shows the settled list immediately and
   skips confetti and rolling numbers. Take a 5-second break
   before the next vote. The last reveal goes straight to the finale.
 - Pause timer freezes the current clock while drawing and voting stay open.
@@ -147,7 +148,14 @@ members’ points, rounded to whole points. Equal points share a rank with
 roster order for display. Show five drawings, all player ranks and individual
 phone recaps.
 
-Play again retains the roster and shuffles the groups. Deal prompts absent
+The room keeps team scores between games (his call, 2027-01-01).
+Each finished Drawing adds each team's rounded average once. Individual scores
+and the reveal's running sums apply to that Drawing only. Ending Drawing before
+the finale skips its contribution. Each Jeopardy award counts until corrected.
+The lobby shows totals by team. Switching teams leaves previous points with
+the original team. Closing or expiring the room clears scores.
+
+Play again retains the roster and scores and shuffles the groups. Deal prompts absent
 from the preceding game first. Reuse only as many as needed for larger
 rooms and never repeat within a game. Return to lobby allows edits. Close
 room resets the local playground. Run `node party/engine.js` for checks.

@@ -12,15 +12,16 @@ window.PartyLobby = (()=>{
         ${list([...E.teams,null],t=>`
           <section class="${t===null ? "dp-solo" : "dp-column"}" style="--team:${t===null ? "var(--subtext)" : color(t)}">
             <h3>${t===null ? D.solo : teamName(t)}<b></b></h3>
-            <ul aria-label="${t===null ? D.solo : teamName(t)}"></ul>
+            <small hidden></small><ul aria-label="${t===null ? D.solo : teamName(t)}"></ul>
           </section>`)}
       </div>`;
   }
-  function buildForm(phone,p) {
+  function buildForm(phone,p,scores) {
     phone.innerHTML=`<form class="dp-box" id="join">
       <label for="name">${D.name}</label><input id="name" maxlength="24" required autocomplete="off">
       <label for="team" ${p ? "" : "hidden"}>${D.optional}</label><select id="team" ${p ? "" : "hidden"}>${list([null,...E.teams],t=>
         `<option value="${t ?? ""}">${teamName(t)}</option>`)}</select>
+      ${p?.team!=null && scores?.some(Boolean) ? `<strong>${teamName(p.team)} · ${scores[p.team]} ${D.points}</strong>` : ""}
       <small role="alert" id="name-error"></small>
       <button type="submit" class="primary" id="join-button">${p ? D.joined : D.join}</button>
     </form>`;
@@ -32,7 +33,7 @@ window.PartyLobby = (()=>{
     return Number.isFinite(time) && time>0 ? time*(value.endsWith("ms") ? 1 : 1000) : 0;
   }
   const cards=new WeakMap(), nextFade=new WeakMap();
-  function stackTeams(roster,players) {
+  function stackTeams(roster,players,scores) {
     const doc=roster.ownerDocument, win=doc.defaultView;
     const motion=win.matchMedia("(prefers-reduced-motion: no-preference)").matches;
     const before=new Map();
@@ -64,6 +65,9 @@ window.PartyLobby = (()=>{
       const group=roster.children[i];
       group.hidden=i===4 && !members.length;
       group.querySelector("b").textContent=members.length;
+      const score=group.querySelector("small");
+      score.hidden=i===4 || !scores?.some(Boolean);
+      if (!score.hidden) score.textContent=scores[i]+" "+D.points;
       const stack=group.querySelector("ul");
       // Keep unchanged cards mounted so another join can't interrupt a fade.
       const keep=new Set(members);
@@ -132,11 +136,16 @@ window.PartyLobby = (()=>{
       }
     };
     function leaveTV(event) {
-      if (event.key==="Escape" && view() && !event.defaultPrevented) fullscreen.click();
+      if (event.key==="Escape" && !event.target.ownerDocument?.querySelector("dialog[open]") && view() && !event.defaultPrevented) fullscreen.click();
     }
     document.addEventListener("keydown",leaveTV);
     document.addEventListener("fullscreenchange",syncFullscreen);
     document.addEventListener("webkitfullscreenchange",syncFullscreen);
+    leaveTV.dispose=()=>{
+      document.removeEventListener("keydown",leaveTV);
+      document.removeEventListener("fullscreenchange",syncFullscreen);
+      document.removeEventListener("webkitfullscreenchange",syncFullscreen);
+    };
     return leaveTV;
   }
   function instruction(subject) {
@@ -144,5 +153,71 @@ window.PartyLobby = (()=>{
     const text=subject.startsWith("LeBron ") ? subject : subject[0].toLowerCase()+subject.slice(1);
     return S.drawPrompt.replace("{prompt}",text);
   }
-  return {S,instruction,buildRoster,buildForm,stackTeams,bindFullscreen,milliseconds};
+  function confirmExit(parent,closing,accept,cancel) {
+    const doc=parent.ownerDocument;
+    if (parent.querySelector(".dp-confirm")) return;
+    const dialog=doc.createElement("dialog");
+    dialog.className="dp-confirm";
+    dialog.setAttribute("aria-labelledby","dp-question");
+    dialog.innerHTML=`<form method="dialog" class="dp-box">
+      <p id="dp-question">${closing ? S.rooms.confirm : D.leave}</p>
+      <div class="dp-actions"><button autofocus>${S.rooms.cancel}</button>
+      <button class="primary" value="yes">${closing ? D.close : D.end}</button></div></form>`;
+    parent.append(dialog);
+    dialog.onclose=()=>{
+      const confirmed=dialog.isConnected && dialog.returnValue==="yes";
+      dialog.remove();
+      if (confirmed) accept();
+      else if (dialog.returnValue!=="yes") cancel?.();
+    };
+    dialog.showModal();
+  }
+  const games=[["start",S.drawingLabel],["startQuiz",S.quizLabel]];
+  const minimum=2;
+  const picker=`<select aria-label="${S.gameLabel}" class="dp-game">${list(games,([type,label])=>
+    `<option value="${type}">${label}</option>`)}</select>`;
+  function nextLabel(stage,index,total) {
+    return ({lobby:D.start,ready:D.startDraw,draw:D.startVote,vote:D.show,rest:D.startVote,
+      reveal:index===total-1 ? D.finish : D.break,done:D.again})[stage];
+  }
+  // Keep controls outside #phone so clock changes never replace the canvas.
+  function remote(phone,game,count,timed,run) {
+    const doc=phone.ownerDocument;
+    let panel=doc.getElementById("dp-remote");
+    if (!panel) {
+      panel=doc.createElement("details");
+      panel.id="dp-remote";
+      panel.innerHTML=`<summary>${S.quiz.remote}</summary><div class="dp-row"></div>`;
+      phone.before(panel);
+    }
+    const row=panel.lastElementChild;
+    const stage=game?.stage || "lobby", done=stage==="done";
+    const selected=row.querySelector("select")?.value;
+    row.replaceChildren();
+    function button(label,click,primary=false) {
+      const b=doc.createElement("button");
+      b.textContent=label;
+      b.onclick=click;
+      if (primary) b.className="primary";
+      row.append(b);
+      return b;
+    }
+    if (!game) {
+      row.innerHTML=picker;
+      const choice=row.querySelector("select");
+      if (selected) choice.value=selected;
+      if (count<minimum) row.append(D.minimum);
+      button(D.start,()=>run(choice.value,{timed}),true).disabled=count<minimum;
+    } else {
+      button(nextLabel(stage,game.index,game.total),()=>run(done ? "again" : "advance",{timed}),true);
+      if (done) button(S.quiz.start,()=>run("quiz"));
+      button(done ? D.back : D.end,()=>{ if (done) run("end"); else confirmExit(panel.parentElement,false,()=>run("end")); });
+    }
+    if (!done) {
+      button(timed ? D.off : D.on,()=>run("timer",{timed:!timed,paused:false}));
+      if (game && timed) button(game.paused ? D.resume : D.pause,()=>run("timer",{timed:true,paused:!game.paused}));
+    }
+    return panel;
+  }
+  return {S,confirmExit,minimum,picker,nextLabel,remote,instruction,buildRoster,buildForm,stackTeams,bindFullscreen,milliseconds};
 })();

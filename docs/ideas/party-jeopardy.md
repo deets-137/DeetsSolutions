@@ -1,13 +1,17 @@
 ---
 status: built
 sources: [party-dev/nye.mjs, party/quiz.mjs, party/quiz-ui.js, party-dev/drawing.js, party/match.js, party/rooms.js, party/fetch.js, party/checks.cjs]
-updated: 2026-12-31
+updated: 2027-01-01
 ---
-# DeetsParty · Jeopardy after Drawing
+# DeetsParty · Jeopardy
 
 ## Try the playground
 
 Open [/party-dev/](../../party-dev/index.html). No account needed.
+
+- **Direct start.** Join at least two players, select a phone and choose
+  Jeopardy from the TV or phone lobby. Start game opens setup with the same
+  teams. End game returns to the lobby. Only the full flow offers Drawing results.
 
 - **Full night.** Join on the phone and add two simulated players for a
   three-person test, or use mocks alone. Select the quizmaster phone before Start
@@ -80,12 +84,13 @@ again. The reveal never has a countdown.
 
 ## Mobile admin and room access
 
-In [connected rooms](party-room.md), the laptop opts in at Drawing results.
-On the same phone used for Drawing, sign in to the owner account and tap
-Host on this phone. Controls open in the existing room without a second join.
+In [connected rooms](party-room.md), join as a player and sign in as the owner.
+Open Host on this phone to choose a game, run Drawing's clock, advance stages,
+replay, continue to trivia or end Drawing. The owner can draw and vote as usual.
+In Jeopardy setup, tap Host on this phone to claim quizmaster controls.
 
 The Party Worker verifies the DeetsAccounts session and primary owner for
-every `POST /quiz/CODE`, then checks epoch, match and Drawing seat token.
+every `POST /quiz/CODE`, then checks epoch, match and player seat token.
 The first authorized sync binds the controller to that seat. Only the private
 reply includes the current answer before reveal. WebSocket snapshots carry
 the public view. Changes require the current revision. Refresh restores the
@@ -95,7 +100,7 @@ room ownership. See the private Worker README for required secrets.
 The private view advertises `maxPoints`. Older Workers omit it, so the phone
 hides custom awards until the Worker supports them. The optional `points`
 on `award` and `correct` lives in the tile history. Missing amounts use the
-bank value. The limit keeps the sum of 25 awards within safe integer range.
+bank value. The limit reserves space for the opening scores and 25 awards within safe integer range.
 
 ## Question bank
 
@@ -132,5 +137,6 @@ motion uses still poses. Nothing waits for an animation.
 
 At zero the display waits for the host's ruling. The first active team starts
 unless the host changes the picker. With four teams the first gets seven picks
-and the others six. Trivia scores start at zero and have a separate leaderboard.
+and the others six. Trivia adds awards to the opening room scores. Corrections
+replace the original award. End game saves the corrected totals even mid-board.
 Ties share rank. Test on physical phones and a TV before game night.

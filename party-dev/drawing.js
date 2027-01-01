@@ -1,7 +1,7 @@
 // One in-memory room, with a switchable phone for local playtesting.
 "use strict";
-window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,quizView}) {
-  let quiz,stopRemote;
+window.partyDrawing = function (main,S,{drawingGame,drawingScores,nextTeam,quizStart,quizMove,quizView}) {
+  let quiz,stopRemote,scores=[0,0,0,0];
   const Q=S.quiz;
   const D=S.drawing, E=window.PartyEngine;
   const $=id=>document.getElementById(id) || panel.querySelector("#"+id);
@@ -35,7 +35,7 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
       <div class="dp-actions">
         <small id="minimum" hidden>${D.minimum}</small>
         <button id="end">${D.end}</button>
-        <button id="advance-stage" class="primary"></button>
+        ${PartyLobby.picker}<button id="advance-stage" class="primary"></button>
       </div>
     </div>
     <div id="stage"></div>`;
@@ -78,6 +78,7 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
       </section>
     </div>`;
   const host=$("stage"), frame=$("preview"), picker=$("player"), desktop=$("host-preview");
+  const choice=panel.querySelector(".dp-game");
   const next=$("advance-stage"), timer=$("timer"), pause=$("pause");
   // Reserve the longest labels so the next action does not push its neighbours.
   for (const [button,label] of [[timer,D.off],[pause,D.resume],[next,D.finish],[$("fullscreen"),D.exitFullscreen]]) {
@@ -219,9 +220,10 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
   function showRoster() {
     const n=players.length, remaining=80-n;
     $("phase").textContent=D.lobby+" | "+n+" "+(n===1 ? S.player : D.players);
-    $("minimum").hidden=n>0;
-    next.disabled=!n;
-    PartyLobby.stackTeams($("roster"),players);
+    $("minimum").hidden=n>=PartyLobby.minimum;
+    next.disabled=n<PartyLobby.minimum;
+    remote();
+    PartyLobby.stackTeams($("roster"),players,scores);
     $("size").max=remaining;
     if ($("size").valueAsNumber>remaining && remaining) $("size").value=remaining;
     $("size").disabled=$("add").disabled=!remaining;
@@ -267,7 +269,10 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
   $("clear-teams").onclick=()=>teams(false);
 
   function lobby() {
+    panel.querySelector(".dp-confirm")?.remove();
+    phone.parentElement.querySelector(".dp-confirm")?.remove();
     stopRemote?.();
+    if (quiz) scores=quizView(quiz,performance.now()).scores;
     quiz=stopRemote=null;
     next.hidden=false;
     layoutHost();
@@ -283,7 +288,7 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
     showPhone();
   }
   function editPlayer(p) {
-    PartyLobby.buildForm(phone,p);
+    PartyLobby.buildForm(phone,p,scores);
     const input=mobile("name"), team=mobile("team"), button=mobile("join-button");
     input.value=p?.name ?? "";
     team.value=p?.team ?? "";
@@ -319,7 +324,7 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
     };
   }
   function start() {
-    if (!players.length) return;
+    if (players.length<PartyLobby.minimum) return;
     if (selected<0) selected=0;
     $("sim-controls").hidden=true;
     game=drawingGame(players,Object.keys(S.prompts),performance.now(),{timed,previous});
@@ -370,12 +375,34 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
     pause.hidden=!playing || !timed;
     pause.textContent=game?.paused ? D.resume : D.pause;
     $("end").hidden=!playing;
-    next.textContent=({lobby:D.start,ready:D.startDraw,draw:D.startVote,vote:D.show,
-      reveal:game && game.index===game.groups.length-1 ? D.finish : D.break,rest:D.startVote,done:D.again})[stage];
+    choice.hidden=!!game;
+    next.textContent=PartyLobby.nextLabel(stage,game?.index,game?.groups.length);
+    remote();
     clock();
   }
+  function remote() {
+    if (!phone) return;
+    if (quiz || selected<0 || (game && selected!==human)) {
+      phone.ownerDocument.getElementById("dp-remote")?.remove();
+      return;
+    }
+    const snapshot=game && {stage:game.stage,index:game.index,total:game.groups.length,paused:game.paused};
+    PartyLobby.remote(phone,snapshot,players.length,timed,(type,extra)=>{
+      if (type==="timer") {
+        timed=extra.timed;
+        game?.setTimer(performance.now(),timed,extra.paused);
+        controls();
+      } else if (type==="end") lobby();
+      else if (type==="advance") advance();
+      else if (type==="quiz" || type==="startQuiz") beginQuiz();
+      else start();
+    });
+  }
   next.onclick=()=>{
-    if (!quiz) return !game || game.stage==="done" ? start() : advance();
+    if (!quiz) {
+      if (!game && choice.value==="startQuiz") return beginQuiz();
+      return !game || game.stage==="done" ? start() : advance();
+    }
     quiz=null;
     syncPicker();
     layoutHost();
@@ -391,14 +418,12 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
     controls();
   };
   $("end").onclick=()=>{
-    if (quiz) {
-      if (quiz.phase==="results" || confirm(D.leave)) lobby();
-      return;
-    }
-    const resume=timed && !game.paused;
+    const current=game;
+    const resume=!quiz && timed && !game.paused;
     if (resume) game.setTimer(performance.now(),true,true);
-    if (confirm(D.leave)) lobby();
-    else if (resume) game.setTimer(performance.now(),true);
+    PartyLobby.confirmExit(panel,false,lobby,()=>{
+      if (resume && current===game) game.setTimer(performance.now(),true);
+    });
   };
 
   // Render sketches on demand. Keep artist names out of the DOM until reveal.
@@ -416,6 +441,7 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
     return game.stage==="reveal" ? game.current.artists.map(id=>players[id].name) : undefined;
   }
   function showPhone() {
+    remote();
     stopRemote?.();
     stopRemote=null;
     picker.value=selected;
@@ -470,7 +496,11 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
     host.dataset.stage=stage;
     if (stage==="done") {
       clearInterval(interval);
-      results=game.standings();
+      if (!results) {
+        results=game.standings();
+        scores=drawingScores(scores,results);
+        results.scores=scores;
+      }
       finale();
     } else if (stage==="vote" || stage==="reveal") {
       const g=game.current;
@@ -495,16 +525,16 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
     PartyShow.finale(host,studio,players,results,paint);
     $("start-quiz").onclick=beginQuiz;
     $("back").onclick=lobby;
-    $("finish-close").onclick=()=>{
-      if (!confirm(D.reset)) return;
+    $("finish-close").onclick=()=>PartyLobby.confirmExit(panel,true,()=>{
       players.length=0;
       cursor=0;
       previous=[];
+      scores=[0,0,0,0];
       selected=-1;
       $("size").value=40;
       timed=true;
       lobby();
-    };
+    });
   }
   $("quick-quiz").onclick=()=>{
     if (game || quiz) return;
@@ -513,11 +543,13 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
       while (nameTaken(S.player+" "+suffix)) suffix++;
       seat(S.player+" "+suffix,true);
     }
-    human=selected<0 ? 0 : selected;
     beginQuiz();
   };
   function beginQuiz() {
-    quiz=quizStart(players,human,timed);
+    if (players.length<PartyLobby.minimum) return;
+    if (!game) human=selected<0 ? 0 : selected;
+    choice.hidden=true;
+    quiz=quizStart(players,human,timed,scores);
     selected=human;
     syncPicker();
     $("sim-controls").hidden=next.hidden=timer.hidden=pause.hidden=$("minimum").hidden=true;

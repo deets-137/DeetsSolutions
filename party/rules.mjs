@@ -2,6 +2,12 @@
 const teams=[0,1,2,3];
 const total=values=>values.reduce((a,b)=>a+b,0);
 
+// Each completed Drawing contributes its final team averages once.
+// A team's points stay with its color if the lobby roster changes.
+export function drawingScores(scores,results) {
+  return teams.map(t=>(scores?.[t] ?? 0)+(results.averages.find(row=>row.team===t)?.points ?? 0));
+}
+
 // The caller advances the cursor only when the seat is accepted.
 export function nextTeam(players,cursor=0) {
   const counts=teams.map(()=>0);

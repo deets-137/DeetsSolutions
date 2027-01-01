@@ -301,3 +301,22 @@ Each set shares one prompt. A game uses up to 20 of the 42 prompts.
 Play again retains the roster, shuffles the groups and excludes all prompts
 from the preceding game. Return to lobby allows edits. Close room resets
 the local playground. Run `node party/engine.js` for checks.
+
+## 2027-01-01: Shared Party lobby and room scores
+
+After Drawing, try the [trivia board and quizmaster phone](ideas/party-jeopardy.md).
+
+Start game locks the roster and begins drawing once anyone has joined.
+
+Start game opens at six
+players.
+
+One to four players share a prompt.
+
+  may instead vote for another drawing. A solo test has no votes. Even a
+
+  Final team ranks still use averages. Reduced motion shows the settled list immediately and
+
+Play again retains the roster and shuffles the groups.
+
+Replaced to support phone hosting, independent starts and cumulative team scores.

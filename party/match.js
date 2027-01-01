@@ -83,8 +83,7 @@ window.partyMatch=function({main,isHost,send,draft,judge}) {
     $("pause").textContent=g.paused ? D.resume : D.pause;
     $("leave").hidden=done;
     $("lock").hidden=$("close-room").hidden=true;
-    $("start").textContent=({ready:D.startDraw,draw:D.startVote,vote:D.show,rest:D.startVote,
-      reveal:g.index===g.total-1 ? D.finish : D.break,done:D.again})[g.stage];
+    $("start").textContent=PartyLobby.nextLabel(g.stage,g.index,g.total);
   }
   function artistNames() {
     return g.artists?.map(id=>players.find(p=>p.id===id)?.name);
@@ -95,7 +94,7 @@ window.partyMatch=function({main,isHost,send,draft,judge}) {
       PartyShow.finale(host,studio,players,g.results,(c,id)=>paint(c,g.best.find(p=>p.id===id).ink));
       $("start-quiz").onclick=()=>action("quiz");
       $("back").onclick=()=>action("end");
-      $("finish-close").onclick=()=>{if(confirm(R.confirm)) send({type:"close"});};
+      $("finish-close").onclick=()=>PartyLobby.confirmExit(main,true,()=>send({type:"close"}));
     } else if (g.entries) {
       PartyShow.ballot(host,studio,g.entries,paint,g.index,g.total,S.prompts[g.prompt] ?? S.legacyPrompts[g.prompt],
         g.counts ?? g.voteCounts ?? g.entries.map(()=>0),
@@ -130,6 +129,12 @@ window.partyMatch=function({main,isHost,send,draft,judge}) {
     phone.innerHTML=`<h2>${Q.title}</h2><p>${Q.watch}</p><button>${Q.remote}</button><p role="alert"></p>`;
     phone.querySelector("p[role]").textContent=error;
     phone.querySelector("button").onclick=()=>request({action:"sync"});
+    if (error===Q.owner && window.DeetsAccount) {
+      const login=document.createElement("button");
+      login.textContent=R.signIn;
+      login.onclick=()=>DeetsAccount.signIn();
+      phone.append(login);
+    }
   }
   async function request(move) {
     if (judging || stopped) return;
@@ -161,7 +166,7 @@ window.partyMatch=function({main,isHost,send,draft,judge}) {
       $("minimum").hidden=$("timer").hidden=$("pause").hidden=$("start").hidden=true;
       $("lock").hidden=$("close-room").hidden=true;
       $("leave").hidden=false;
-      $("start").hidden=g.quiz.phase!=="setup";
+      $("start").hidden=g.direct || g.quiz.phase!=="setup";
       $("start").textContent=Q.return;
       stopFetch=PartyQuiz.tv(host,g.quiz);
     } else if (g.controller && !judging && privateRevision<g.quiz.revision) {
@@ -176,6 +181,7 @@ window.partyMatch=function({main,isHost,send,draft,judge}) {
     g=state.game;
     players=state.players;
     me=id;
+    if (isHost) main.querySelector(".dp-game").hidden=true;
     if (g.stage==="quiz") return trivia();
     privateRevision=-1;
     // A private vote/submit receipt has no new clock sample.
@@ -220,7 +226,7 @@ window.partyMatch=function({main,isHost,send,draft,judge}) {
     stopped=true;
     clearInterval(interval);
     clearTimeout(draftTimer);
-    stopFetch?.();
+    try { stopFetch?.(); } catch (e) { console.warn("Party animation cleanup",e); }
     if (isHost) {
       host.dataset.stage="lobby";
       host.replaceChildren(...lobby);
@@ -232,7 +238,7 @@ window.partyMatch=function({main,isHost,send,draft,judge}) {
       g.stage==="done" ? action("again",{timed:g.timed}) : action("advance");
     $("timer").onclick=()=>action("timer",{timed:!g.timed,paused:false});
     $("pause").onclick=()=>action("timer",{timed:true,paused:!g.paused});
-    $("leave").onclick=()=>{ if (confirm(D.leave)) action("end"); };
+    $("leave").onclick=()=>PartyLobby.confirmExit(main,false,()=>action("end"));
   }
   return {update,controls,progress,stop};
 };

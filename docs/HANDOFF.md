@@ -1,7 +1,7 @@
 ---
 status: sop
 sources: []
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 # Deets.Solutions — Handoff
 
@@ -26,7 +26,7 @@ Rules of the house: [CLAUDE.md](../CLAUDE.md). Run, ship, gotchas: [tooling.md](
 
 Top first. One line each: what, the first step, the doc.
 
-- **DeetsParty trivia.** The Worker has both owner bindings. Test [owner phone control](ideas/party-jeopardy.md) after Drawing with a real signed-in phone and TV before game night.
+- **DeetsParty.** After the Worker and site release, test [phone hosting](ideas/party-jeopardy.md), both starts, scores and fullscreen exits on a real TV and phone.
 
 - **DeetsParty rooms.** Playtest drawing on physical devices. Check burst submissions and reconnects under real party conditions. [Room flow](ideas/party-room.md)
 

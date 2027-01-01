@@ -197,3 +197,25 @@ room and drawings at `party-api.deets.solutions`. Start with six or more players
 Start requires at least six players and locks the roster. The Worker owns
 
 Drawing now supports any nonempty room for testing.
+
+## 2027-01-01: Shared Party lobby and room scores
+
+Any nonempty roster can start.
+
+See [trivia after Drawing]
+
+The laptop creates the room and controls Drawing (his call, 2026-12-26).
+After Drawing the laptop can enable trivia controls on the owner's phone.
+
+  and teams. Players can play again without scanning the QR code again.
+
+  lock and version. Only the sender receives its acknowledgement.
+
+  stages retain the room expiry. Host controls remain on the laptop.
+
+Start locks a nonempty roster.
+
+The site owns `party/rules.mjs`. In DeetsParty run `npm run vendor` to copy
+it and regenerate the prompt keys after edits.
+
+Replaced to support phone hosting, independent starts and cumulative team scores.

@@ -34,18 +34,35 @@
     try { localStorage.setItem(key,JSON.stringify(value)); }
     catch { throw {code:"storage"}; }
   }
-  function finish(reason) {
+  let fullscreenKeys,exitTimer,exiting;
+  function clearExit() {
+    clearTimeout(exitTimer);
+    exiting=null;
+  }
+  function finish(reason,error) {
     if (ended) return;
     ended=true;
     clearInterval(checking);
-    match?.stop();
+    clearExit();
+    fullscreenKeys?.dispose();
     connection?.close();
-    if (reason==="closed" && read()?.epoch===epoch) localStorage.removeItem(key);
+    try { match?.stop(); } catch (e) { console.warn("Party cleanup",e); }
+    if (reason==="closed") {
+      try {
+        if (read()?.epoch===epoch) localStorage.removeItem(key);
+        history.replaceState(null,"",home.href);
+      } catch { /* A storage error must not prevent the exit screen. */ }
+    }
     document.documentElement.classList.remove("dp-tv");
     main.className="site-main party dp-live";
-    main.innerHTML=`<h1>${S.name}</h1><p role="status">${R[reason] || R.unavailable}</p>
-      <div><a href="${home.href}">${R.back}</a></div>`;
-    if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+    main.innerHTML=`<h1>${S.name}</h1><p role="status">${error ? message(error) : R[reason] || R.unavailable}</p>
+      <div class="dp-row"><a href="${home.href}">${R.back}</a>${error ? `<button id="retry">${R.retry}</button>` : ""}</div>`;
+    if (error) $("retry").onclick=()=>location.reload();
+    window.scrollTo(0,0);
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      const exit=document.exitFullscreen || document.webkitExitFullscreen;
+      Promise.resolve().then(()=>exit?.call(document)).catch(()=>{});
+    }
   }
   async function post(path) {
     const response=await fetch(api+path,{method:"POST",cache:"no-store",signal:AbortSignal.timeout(12000)});
@@ -104,7 +121,7 @@
           <div class="dp-actions">
             <small id="minimum">${D.minimum}</small><button id="leave" hidden>${D.end}</button>
             <button id="close-room">${R.close}</button><button id="lock"></button>
-            <button class="primary" id="start">${D.start}</button>
+            ${PartyLobby.picker}<button class="primary" id="start">${D.start}</button>
           </div>
         </div>
         <div id="stage" data-stage="lobby">
@@ -117,17 +134,19 @@
       </section>`;
     $("room-code").textContent=code;
     $("join-site").textContent=home.host+home.pathname;
-    paintPartyQR($("qr"),link("room",code));
+    // The four-letter code still works if the browser cannot allocate a canvas.
+    try { paintPartyQR($("qr"),link("room",code)); }
+    catch { $("qr").hidden=true; }
     buildRoster($("members"));
     const root=document.documentElement;
-    bindFullscreen(root,$("fullscreen"),()=>root.classList.contains("dp-tv"),full=>{
+    fullscreenKeys=bindFullscreen(root,$("fullscreen"),()=>root.classList.contains("dp-tv"),full=>{
       root.classList.toggle("dp-tv",full);
       main.querySelector("h1").textContent=full && state?.game?.stage!=="quiz" ? D.tvTitle : S.name;
       $("fullscreen").textContent=full ? D.exitTV : D.fullscreen;
       window.scrollTo(0,0);
     });
     $("lock").onclick=()=>send({type:"lock",locked:!state.locked});
-    $("close-room").onclick=()=>{ if (confirm(R.confirm)) send({type:"close"}); };
+    $("close-room").onclick=()=>PartyLobby.confirmExit(main,true,()=>send({type:"close"}));
   }
   function playerView(player) {
     main.classList.add("dp-player");
@@ -135,7 +154,7 @@
       <div class="dp-row"><h2>${R.room} · ${code}</h2><a href="${home.href}">${R.other}</a></div>
       <strong id="status" role="status"></strong><div id="profile"></div>
     </section>`;
-    buildForm($("profile"),player);
+    buildForm($("profile"),player,state?.scores);
     $("name").value=player?.name || "";
     $("team").value=player?.team ?? "";
     editing=!player;
@@ -156,21 +175,25 @@
   }
   function controls() {
     if (ended || !$("status")) return;
-    const blocked=offline || pending;
+    const blocked=offline || pending || !!exiting;
+    if (role==="player") phoneControls(blocked);
     if (match) {
-      $("status").textContent=offline ? R.offline : "";
+      $("status").textContent=offline ? R.offline : exiting || "";
       match.controls(blocked);
       return;
     }
-    $("status").textContent=offline ? R.offline : state?.locked ? R.locked :
-      role==="player" && state ? R.joined : "";
+    $("status").textContent=offline ? R.offline : exiting || (state?.locked ? R.locked :
+      role==="player" && state ? R.joined : "");
     if (role==="host") {
       $("timer").hidden=$("lock").hidden=$("close-room").hidden=false;
       $("pause").hidden=$("leave").hidden=true;
-      $("minimum").hidden=state.players.length>0;
-      $("start").disabled=blocked || !state.players.length;
+      const choice=main.querySelector(".dp-game");
+      choice.hidden=false;
+      choice.disabled=blocked;
+      $("minimum").hidden=state.players.length>=PartyLobby.minimum;
+      $("start").disabled=blocked || !$("minimum").hidden;
       $("start").textContent=D.start;
-      $("start").onclick=()=>send({type:"start",timed});
+      $("start").onclick=()=>send({type:choice.value,timed});
       $("timer").disabled=blocked;
       $("timer").textContent=timed ? D.off : D.on;
       $("timer").onclick=()=>{ timed=!timed; controls(); };
@@ -183,20 +206,98 @@
     }
   }
   function send(msg) {
-    if (offline || pending || !connection || ended) return;
+    if (offline || pending || exiting || !connection || ended) return;
+    if (msg.type==="end" || msg.type==="close") {
+      exiting=msg.type==="end" ? R.ending : R.closing;
+      // If an acknowledgement is lost, a fresh snapshot resolves the outcome.
+      exitTimer=setTimeout(()=>failed({code:"unavailable"}),12000);
+    }
     pending=true;
     controls();
     connection.send(msg);
   }
-  async function judge(matchId,move) {
-    const res=await fetch(api+"/quiz/"+code,{
+  const judge=(match,move)=>ownerRequest("quiz",{...move,match}).then(data=>data.quiz);
+  async function ownerRequest(path,move) {
+    const res=await fetch(api+"/"+path+"/"+code,{
       method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({...move,match:matchId,epoch,token:credential.token}),
+      body:JSON.stringify({...move,epoch,token:credential.token}),
       signal:AbortSignal.timeout(10000)
     });
     const data=await res.json();
     if (!res.ok) throw {code:data.error};
-    return data.quiz;
+    return data;
+  }
+  let authorized=false, adminBusy=false, account, checked;
+  window.DeetsAccount?.onChange(user=>{
+    if (account===user) return;
+    checked=null;
+    account=user;
+    authorized=false;
+    if (role==="player" && state) controls();
+  });
+  async function authorize(user) {
+    checked=user;
+    try {
+      await ownerRequest("admin",{type:"sync"});
+      if (account===user) authorized=true;
+    } catch (e) {
+      if (account===user && e.code!=="owner") {
+        notify(message(e));
+        checked=null;
+        return;
+      }
+    }
+    if (account===user) controls();
+  }
+  function phoneControls(blocked) {
+    const g=state?.game;
+    // The compact game header hides the usual desktop account button.
+    if (state && !g && account===false) {
+      if (!$("owner-login")) {
+        const login=document.createElement("button");
+        login.id="owner-login";
+        login.textContent=R.signIn;
+        login.onclick=()=>DeetsAccount.signIn();
+        $("phone").append(login);
+      }
+    } else $("owner-login")?.remove();
+    if (!state || g?.stage==="quiz" || !account) {
+      $("dp-remote")?.remove();
+      return;
+    }
+    if (!authorized) {
+      $("dp-remote")?.remove();
+      if (checked!==account && !offline) authorize(account);
+      return;
+    }
+    // A join or rename should not dismiss an open native game picker.
+    const existing=$("dp-remote");
+    const lobbyKey=timed+"/"+(state.players.length>=PartyLobby.minimum);
+    if (!g && existing?.dataset.lobby===lobbyKey) {
+      existing.inert=blocked || adminBusy;
+      return;
+    }
+    const panel=PartyLobby.remote($("phone"),g,state.players.length,timed,async(type,extra)=>{
+      if (offline || pending || adminBusy || ended || exiting) return;
+      if (!g && type==="timer") {
+        timed=extra.timed;
+        controls();
+        return;
+      }
+      adminBusy=true;
+      panel.inert=true;
+      try {
+        await ownerRequest("admin",{type,...extra,v:state.v,match:g?.id,stage:g?.stage,index:g?.index});
+      } catch (e) {
+        if (e.code==="owner") authorized=false;
+        notify(e.code==="owner" ? S.quiz.owner : message(e));
+      } finally {
+        adminBusy=false;
+        controls();
+      }
+    });
+    panel.dataset.lobby=g ? "" : lobbyKey;
+    panel.inert=blocked || adminBusy;
   }
   function receive(msg) {
     if (ended) return;
@@ -221,6 +322,7 @@
     }
     if (msg.type==="replaced" || msg.type==="closed") return finish(msg.type);
     if (msg.type==="error") {
+      clearExit();
       if (msg.code==="no-table") return finish("closed");
       pending=false;
       controls();
@@ -240,6 +342,9 @@
       }
       msg.game.entries=previous.entries;
     }
+    if (msg.type==="snapshot" || msg.ack || (!msg.game && exiting===R.ending)) clearExit();
+    if (msg.game?.id!==state?.game?.id || msg.game?.stage!==state?.game?.stage)
+      main.querySelector(".dp-confirm")?.remove();
     const first=!state;
     if (msg.type==="snapshot") {
       myId=msg.you;
@@ -251,6 +356,12 @@
       pending=false;
     }
     if (msg.ack || state?.game?.stage!==msg.game?.stage) pending=false;
+    // A sleeping tab can miss the entire lobby between two games.
+    // Drop the previous controller, timers and canvases before rendering the new ID.
+    if (match && msg.game && msg.game.id!==state.game.id) {
+      match.stop();
+      match=null;
+    }
     state=msg;
     if (first && role==="host") hostView();
     if (msg.game) {
@@ -258,7 +369,9 @@
       if (!match) {
         if (role==="player") {
           main.classList.add("dp-player");
+          const panel=$("dp-remote");
           main.innerHTML='<strong id="status" role="status"></strong><section id="phone"></section>';
+          if (panel) $("phone").before(panel);
         }
         match=partyMatch({main,isHost:role==="host",send,judge,draft:packet=>connection.send(packet)});
       }
@@ -267,6 +380,7 @@
       return;
     }
     const returning=!!match;
+    if (returning) window.scrollTo(0,0);
     match?.stop();
     match=null;
     if (role==="host") {
@@ -278,7 +392,7 @@
         if (!identities.has(p.id)) identities.set(p.id,{});
         Object.assign(identities.get(p.id),p);
       }
-      stackTeams($("roster"),[...identities.values()]);
+      stackTeams($("roster"),[...identities.values()],state.scores);
     } else {
       const me=state.players.find(p=>p.id===myId);
       if (first || returning || msg.ack || msg.type==="snapshot") playerView(me);
@@ -311,7 +425,13 @@
       connection=await transport.connect(code,{...credential,...profile,role});
       if (ended) return connection.close();
       connection.onStatus(status);
-      connection.onMessage(receive);
+      connection.onMessage(msg=>{
+        try { receive(msg); }
+        catch (e) {
+          console.error("Party room render failed",e);
+          failed(e);
+        }
+      });
     } catch(e) {
       pending=false;
       if (ended) return;
@@ -324,15 +444,16 @@
     }
   }
   function failed(e) {
-    main.innerHTML=`<h1>${S.name}</h1><p role="alert">${message(e)}</p>
-      <div class="dp-actions"><a href="${home.href}">${R.back}</a><button id="retry">${R.retry}</button></div>`;
-    $("retry").onclick=()=>location.reload();
+    if (e?.code==="no-table") return finish("closed");
+    finish("unavailable",e || {});
   }
   async function start() {
     role=url.searchParams.has("host") ? "host" : "player";
     code=(url.searchParams.get(role==="host" ? "host":"room") || "").toUpperCase();
     if (!/^[A-Z]{4}$/.test(code)) return landing();
-    main.innerHTML=`<h1>${S.name}</h1><p>${R.pending}</p>`;
+    main.innerHTML=`<h1>${S.name}</h1><p role="status">${R.pending}</p>
+      <div class="dp-row"><a href="${home.href}">${R.back}</a><button id="retry">${R.retry}</button></div>`;
+    $("retry").onclick=()=>location.reload();
     key="party:"+role+":"+code;
     const lookup=await post("/rooms/"+code);
     epoch=lookup.epoch;

@@ -168,3 +168,21 @@ The blank template was checked on 2026-12-30. Preserve its layout.
 In the private DeetsParty repo, optional `import_quiz.py` converts a CSV
 export to an ignored Worker input. The playground keeps its placeholders.
 No runtime Google access or spreadsheet edits.
+
+## 2027-01-01: Shared Party lobby and room scores
+
+# DeetsParty · Jeopardy after Drawing
+
+Open [/party-dev/](../../party-dev/index.html). No account needed.
+
+In [connected rooms](party-room.md), the laptop opts in at Drawing results.
+On the same phone used for Drawing, sign in to the owner account and tap
+Host on this phone. Controls open in the existing room without a second join.
+
+every `POST /quiz/CODE`, then checks epoch, match and Drawing seat token.
+
+and the others six. Trivia scores start at zero and have a separate leaderboard.
+
+The limit keeps the sum of 25 awards within safe integer range.
+
+Replaced to support phone hosting, independent starts and cumulative team scores.

@@ -785,6 +785,9 @@ body:has(.dp-player) .site-header {
 }
 body:has(.dp-player) :is(.site-nav,.compact-bar,.site-dock > .header-account,.wordmark__more) { display: none; }
 body:has(.dp-player) .site-dock > .settings { margin: 0; align-self: center; }
+#dp-remote { width: min(100%,26rem); justify-self: center; }
+#dp-remote summary { padding-block: var(--space-2); }
+#dp-remote :is(button,select) { flex: 1 1 auto; min-height: var(--pick-h); font-size: 1rem; }
 .dp-player #join { width: min(100%,26rem); justify-self: center; padding: var(--space-4); }
 .dp-player #join label { font-weight: var(--fw-nav); color: var(--title); }
 .dp-player #join :is(input,select,button) { min-height: var(--pick-h); }
@@ -1320,3 +1323,12 @@ html:not(.dp-tv) .pq-center:has(> [role=timer]) > strong { font-size: 1.55em; }
 .pq-phone .dp-actions > button { flex: 1; justify-content: center; }
 .pq-answer { display: grid; text-align: start; }
 .pq-answer b { color: var(--title); font-size: 1.2em; }
+
+.party .dp-confirm {
+  background: transparent;
+  border: none;
+  padding: var(--space-3);
+  color: var(--text);
+  max-width: 100%;
+}
+.party .dp-confirm::backdrop { background: color-mix(in srgb,var(--canvas) 70%,transparent); }

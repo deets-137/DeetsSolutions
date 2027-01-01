@@ -411,6 +411,10 @@ module.exports = ({createGame, applyAction, rounds, bonus, racePoints, mathRound
   assert.equal(players[3].team,null);
   const restored=shared.drawingGame(people,prompts,999999,{state:JSON.parse(JSON.stringify(drawing.snapshot()))});
   assert.deepEqual(restored.standings(),scores);
+  const prior=[50,100,200,300];
+  const opening=shared.drawingScores(prior,scores);
+  assert.deepEqual(prior,[50,100,200,300]);
+  for (const {team,points} of scores.averages) assert.equal(opening[team],prior[team]+points);
   checkQuiz(assert);
   console.log("DeetsParty checks passed");
 };
@@ -419,6 +423,16 @@ function checkQuiz(assert) {
   const {quizStart,quizMove,quizView}=require("./quiz.mjs");
   const q=quizStart([{id:1,team:0},{id:2,team:1},{id:3,team:null},{id:4,team:3}],1);
   assert.deepEqual(q.teams,[1,3]);
+  const opening=[100,200,300,400];
+  const resumed=quizStart([],1,false,opening);
+  assert.deepEqual(quizView(resumed,0).scores,opening);
+  assert(quizMove(resumed,{action:"begin",revision:0,teams:[0,1]},0));
+  assert(quizMove(resumed,{action:"pick",revision:1,tile:0},0));
+  assert(quizMove(resumed,{action:"award",revision:2,team:0},0));
+  assert.deepEqual(quizView(resumed,0).scores,[200,200,300,400]);
+  assert(quizMove(resumed,{action:"correct",revision:3,tile:0,team:1,points:50},0));
+  assert.deepEqual(quizView(resumed,0).scores,[100,250,300,400]);
+  assert.deepEqual(opening,[100,200,300,400]);
   let now=0;
   const move=(action,data={})=>quizMove(q,{revision:q.revision,action,...data},now);
   const view=()=>quizView(q,now);

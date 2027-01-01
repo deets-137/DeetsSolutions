@@ -1,16 +1,16 @@
 ---
 status: live
 sources: [party/index.html, party/rooms.js, party/rules.mjs, party/match.js, party/show.js, party/qr.js, party/lobby.js, games/transport.js]
-updated: 2026-12-30
+updated: 2027-01-01
 ---
 # DeetsParty rooms
 
 Anyone can host at `/party/` without logging in. The private
 [DeetsParty Worker](https://github.com/deets-137/DeetsParty) owns the
-room and drawings at `party-api.deets.solutions`. Any nonempty roster can start.
+room and drawings at `party-api.deets.solutions`. Both games need at least two joined players.
 [The playground](../party-dev/index.html) remains a single-browser simulation.
 
-See [trivia after Drawing](party-jeopardy.md#mobile-admin-and-room-access)
+See [Jeopardy and Drawing](party-jeopardy.md#mobile-admin-and-room-access)
 for the owner phone controller.
 
 ## Agreed flow · 2026-12-26
@@ -30,8 +30,9 @@ for the owner phone controller.
    reconnect to their seats throughout the game. Late arrivals wait for
    the lobby to reopen. Revisit this rule when discussing uneven teams.
 
-The laptop creates the room and controls Drawing (his call, 2026-12-26).
-After Drawing the laptop can enable trivia controls on the owner's phone.
+The laptop creates the room. The laptop and signed-in owner phone can start
+Drawing or Jeopardy directly, or continue from Drawing to Jeopardy (his call,
+2027-01-01). Only the laptop can lock the lobby or close the room.
 
 Only the browser profile that created the room can host it (his call,
 2026-12-26). The join code and QR never grant host privileges. There is
@@ -60,8 +61,10 @@ for individual drawing. The original race mock still uses four equal teams.
 - Create Room assigns a random four-letter code unique among active rooms.
 - Refreshing the host browser restores the room and controls automatically.
   Closing the laptop leaves the room available for the host to return.
-- End Game returns everyone to the same lobby with the same code, names
-  and teams. Players can play again without scanning the QR code again.
+- End Game returns everyone to the same lobby with the same code, names,
+  teams and scores. Players can play again without scanning the QR code.
+  The TV confirms End Game and Close Room in the page. A failed exit offers
+  Retry and Back to DeetsParty. A closed room clears the room URL.
 - Close Room permanently ends the room and releases its code. Three hours
   of complete room inactivity has the same effect. This limit applies to
   the whole room, never to an individual player's seat.
@@ -106,10 +109,13 @@ case-insensitively. The current test ceiling is 80 players.
 - [Shared transport](../games/transport.js) connects to /table/CODE/ws and
   handles ping, reconnect, version gaps and wake checks. Snapshots include
   the viewer's ID. Public state contains names, team choices, IDs, roster
-  lock and version. Only the sender receives its acknowledgement.
+  lock, room scores and version. Only the sender receives its acknowledgement.
 - SQLite stores the roster, game state and individual sketches. A single
   alarm follows the next phase deadline or room expiry. Manual and paused
-  stages retain the room expiry. Host controls remain on the laptop.
+  stages retain the room expiry. The owner phone sends Drawing actions to
+  `POST /admin/CODE` with the current room version, epoch and seat token.
+  The Worker checks the account for every action. The TV uses the same game
+  rules through the existing host socket.
 - To test locally, run `npm run play` in DeetsParty and `npm run dev` in
   DeetsSolutions. Open `/party/?partyPort=PORT` on the site server using
   the printed loopback Worker port. Test other players in separate profiles.
@@ -123,7 +129,7 @@ changes the counts used for the next join without moving anybody else.
 
 ## Drawing protocol
 
-Start locks a nonempty roster. For a single set the Worker accepts one vote
+Start locks the roster of two or more players. For a single set the Worker accepts one vote
 per artist for a different picture. With multiple sets only players outside
 the current set may vote. The Worker owns
 prompt assignment, timing, votes, scores and rematches. The timer can be
@@ -148,8 +154,8 @@ index. A fresh snapshot always includes the gallery. Older clients still
 receive full galleries. A returning artist resends local draft edits and
 keeps the submitted preview independent of any older snapshot.
 
-The site owns `party/rules.mjs`. In DeetsParty run `npm run vendor` to copy
-it and regenerate the prompt keys after edits. Verify with `npm run check:vendor`
+The site owns `party/rules.mjs` and `party/quiz.mjs`. In DeetsParty run `npm run vendor`
+to copy both and regenerate the prompt keys after edits. Verify with `npm run check:vendor`
 and `npm test`. Run `node party/engine.js` in DeetsSolutions.
 
 Then run `node stress.mjs` in DeetsParty for the local 8, 37 and 80 player
