@@ -956,3 +956,4 @@ One line each: date, what, and the commit's subject line (find it with `git log 
 - 2026-12-30 — Grouped Join and Host and removed the playground link. "Simplify the live DeetsParty entry panel"
 - 2026-12-30 — Enabled three-person playtesting with peer votes. "Allow small DeetsParty rooms to start Drawing"
 - 2026-12-31 — Adopted the snowy skyline for host and phone in rooms and the playground. "Make City at Midnight the DeetsParty default"
+- 2026-12-31 — Verified partial and bonus awards through the quizmaster phone and local Worker. "Allow custom trivia awards from the quizmaster phone"

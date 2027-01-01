@@ -1,7 +1,7 @@
 ---
 status: built
 sources: [party/quiz.mjs, party/quiz-ui.js, party-dev/drawing.js, party/match.js, party/rooms.js, party/fetch.js, party/checks.cjs]
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 # DeetsParty · Jeopardy after Drawing
 
@@ -55,10 +55,12 @@ are Aditya's decisions (2026-12-30).
 3. **Pass.** Keep the clue visible. Move to the next team in the fixed order,
    wrapping once. Give each steal 15 seconds. Each team gets one attempt.
    Remove Pass after the last attempt. Keep the original picker unchanged.
-4. **Judge.** The host can award any team the full tile value, including on a
-   steal, or choose nobody. Passing alone awards nothing. Record one outcome
-   per tile. A correction should replace the previous award without moving
-   the turn again. Undo pass restarts the previous attempt. History allows corrections.
+4. **Judge.** Tap to award the full tile value, choose another team, or
+   give no points. Custom points lets the quizmaster choose one team and
+   any positive whole amount, even above face value. The current answerer
+   is selected initially. Passing alone awards nothing. Undo pass restarts
+   the previous attempt. Correct score and History replace the single outcome
+   without moving the turn. Choosing a standard team button restores face value.
 5. **Reveal.** Show the answer on TV with the recipient, points and updated
    score, or a neutral no-award result. Leave time for discussion. Only the
    host advances back to the board, even with timers enabled. After the last
@@ -90,11 +92,16 @@ the public view. Changes require the current revision. Refresh restores the
 controller through the seat and a fresh authorized sync. The laptop retains
 room ownership. See the private Worker README for required secrets.
 
+The private view advertises `maxPoints`. Older Workers omit it, so the phone
+hides custom awards until the Worker supports them. The optional `points`
+on `award` and `correct` lives in the tile history. Missing amounts use the
+bank value. The limit keeps the sum of 25 awards within safe integer range.
+
 ## Question bank
 
 Use a local bank with categories A through E and values 100, 200, 300, 400
 and 500 in each. For example, category A at 200 has `Question A | 200` and
-`Answer A | 200`. That gives 25 playable questions and 7,500 available points.
+`Answer A | 200`. The 25 tiles have a combined face value of 7,500 points.
 The game must work with this bank alone.
 
 Aditya and family will fill the [Jeopardy tab](https://docs.google.com/spreadsheets/d/1MeYGgt10HjQAhmkGkyEfxNnjcQTxCjiZMGv3POYRrYg/edit?gid=305005100#gid=305005100).

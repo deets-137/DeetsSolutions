@@ -7,6 +7,7 @@ window.PARTY_STRINGS = {
     teams:"[ph] Choose at least two teams",begin:"[ph] Open board",picks:"[ph] Picking",
     answering:"[ph] Answering",steal:"[ph] Steal",time:"[ph] Time’s up",pass:"[ph] Pass to",
     award:"[ph] Award",other:"[ph] Award another team",none:"[ph] No points",undo:"[ph] Undo pass",
+    custom:"[ph] Custom points",amount:"[ph] Whole points",
     cancel:"[ph] Cancel question",history:"[ph] History",correct:"[ph] Correct score",
     categories:"[ph] Categories",category:"[ph] Category",answer:"[ph] Answer",board:"[ph] Return to board",
     results:"[ph] Trivia results",finish:"[ph] Show results",host:"[ph] Quizmaster",

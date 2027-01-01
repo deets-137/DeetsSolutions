@@ -5,6 +5,15 @@ updated: 2026-12-30
 ---
 # DeetsParty trivia history
 
+## 2026-12-31 — Custom awards
+
+4. **Judge.** The host can award any team the full tile value, including on a
+   steal, or choose nobody. Passing alone awards nothing. Record one outcome
+   per tile. A correction should replace the previous award without moving
+   the turn again. Undo pass restarts the previous attempt. History allows corrections.
+
+`Answer A | 200`. That gives 25 playable questions and 7,500 available points.
+
 ## 2026-12-30: Initial plan
 
 Design only. Wait for the other session to finish [Drawing](../party.md#results)

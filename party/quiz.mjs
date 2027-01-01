@@ -19,11 +19,15 @@ function restart(q,now) {
   q.since=now;
   q.paused=false;
 }
+// Keep totals exact even if all 25 awards go to one team.
+const maxPoints=Math.floor(Number.MAX_SAFE_INTEGER/25);
 export function quizMove(q,msg,now) {
   if (!msg || q.revision!==msg.revision) return false;
   const {action,team,tile}=msg;
   const valid=q.teams.includes(team);
-  const ruling=valid || team===null;
+  const {points}=msg;
+  const ruling=points===undefined ? valid || team===null :
+    valid && Number.isSafeInteger(points) && points>0 && points<=maxPoints;
   const asking=q.phase==="ask";
   const board=q.phase==="board";
   if (action==="begin" && q.phase==="setup") {
@@ -50,12 +54,17 @@ export function quizMove(q,msg,now) {
     q.timed=msg.timed;
     q.paused=q.timed && msg.paused;
   } else if (action==="award" && asking && ruling) {
-    q.history.push({tile:q.tile,team,picker:q.picker});
+    const outcome={tile:q.tile,team,picker:q.picker};
+    if (points!==undefined) outcome.points=points;
+    q.history.push(outcome);
     q.left=remaining(q,now);
     q.paused=false;
     q.phase="reveal";
   } else if (action==="correct" && !asking && ruling && q.history.some(h=>h.tile===tile)) {
-    q.history.find(h=>h.tile===tile).team=team;
+    const outcome=q.history.find(h=>h.tile===tile);
+    outcome.team=team;
+    if (points===undefined) delete outcome.points;
+    else outcome.points=points;
   } else if (action==="undo" && asking) {
     if (q.attempt) {
       q.attempt--;
@@ -77,9 +86,11 @@ export function quizView(q,now,privateView=false,bank=placeholders) {
   const {phase,revision,teams,picker,history,tile,attempt,timed,paused}=q;
   const scores=[0,0,0,0];
   const tiles=bank.flatMap(c=>c.tiles);
-  for (const h of history) if (h.team!==null) scores[h.team]+=tiles[h.tile].value;
+  for (const h of history) if (h.team!==null) scores[h.team]+=h.points ?? tiles[h.tile].value;
   const order=teams.slice(teams.indexOf(picker)).concat(teams.slice(0,teams.indexOf(picker)));
   return {phase,revision,teams,picker,history,scores,tile,attempt,timed,paused,order,
+    // Older Workers ignore extra message fields. Only offer overrides when supported.
+    maxPoints:privateView ? maxPoints : undefined,
     categories:bank.map(c=>c.name),values:bank[0].tiles.map(t=>t.value),
     duration:duration(q),remaining:phase==="ask" ? remaining(q,now) : 0,
     clue:tiles[tile]?.clue,answer:privateView || phase==="reveal" ? tiles[tile]?.answer : undefined};

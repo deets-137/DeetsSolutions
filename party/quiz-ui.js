@@ -8,7 +8,7 @@ window.PartyQuiz=(()=>{
   const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
   const category=(q,i)=>Q.category+" "+esc(q.categories[i]);
   const label=(q,id)=>esc(q.categories[Math.floor(id/5)])+" · "+q.values[id%5];
-  const award=(q,h)=>team(h.team)+(h.team===null ? "" : " +"+q.values[h.tile%5]);
+  const award=(q,h)=>team(h.team)+(h.team===null ? "" : " +"+(h.points ?? q.values[h.tile%5]));
   function scores(q) {
     const sorted=q.phase==="results";
     const teams=sorted ? [...q.teams].sort((a,b)=>q.scores[b]-q.scores[a]) : q.teams;
@@ -80,13 +80,26 @@ window.PartyQuiz=(()=>{
         `<button data-choice="${handlers.push(fn)-1}"${primary?' class="primary"':""}${disabled?" disabled":""}>${text}</button>`;
       const back=()=>btn("‹ "+Q.back,()=>screen());
       const history=()=>q.history.length ? btn(Q.history+" · "+q.history.length+"/25",()=>screen("history")) : "";
-      const choices=(action,tile)=>list([...q.teams,null],t=>btn(team(t),()=>go(action,{tile,team:t})));
+      const choices=(action,tile)=>list([...q.teams,null],t=>
+        btn(team(t)+(t===null?"":" +"+q.values[tile%5]),()=>go(action,{tile,team:t})));
+      const custom=tile=>q.maxPoints ? btn(Q.custom,()=>screen("points",tile)) : "";
       let body="";
-      if (page==="history") {
+      if (page==="points") {
+        const previous=q.history.find(h=>h.tile===id);
+        const recipient=previous?.team ?? q.order[q.attempt] ?? q.picker;
+        body=btn("‹ "+Q.back,()=>previous ? screen("correct",id) : screen())+
+          `<h3>${Q.custom} · ${label(q,id)}</h3>
+           <label>${S.team}<select>${list(q.teams,t=>
+             `<option value="${t}" ${recipient===t?"selected":""}>${team(t)}</option>`)}</select></label>
+           <label>${Q.amount}<input inputmode="numeric" pattern="[0-9]+" required size="8"
+             value="${previous?.points ?? ""}" placeholder="${q.values[id%5]}"></label>`+
+          btn(Q.award,()=>go(previous?"correct":"award",{tile:id,
+            team:Number(root.querySelector("select").value),points:Number(root.querySelector("input").value)}),true,true);
+      } else if (page==="history") {
         body=back()+`<h3>${Q.history}</h3>`+list([...q.history].reverse(),h=>
           btn(label(q,h.tile)+" · "+award(q,h),()=>screen("correct",h.tile)));
       } else if (page==="correct") {
-        body=back()+`<h3>${Q.correct} · ${label(q,id)}</h3>`+choices("correct",id);
+        body=back()+`<h3>${Q.correct} · ${label(q,id)}</h3>`+custom(id)+choices("correct",id);
       } else if (q.phase==="setup") {
         body=`<h3>${Q.teams}</h3>`+list([0,1,2,3],t=>
           `<label><input type="checkbox" value="${t}" ${selected.has(t)?"checked":""}> ${team(t)}</label>`)
@@ -112,7 +125,7 @@ window.PartyQuiz=(()=>{
         if (page==="other") body+=back()+choices("award",q.tile);
         else body+=btn(Q.award+" "+team(t)+" +"+q.values[q.tile%5],()=>go("award",{team:t}),true)
           +(next!==undefined ? btn(Q.pass+" "+team(next),()=>go("pass")) : "")
-          +btn(Q.other,()=>screen("other"))+btn(Q.none,()=>go("award",{team:null}))
+          +custom(q.tile)+btn(Q.other,()=>screen("other"))+btn(Q.none,()=>go("award",{team:null}))
           +`<div class="dp-actions">${q.timed ? btn(q.paused?D.resume:D.pause,()=>go("timer",{timed:true,paused:!q.paused})) : ""}
             ${btn(q.timed?D.off:D.on,()=>go("timer",{timed:!q.timed,paused:false}))}</div>`
           +btn(q.attempt ? Q.undo : Q.cancel,()=>go("undo"));
@@ -124,8 +137,19 @@ window.PartyQuiz=(()=>{
       root.innerHTML=`<div class="pq-phone">${q.phase==="setup"?"":scores(q)}${body}</div>`;
       root.querySelectorAll("[data-choice]").forEach(b=>b.onclick=handlers[b.dataset.choice]);
       const select=root.querySelector("select");
-      if (select) select.onchange=()=>go("picker",{team:Number(select.value)});
-      root.querySelectorAll("input").forEach(el=>el.onchange=()=>{
+      if (page==="points") {
+        const input=root.querySelector("input"),submit=root.querySelector(".primary");
+        function update() {
+          const n=Number(input.value);
+          submit.disabled=!input.validity.valid || !Number.isSafeInteger(n) || n<1 || n>q.maxPoints;
+          submit.textContent=Q.award+" "+team(Number(select.value))+(submit.disabled?"":" +"+n);
+        }
+        input.oninput=select.onchange=update;
+        update();
+        input.focus();
+        input.select();
+      } else if (select) select.onchange=()=>go("picker",{team:Number(select.value)});
+      root.querySelectorAll("input[type=checkbox]").forEach(el=>el.onchange=()=>{
         if (el.checked) selected.add(+el.value);
         else selected.delete(+el.value);
         root.querySelector("button").disabled=selected.size<2;

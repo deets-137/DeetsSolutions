@@ -1,5 +1,5 @@
 import {drawingGame,nextTeam} from "../party/rules.mjs?v=2026-12-30t";
-import * as quizRules from "../party/quiz.mjs?v=2026-12-30q";
+import * as quizRules from "../party/quiz.mjs?v=2026-12-31a";
 // Only /party-dev/ loads this harness. Keep the original race available for regression checks.
 (() => {
   "use strict";

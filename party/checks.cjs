@@ -436,7 +436,18 @@ function checkQuiz(assert) {
   assert.equal(view().phase,"ask");
   for(let i=0;i<3;i++) assert(move("pass"));
   assert(!move("pass"));
-  assert(move("award",{team:null}));
+  for (const points of [-1,0,2.5,"250",null,Number.MAX_SAFE_INTEGER]) {
+    assert(!move("award",{team:1,points}));
+  }
+  assert(!move("award",{team:null,points:250}));
+  assert(move("award",{team:1,points:250}));
+  assert.equal(view().scores[1],250);
+  assert.equal(quizView(JSON.parse(JSON.stringify(q)),now,true).history[0].points,250);
+  assert(!move("correct",{tile:1,team:3,points:-5}));
+  assert(move("correct",{tile:1,team:3,points:600}));
+  assert.deepEqual(view().scores,[0,0,0,600]);
+  assert(move("correct",{tile:1,team:null}));
+  assert.deepEqual(view().scores,[0,0,0,0]);
   assert.equal(view().answer,"Answer A | 200");
   assert(!move("award",{team:1}));
   assert(move("correct",{tile:1,team:2}));
@@ -452,6 +463,8 @@ function checkQuiz(assert) {
   }
   assert.equal(view().phase,"results");
   assert.equal(view().scores.reduce((a,b)=>a+b),7500);
+  assert(move("correct",{tile:1,team:2,points:600}));
+  assert.equal(view().scores.reduce((a,b)=>a+b),7900);
   assert(move("correct",{tile:1,team:null}));
   assert.equal(view().scores.reduce((a,b)=>a+b),7300);
 }
