@@ -97,7 +97,7 @@ window.partyMatch=function({main,isHost,send,draft,judge}) {
       $("back").onclick=()=>action("end");
       $("finish-close").onclick=()=>{if(confirm(R.confirm)) send({type:"close"});};
     } else if (g.entries) {
-      PartyShow.ballot(host,studio,g.entries,paint,g.index,g.total,S.prompts[g.prompt],
+      PartyShow.ballot(host,studio,g.entries,paint,g.index,g.total,S.prompts[g.prompt] ?? S.legacyPrompts[g.prompt],
         g.counts ?? g.voteCounts ?? g.entries.map(()=>0),
         {reveal:g.stage==="reveal",names:artistNames(),awards:g.awards,remaining:g.remaining});
     } else {
@@ -108,11 +108,11 @@ window.partyMatch=function({main,isHost,send,draft,judge}) {
   function playerStage() {
     const phone=$("phone");
     phone.innerHTML='<strong id="phone-clock" role="timer"></strong>';
-    const subject=S.prompts[g.prompt];
+    const subject=S.prompts[g.prompt] ?? S.legacyPrompts[g.prompt];
     if (g.stage==="done") {
       PartyShow.recap(phone,studio,players,g.results,me,subject,c=>paint(c,g.ink));
     } else if (g.stage==="draw") {
-      phone.innerHTML+=`<strong>${S.drawPrompt.replace("{prompt}",subject[0].toLowerCase()+subject.slice(1))}</strong>`;
+      phone.innerHTML+=`<strong>${PartyLobby.instruction(subject)}</strong>`;
       if (g.submitted) {
         phone.innerHTML+=`<div class="dp-studio">${studio.canvasTag}<div role="status"><strong>${D.submitted}</strong><p>${D.waiting}</p></div></div>`;
         studio.replay(phone.querySelector("canvas").getContext("2d"),drawings[me]);

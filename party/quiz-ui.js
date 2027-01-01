@@ -6,7 +6,7 @@ window.PartyQuiz=(()=>{
   const list=(xs,fn)=>xs.map(fn).join("");
   const color=t=>"var(--gseat-"+t+")";
   const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
-  const category=(q,i)=>Q.category+" "+esc(q.categories[i]);
+  const category=(q,i)=>esc(q.categories[i]);
   const label=(q,id)=>esc(q.categories[Math.floor(id/5)])+" · "+q.values[id%5];
   const award=(q,h)=>team(h.team)+(h.team===null ? "" : " +"+(h.points ?? q.values[h.tile%5]));
   function scores(q) {

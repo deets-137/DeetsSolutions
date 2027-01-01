@@ -1,6 +1,6 @@
 ---
 status: built
-sources: [party/quiz.mjs, party/quiz-ui.js, party-dev/drawing.js, party/match.js, party/rooms.js, party/fetch.js, party/checks.cjs]
+sources: [party-dev/nye.mjs, party/quiz.mjs, party/quiz-ui.js, party-dev/drawing.js, party/match.js, party/rooms.js, party/fetch.js, party/checks.cjs]
 updated: 2026-12-31
 ---
 # DeetsParty · Jeopardy after Drawing
@@ -99,13 +99,10 @@ bank value. The limit keeps the sum of 25 awards within safe integer range.
 
 ## Question bank
 
-Use a local bank with categories A through E and values 100, 200, 300, 400
-and 500 in each. For example, category A at 200 has `Question A | 200` and
-`Answer A | 200`. The 25 tiles have a combined face value of 7,500 points.
-The game must work with this bank alone.
-
-Aditya and family will fill the [Jeopardy tab](https://docs.google.com/spreadsheets/d/1MeYGgt10HjQAhmkGkyEfxNnjcQTxCjiZMGv3POYRrYg/edit?gid=305005100#gid=305005100).
-The blank template was checked on 2026-12-30. Preserve its layout.
+The [NYE board](https://docs.google.com/spreadsheets/d/1MeYGgt10HjQAhmkGkyEfxNnjcQTxCjiZMGv3POYRrYg/edit?gid=305005100#gid=305005100)
+has 25 tiles worth 7,500 points at face value. The public playground includes
+the full answer key by request. Live room broadcasts still withhold answers
+until reveal. The A–E placeholders remain available for isolated rules tests.
 
 | Range | Meaning |
 | --- | --- |
@@ -115,9 +112,12 @@ The blank template was checked on 2026-12-30. Preserve its layout.
 | B3:B12 | Alternating Clue and Answer labels |
 | C3:G12 | Each clue sits directly above its answer in the same column |
 
-In the private DeetsParty repo, optional `import_quiz.py` converts a CSV
-export to an ignored Worker input. The playground keeps its placeholders.
-No runtime Google access or spreadsheet edits.
+The public snapshot lives in `party-dev/nye.mjs`. It uses the shape returned
+by `import_quiz.py` in DeetsParty. Keep the template layout. The import
+corrects the spelling of Miscellaneous and preserves Category?. Run
+`npm run vendor` in DeetsParty to generate `src/nye.json` alongside the
+drawing prompt IDs. A private `src/family.json` overrides the Worker bank
+if present. No runtime Google access or spreadsheet edits.
 
 ## Deets and Happy on TV
 

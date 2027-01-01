@@ -206,7 +206,7 @@ window.partyArt = function ({demo,players,human,S,onReady,finish}) {
       panel.innerHTML=header;
     } else if (stage==="draw") {
       const prompt=S.prompts[round.groups[round.assignments[id]].prompt];
-      panel.innerHTML=header+`<strong>${S.drawPrompt.replace("{prompt}",prompt[0].toLowerCase()+prompt.slice(1))}</strong>`;
+      panel.innerHTML=header+`<strong>${PartyLobby.instruction(prompt)}</strong>`;
       sketch(id,()=>voter===id && round.canDraw(voter,performance.now()));
       if (demo) sample($("sketch").getContext("2d"),players[id].team,round.groups[round.assignments[id]].prompt);
     } else {

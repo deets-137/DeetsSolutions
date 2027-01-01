@@ -154,3 +154,17 @@ The playable placeholder round supersedes this plan.
   more, or use mocks alone. Select the future quizmaster's phone before Start
 
 Drawing now supports any nonempty room for testing.
+
+## 2026-12-31 — NYE game content
+
+Use a local bank with categories A through E and values 100, 200, 300, 400
+and 500 in each. For example, category A at 200 has `Question A | 200` and
+`Answer A | 200`. The 25 tiles have a combined face value of 7,500 points.
+The game must work with this bank alone.
+
+Aditya and family will fill the [Jeopardy tab](https://docs.google.com/spreadsheets/d/1MeYGgt10HjQAhmkGkyEfxNnjcQTxCjiZMGv3POYRrYg/edit?gid=305005100#gid=305005100).
+The blank template was checked on 2026-12-30. Preserve its layout.
+
+In the private DeetsParty repo, optional `import_quiz.py` converts a CSV
+export to an ignored Worker input. The playground keeps its placeholders.
+No runtime Google access or spreadsheet edits.

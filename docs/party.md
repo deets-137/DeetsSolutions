@@ -92,7 +92,9 @@ Shuffle the artists within each set and preserve assignments on reconnect.
 Everyone draws once on the same clock. Divide the players as evenly as
 possible into ceil(n/4) sets. Small rooms can start for testing (his call,
 2026-12-30). One to four players share a prompt. Five split into two and three.
-Each set shares one prompt. A game uses up to 20 of the 42 prompts.
+Each set shares one of 20 NYE prompts from Drawing Prompts B2:B21.
+The first six favorites shuffle ahead of the rest. Older room IDs still
+resolve through the legacy prompt list.
 
 - Get ready for 5 seconds, then draw for 2 minutes. Deets and Happy play fetch on TV.
   Happy starts seated on the grass. Deets walks in from the left. Both exit
@@ -145,9 +147,10 @@ members’ points, rounded to whole points. Equal points share a rank with
 roster order for display. Show five drawings, all player ranks and individual
 phone recaps.
 
-Play again retains the roster, shuffles the groups and excludes all prompts
-from the preceding game. Return to lobby allows edits. Close room resets
-the local playground. Run `node party/engine.js` for checks.
+Play again retains the roster and shuffles the groups. Deal prompts absent
+from the preceding game first. Reuse only as many as needed for larger
+rooms and never repeat within a game. Return to lobby allows edits. Close
+room resets the local playground. Run `node party/engine.js` for checks.
 
 ## Original race playground
 

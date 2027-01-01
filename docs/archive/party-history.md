@@ -293,3 +293,11 @@ Six is the smallest roster that supports sets of three or four with voters.
   Each player outside that set can vote once. Even a full ballot gets its full time.
 
 Drawing now supports any nonempty room for testing.
+
+## 2026-12-31 — NYE game content
+
+Each set shares one prompt. A game uses up to 20 of the 42 prompts.
+
+Play again retains the roster, shuffles the groups and excludes all prompts
+from the preceding game. Return to lobby allows edits. Close room resets
+the local playground. Run `node party/engine.js` for checks.

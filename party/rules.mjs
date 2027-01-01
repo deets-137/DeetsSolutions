@@ -38,7 +38,16 @@ function drawingSets(players,count,rand) {
 // Each artist gets one ballot. Teams accumulate points but rank by average.
 export function drawingGame(players, prompts, start, {previous=[], timed=true, rand=Math.random,state=null}={}) {
   const count=Math.ceil(players.length/4);
-  const deck=state ? [] : shuffled(prompts.filter(key=>!previous.includes(key)),rand);
+  // The first six NYE prompts are the party favorites. Shuffle within tiers.
+  // On rematches use all fresh options before drawing any repeats.
+  const deck=[];
+  if (!state) {
+    const fresh=prompts.filter(key=>!previous.includes(key));
+    const favorites=new Set(prompts.slice(0,6).filter(key=>String(key).startsWith("nye-")));
+    deck.push(...shuffled(fresh.filter(key=>favorites.has(key)),rand),
+      ...shuffled(fresh.filter(key=>!favorites.has(key)),rand));
+    if (deck.length<count) deck.push(...shuffled(prompts.filter(key=>previous.includes(key)),rand));
+  }
   if (!players.length || (!state && deck.length<count)) throw Error("drawing setup");
   const sets=state ? null : drawingSets(players,count,rand), assignments=[], groups=[];
   for (let i=0;i<count;i++) {

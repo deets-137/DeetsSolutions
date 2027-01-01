@@ -1281,7 +1281,17 @@ html.dp-tv { scrollbar-gutter: auto; }
 .pq-scores b { font: var(--fw-title) 1.35em var(--font-title); }
 .pq-center:has(.pq-grid) { align-content: stretch; }
 .pq-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
-.pq-grid > div { grid-template-rows: auto repeat(5,1fr); grid-template-columns: minmax(0,1fr); }
+.pq-grid > div {
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0,1fr);
+}
+.pq-grid { grid-template-rows: auto repeat(5,minmax(0,1fr)); }
+.pq-grid > div > b { align-self: center; line-height: 1.15; }
+.pq-center > small { line-height: 1.2; }
+html:not(.dp-tv) .pq-center:has(> [role=timer]) > strong { font-size: 1.55em; }
+.pq-center > small + strong { font-size: 1.55em; }
 .pq-grid :is(strong,span) {
   display: grid;
   place-items: center;

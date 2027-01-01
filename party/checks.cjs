@@ -252,6 +252,17 @@ module.exports = ({createGame, applyAction, rounds, bonus, racePoints, mathRound
   assert.equal(previewArt.phase(155000),"done");
   assert.equal(previewArt.scores.reduce((a,b)=>a+b),15*56);
   // Standalone drawing: every supported roster, including three-person sets.
+  const nye=Object.keys(require("node:vm").runInNewContext(
+    require("node:fs").readFileSync(__dirname+"/strings.js","utf8")+";window.PARTY_STRINGS.prompts",{window:{}}));
+  assert.equal(nye.length,20);
+  for (const n of [3,24,40,41,80]) {
+    const seats=Array.from({length:n},(_,id)=>({id,team:id%4}));
+    const first=drawingGame(seats,nye,0).groups.map(g=>g.prompt);
+    assert.ok(first.slice(0,6).every(key=>nye.slice(0,6).includes(key)));
+    const second=drawingGame(seats,nye,0,{previous:first}).groups.map(g=>g.prompt);
+    assert.equal(new Set(second).size,Math.ceil(n/4));
+    assert.equal(second.filter(id=>first.includes(id)).length,Math.max(0,2*first.length-nye.length));
+  }
   const prompts=Array.from({length:42},(_,i)=>i);
   assert.throws(()=>drawingGame([],prompts,0),/drawing setup/);
   for (let n=1;n<=5;n++) {

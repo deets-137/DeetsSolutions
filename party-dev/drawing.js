@@ -436,7 +436,7 @@ window.partyDrawing = function (main,S,{drawingGame,nextTeam,quizStart,quizMove,
     phone.innerHTML='<strong id="phone-clock" role="timer"></strong>';
     if (game.stage==="draw") {
       const subject=prompt(own);
-      phone.innerHTML+=`<strong>${S.drawPrompt.replace("{prompt}",subject[0].toLowerCase()+subject.slice(1))}</strong>`;
+      phone.innerHTML+=`<strong>${PartyLobby.instruction(subject)}</strong>`;
       if (game.hasSubmitted(id)) {
         phone.innerHTML+=`<div class="dp-studio">${studio.canvasTag}
           <div role="status"><strong>${D.submitted}</strong><p>${D.waiting}</p></div></div>`;

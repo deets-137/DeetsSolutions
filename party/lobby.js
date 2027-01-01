@@ -139,5 +139,10 @@ window.PartyLobby = (()=>{
     document.addEventListener("webkitfullscreenchange",syncFullscreen);
     return leaveTV;
   }
-  return {S,buildRoster,buildForm,stackTeams,bindFullscreen,milliseconds};
+  function instruction(subject) {
+    if (subject.startsWith("Design ")) return subject;
+    const text=subject.startsWith("LeBron ") ? subject : subject[0].toLowerCase()+subject.slice(1);
+    return S.drawPrompt.replace("{prompt}",text);
+  }
+  return {S,instruction,buildRoster,buildForm,stackTeams,bindFullscreen,milliseconds};
 })();
